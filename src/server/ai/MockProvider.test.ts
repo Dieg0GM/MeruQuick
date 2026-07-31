@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { analyzeResultSchema } from "@/schemas/ai-analysis";
+import { listingResultSchema } from "@/schemas/ai-generation";
+
+import { MockProvider } from "./MockProvider";
+
+const provider = new MockProvider();
+
+describe("MockProvider.analyzeImages", () => {
+  it("returns a schema-valid result with no form data", async () => {
+    const result = await provider.analyzeImages({
+      storagePaths: ["blob:1", "blob:2", "blob:3"],
+      formData: {},
+      marketplaceProfile: "generic",
+    });
+    const parsed = analyzeResultSchema.safeParse(result);
+    expect(parsed.success).toBe(true);
+  });
+
+  it("uses provided form data when present", async () => {
+    const result = await provider.analyzeImages({
+      storagePaths: ["blob:1"],
+      formData: {
+        name: "Canon AE-1",
+        brand: "Canon",
+        model: "AE-1",
+        condition: "good",
+        includedItems: "strap, manual",
+        visibleDefects: "minor scratches",
+      },
+      marketplaceProfile: "mercari",
+    });
+    const parsed = analyzeResultSchema.safeParse(result);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data.detectedProduct.name).toBe("Canon AE-1");
+    expect(parsed.data.detectedProduct.brand).toBe("Canon");
+    expect(parsed.data.detectedProduct.includedItems).toEqual([
+      "strap",
+      "manual",
+    ]);
+  });
+});
+
+describe("MockProvider.generateListing", () => {
+  it("returns a schema-valid listing", async () => {
+    const result = await provider.generateListing({
+      analysis: {
+        detectedProduct: {
+          name: "Camera",
+          brand: "Canon",
+          model: "AE-1",
+          category: "camera",
+          color: "black",
+          size: null,
+          condition: "good",
+          includedItems: ["strap"],
+          visibleDefects: [],
+        },
+        confidence: {
+          product: 0.9,
+          brand: 0.8,
+          model: 0.7,
+          condition: 0.6,
+        },
+        warnings: [],
+        missingInformation: [],
+        recommendedPhotos: [],
+      },
+      style: "standard",
+      language: "ja",
+      marketplaceProfile: "mercari",
+    });
+    const parsed = listingResultSchema.safeParse(result);
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    // Title must respect mercari's 40-char limit.
+    expect(parsed.data.title.length).toBeLessThanOrEqual(40);
+    // Marketplace profile propagated.
+    expect(parsed.data.marketplaceProfile).toBe("mercari");
+  });
+
+  it("respects the generic profile's looser limits", async () => {
+    const result = await provider.generateListing({
+      analysis: {
+        detectedProduct: {
+          name: "A reasonably descriptive product name",
+          brand: "Brand X",
+          model: "Model Y",
+          category: "misc",
+          color: null,
+          size: null,
+          condition: "good",
+          includedItems: [],
+          visibleDefects: [],
+        },
+        confidence: {
+          product: 0.9,
+          brand: 0.9,
+          model: 0.9,
+          condition: 0.9,
+        },
+        warnings: [],
+        missingInformation: [],
+        recommendedPhotos: [],
+      },
+      style: "standard",
+      language: "ja",
+      marketplaceProfile: "generic",
+    });
+    expect(result.title.length).toBeLessThanOrEqual(80);
+  });
+});
+
+describe("MockProvider.regenerateListing", () => {
+  const baseAnalysis = {
+    detectedProduct: {
+      name: "Camera",
+      brand: "Canon",
+      model: "AE-1",
+      category: "camera",
+      color: "black",
+      size: null as string | null,
+      condition: "good" as const,
+      includedItems: ["strap"],
+      visibleDefects: [] as string[],
+    },
+    confidence: {
+      product: 0.9,
+      brand: 0.8,
+      model: 0.7,
+      condition: 0.6,
+    },
+    warnings: [] as string[],
+    missingInformation: [] as string[],
+    recommendedPhotos: [] as string[],
+  };
+
+  it("regenerates only the title when target=title", async () => {
+    const first = await provider.generateListing({
+      analysis: baseAnalysis,
+      style: "standard",
+      language: "ja",
+      marketplaceProfile: "mercari",
+    });
+    const second = await provider.regenerateListing({
+      analysis: baseAnalysis,
+      currentListing: first,
+      target: "title",
+      style: "professional",
+      language: "ja",
+      marketplaceProfile: "mercari",
+    });
+    expect(second.title).not.toBe(first.title);
+    expect(second.description).toBe(first.description);
+  });
+
+  it("regenerates all fields when target=all", async () => {
+    const first = await provider.generateListing({
+      analysis: baseAnalysis,
+      style: "standard",
+      language: "ja",
+      marketplaceProfile: "mercari",
+    });
+    const second = await provider.regenerateListing({
+      analysis: baseAnalysis,
+      currentListing: first,
+      target: "all",
+      style: "friendly",
+      language: "ja",
+      marketplaceProfile: "mercari",
+    });
+    expect(second.title).not.toBe(first.title);
+  });
+});
