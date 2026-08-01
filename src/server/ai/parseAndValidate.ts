@@ -1,0 +1,197 @@
+import type { z } from "zod";
+
+/**
+ * Parse and validate a raw AI response against a Zod schema.
+ *
+ * Why this exists:
+ *  - D-004: AI output is never trusted. The provider returns
+ *    whatever the model wrote, including malformed JSON,
+ *    missing fields, and hallucinated keys. This module
+ *    enforces the contract.
+ *  - D-003 / D-033: the same parsed shape drives both
+ *    `analyze` and `regenerate` paths.
+ *
+ * Behaviour:
+ *  1. If the input is a string, attempt to JSON.parse it
+ *     (with a tolerant fallback that strips Markdown
+ *     ```json fences and extracts the first top-level JSON
+ *     object).
+ *  2. Validate with the schema. If valid, return the parsed
+ *     value.
+ *  3. If invalid and a `repair` callback is provided, call
+ *     `repair(raw)` once and re-validate. The repair function
+ *     typically re-prompts the model with the parse error.
+ *  4. If still invalid, throw `ParseAndValidateError` with
+ *     a structured representation of the issues.
+ */
+
+export interface ParseAndValidateOptions<T> {
+  schema: z.ZodType<T>;
+  /**
+   * Called once if the first validation fails. The function
+   * is expected to return a (possibly) corrected value,
+   * typically by re-prompting the model.
+   */
+  repair?: (raw: unknown) => Promise<unknown>;
+  /**
+   * Optional context string included in the error message
+   * (e.g. "analyzeImages", "regenerateListing").
+   */
+  context?: string;
+}
+
+export class ParseAndValidateError extends Error {
+  readonly issues: Array<{ path: string; message: string }>;
+  readonly context: string;
+  readonly stage: "parse" | "validate" | "repair";
+
+  constructor(args: {
+    message: string;
+    stage: "parse" | "validate" | "repair";
+    context: string;
+    issues?: Array<{ path: string; message: string }>;
+  }) {
+    super(args.message);
+    this.name = "ParseAndValidateError";
+    this.issues = args.issues ?? [];
+    this.context = args.context;
+    this.stage = args.stage;
+  }
+}
+
+export async function parseAndValidate<T>(
+  raw: unknown,
+  options: ParseAndValidateOptions<T>,
+): Promise<T> {
+  const ctx = options.context ?? "parseAndValidate";
+
+  const parsed = await coerceToJson(raw, ctx);
+  const first = options.schema.safeParse(parsed);
+  if (first.success) {
+    return first.data;
+  }
+  if (!options.repair) {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] AI output did not match schema.`,
+      stage: "validate",
+      context: ctx,
+      issues: flattenIssues(first.error),
+    });
+  }
+
+  let repaired: unknown;
+  try {
+    repaired = await options.repair(parsed);
+  } catch (err) {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] repair attempt threw: ${
+        err instanceof Error ? err.message : String(err)
+      }`,
+      stage: "repair",
+      context: ctx,
+    });
+  }
+  const reparsed = await coerceToJson(repaired, ctx);
+  const second = options.schema.safeParse(reparsed);
+  if (second.success) {
+    return second.data;
+  }
+  throw new ParseAndValidateError({
+    message: `[${ctx}] AI output did not match schema after repair.`,
+    stage: "validate",
+    context: ctx,
+    issues: flattenIssues(second.error),
+  });
+}
+
+async function coerceToJson(
+  raw: unknown,
+  ctx: string,
+): Promise<unknown> {
+  if (raw === null || raw === undefined) {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] AI returned empty response.`,
+      stage: "parse",
+      context: ctx,
+    });
+  }
+  if (typeof raw === "object") {
+    return raw;
+  }
+  if (typeof raw !== "string") {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] AI returned non-string, non-object: ${typeof raw}.`,
+      stage: "parse",
+      context: ctx,
+    });
+  }
+  // Try strict JSON first.
+  try {
+    return JSON.parse(raw);
+  } catch {
+    // Fall through to tolerant extraction.
+  }
+  const extracted = extractFirstJsonObject(raw);
+  if (extracted === undefined) {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] AI response was not valid JSON.`,
+      stage: "parse",
+      context: ctx,
+    });
+  }
+  try {
+    return JSON.parse(extracted);
+  } catch (err) {
+    throw new ParseAndValidateError({
+      message: `[${ctx}] Extracted JSON failed to parse: ${
+        err instanceof Error ? err.message : String(err)
+      }.`,
+      stage: "parse",
+      context: ctx,
+    });
+  }
+}
+
+function extractFirstJsonObject(input: string): string | undefined {
+  // Strip Markdown code fences.
+  let s = input.trim();
+  s = s.replace(/^```(?:json)?\s*/i, "");
+  s = s.replace(/\s*```$/, "");
+  // Find the first balanced top-level object.
+  const start = s.indexOf("{");
+  if (start === -1) return undefined;
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+    if (escape) {
+      escape = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escape = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) continue;
+    if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return s.slice(start, i + 1);
+    }
+  }
+  return undefined;
+}
+
+function flattenIssues(
+  err: z.ZodError,
+): Array<{ path: string; message: string }> {
+  return err.issues.map((issue) => ({
+    path: issue.path.join("."),
+    message: issue.message,
+  }));
+}

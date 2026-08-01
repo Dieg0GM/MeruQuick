@@ -18,6 +18,14 @@ export interface AIProvider {
   /** Stable identifier for logs (e.g. "mock", "gemini"). */
   readonly name: string;
 
+  /**
+   * Concrete model identifier used by this provider. Read
+   * from the env (`GEMINI_MODEL`, `OPENROUTER_MODEL`,
+   * `AI_FALLBACK_MODEL`). For `MockProvider` this is a
+   * placeholder string.
+   */
+  readonly model: string;
+
   analyzeImages(request: AnalyzeRequest): Promise<AnalyzeResult>;
 
   generateListing(request: GenerateRequest): Promise<ListingResult>;

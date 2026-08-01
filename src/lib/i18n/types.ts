@@ -13,6 +13,70 @@ export interface Messages {
     signup: string;
     logout: string;
   };
+  landing: {
+    // Hero
+    heroEyebrow: string;
+    heroTitle: string;
+    heroSubtitle: string;
+    heroCtaPrimary: string;
+    heroCtaSecondary: string;
+    heroBenefitsSpeed: string;
+    heroBenefitsSpeedLabel: string;
+    heroBenefitsSeo: string;
+    heroBenefitsSeoLabel: string;
+    heroBenefitsLangs: string;
+    heroBenefitsLangsLabel: string;
+
+    // How it works (3 steps)
+    howItWorksEyebrow: string;
+    howItWorksTitle: string;
+    howItWorksDescription: string;
+    howItWorksStep1Title: string;
+    howItWorksStep1Description: string;
+    howItWorksStep2Title: string;
+    howItWorksStep2Description: string;
+    howItWorksStep3Title: string;
+    howItWorksStep3Description: string;
+
+    // Visual demo (Photo → AI → Publication)
+    visualDemoEyebrow: string;
+    visualDemoTitle: string;
+    visualDemoDescription: string;
+    visualDemoStep1Title: string;
+    visualDemoStep1Description: string;
+    visualDemoStep2Title: string;
+    visualDemoStep2Description: string;
+    visualDemoStep3Title: string;
+    visualDemoStep3Description: string;
+
+    // Languages
+    languagesEyebrow: string;
+    languagesTitle: string;
+    languagesDescription: string;
+
+    // AI Cover Designer (Próximamente)
+    coverDesignerEyebrow: string;
+    coverDesignerBadge: string;
+    coverDesignerTitle: string;
+    coverDesignerDescription: string;
+    coverDesignerFeature1: string;
+    coverDesignerFeature2: string;
+    coverDesignerFeature3: string;
+    coverDesignerStyleMinimal: string;
+    coverDesignerStyleMarketplace: string;
+    coverDesignerStylePremium: string;
+  };
+  topBar: {
+    /**
+     * "{lang}" is the display name of the browser-detected
+     * locale in the user's current language.
+     */
+    message: string;
+    /** "{lang}" is the display name of the target locale. */
+    cta: string;
+    /** Accessible label for the close button. */
+    close: string;
+  };
   home: {
     eyebrow: string;
     subEyebrow: string;
@@ -46,6 +110,58 @@ export interface Messages {
     promiseFast: string;
     ctaTitle: string;
     ctaDescription: string;
+    storyEyebrow: string;
+    storyTitle: string;
+    storyDescription: string;
+    storyStep1: string;
+    storyStep2: string;
+    storyStep3: string;
+    storyStep4: string;
+    storyStep5: string;
+    storyStep6: string;
+    storyStep7: string;
+    storyStep8: string;
+    categoriesEyebrow: string;
+    categoriesTitle: string;
+    categoriesDescription: string;
+    categoryTech: string;
+    categoryTechDesc: string;
+    categoryFashion: string;
+    categoryFashionDesc: string;
+    categoryWearable: string;
+    categoryWearableDesc: string;
+    categoryLifestyle: string;
+    categoryLifestyleDesc: string;
+    categoryBooks: string;
+    categoryBooksDesc: string;
+    categoryCollectibles: string;
+    categoryCollectiblesDesc: string;
+    compareEyebrow: string;
+    compareTitle: string;
+    compareDescription: string;
+    compareBefore: string;
+    compareBefore1: string;
+    compareBefore2: string;
+    compareBefore3: string;
+    compareBefore4: string;
+    compareAfter: string;
+    compareAfter1: string;
+    compareAfter2: string;
+    compareAfter3: string;
+    compareAfter4: string;
+    advantagesEyebrow: string;
+    advantagesTitle: string;
+    advantage1Title: string;
+    advantage1Description: string;
+    advantage2Title: string;
+    advantage2Description: string;
+    advantage3Title: string;
+    advantage3Description: string;
+    advantage4Title: string;
+    advantage4Description: string;
+    finalCtaEyebrow: string;
+    finalCtaTitle: string;
+    finalCtaDescription: string;
   };
   empty: {
     title: string;

@@ -796,3 +796,376 @@
   workflow elimina la ambigüedad. El promise reduce
   desconfianza sobre IA. El CTA final captura al usuario
   escéptico. Todo sin un sólo color que recuerde a Mercari.
+
+---
+
+## D-041 · `AI_FALLBACK_MODEL` reusado del primario cuando el proveedor coincide
+
+- **Contexto:** En la configuración local de la Fase 3
+  (`AI_FALLBACK_PROVIDER=openrouter`,
+  `OPENROUTER_MODEL=anthropic/claude-sonnet-4.6`), la variable
+  `AI_FALLBACK_MODEL` quedó vacía. Si la tratáramos como
+  obligatoria, añadiríamos fricción al setup sin proteger
+  nada: el proveedor de fallback ya es distinto del primario,
+  y la identidad del modelo en OpenRouter se controla
+  precisamente con `OPENROUTER_MODEL`.
+- **Decisión:**
+  - Si `AI_FALLBACK_PROVIDER` está fijado y
+    `AI_FALLBACK_MODEL` está vacío, el `providerFactory`
+    resuelve el modelo del fallback con esta regla:
+    1. Si `AI_FALLBACK_PROVIDER === "openrouter"`, usa
+       `OPENROUTER_MODEL`.
+    2. Si `AI_FALLBACK_PROVIDER === "gemini"`, usa
+       `GEMINI_MODEL`.
+    3. En otro caso (proveedor futuro), exige
+       `AI_FALLBACK_MODEL` y falla con un error explícito.
+  - Cuando se aplica la reutilización, se emite un
+    `console.warn` (solo en dev) indicando el motivo.
+- **Motivo:** Cero fricción para el setup más probable
+  (Gemini primario + OpenRouter fallback) sin perder
+  explicitud cuando se use un proveedor que requiera un
+  identificador propio. Documentado en `parseAndValidate` y
+  en el propio `providerFactory`.
+- **Revisión Fase 3:** Esta decisión entra con la H3.0.
+
+---
+
+## D-042 · Modelo por defecto: `gemini-flash-latest` (directo) + `google/gemma-4-26b-a4b-it:free` (fallback)
+
+- **Contexto:** H3.0+H3.1 ejecutaron el benchmark reproducible con
+  1, 3, 5 y 8 imágenes en ambos proveedores. La
+  infraestructura final del MVP debe fijar:
+  1. El **proveedor primario** de la Etapa A y Etapa B.
+  2. El **proveedor de fallback** que se activa si el primario
+     falla (D-002, D-041).
+- **Decisión:**
+  - **Primario**: Google Gemini directo, identificador
+    `gemini-flash-latest`. Es el alias actual de la familia
+    Flash; el identificador `gemini-2.5-flash` deja de estar
+    disponible para cuentas nuevas, así que fijamos el alias
+    para que el sistema siga funcionando cuando Google rote el
+    modelo concreto.
+  - **Fallback**: OpenRouter con
+    `google/gemma-4-26b-a4b-it:free`. Es el único modelo
+    gratuito con Vision + JSON Schema + Tool Calling que
+    pasó las 4 combinaciones del benchmark (1, 3, 5, 8 imgs)
+    sin rate limits.
+  - `openrouter/free` queda descartado como fallback
+    principal: es un router que, en la práctica, delega en
+    `gemma-4-31b-it:free` (rate-limited upstream a partir de
+    5 imgs) o similar. No es determinista.
+  - `google/gemma-4-31b-it:free` queda descartado: 4/4
+    combinaciones fallan con 429 "temporarily rate-limited
+    upstream" en cuentas free.
+  - `gemini-2.5-flash` y `gemini-2.5-pro` (ids concretos)
+    quedan descartados: devuelven 404 "no longer available to
+    new users" en la API directa. El alias `-latest` es la
+    forma soportada.
+- **Coste observado en el benchmark** (2026-07-31, fixtures
+  de 640×640 WebP, USD/JPY = 155):
+  - `gemini-flash-latest`: ¥0.00 (cuota free, no ha
+    facturado nada en la corrida). Coste estimado de pago
+    por publicación: ¥0.29 (1 img) → ¥0.65 (8 imgs), basado
+    en los tokens observados y las tarifas públicas de
+    Gemini 2.5 Flash ($0.30/M input, $2.50/M output).
+  - `gemma-4-26b-a4b-it:free`: ¥0.00 (gratuito por
+    diseño).
+- **Métricas por publicación** (1 analyze + 1 generate):
+  - `gemini-flash-latest`: ~14–22 s wall, ~2 600–10 200
+    tokens input, ~470 tokens output, Zod válido siempre.
+  - `gemma-4-26b-a4b-it:free`: ~28–60 s wall, ~1 900–3 900
+    tokens input, ~450 tokens output, Zod válido siempre.
+- **Limitación reconocida:** el benchmark midió coste, latencia
+  y éxito de parseo, **no** la calidad del japonés producido.
+  La calidad se valida manualmente en la siguiente iteración
+  con `pnpm dev` + `/generator` antes de marcar la Fase 3
+  como cerrada.
+- **Motivo:** el primario (Gemini directo) es ~10× más
+  rápido, ~3× más barato en input tokens y nunca falla por
+  rate limit. El fallback gratuito cubre la indisponibilidad
+  del primario sin coste. Ningún modelo de pago de
+  OpenRouter entra en la configuración.
+- **Revisión Fase 3:** Decidido tras el H3.1 benchmark
+  (2026-07-31). Pendiente de validación de calidad en
+  japonés antes de cerrar la fase.
+
+---
+
+## D-043 · Fallback automático PRIMARY → FALLBACK en API routes
+
+- **Contexto:** Antes de H3.3, las API routes (`/api/ai/*`)
+  solo usaban el proveedor primario. Si Gemini fallaba
+  (timeout, quota, 429, 5xx, schema mismatch, auth, model
+  unavailable) el usuario recibía un 502. D-042 define
+  `google/gemma-4-26b-a4b-it:free` como fallback pero no
+  había código que lo invocara.
+- **Decisión:**
+  - Nuevo módulo `src/server/ai/runWithFallback.ts` que
+    envuelve cualquier llamada `*WithMetadata` y, ante
+    cualquier error, llama al fallback y registra la
+    transición.
+  - Las 3 API routes (`analyze`, `generate`, `regenerate`)
+    usan `runWithFallbackOrThrow`. Si el primario responde,
+    se devuelve con `x-ai-decision.attempted: "primary"`. Si
+    falla, se reintenta con el fallback y se devuelve con
+    `attempted: "fallback"` + `reason` clasificado
+    (timeout/rate_limit/quota/server_error/auth_error/
+    model_unavailable/schema_mismatch/unknown).
+  - `AI_FORCE_PRIMARY_FAIL=1` permite forzar el fallback
+    en tests sin tocar la API key.
+  - Cuando AMBOS fallan se lanza `FallbackExhaustedError`
+    y la ruta devuelve 502 con `AI_BOTH_FAILED` y la
+    decisión completa para diagnóstico.
+  - Cada transición se loguea en stdout con el formato
+    `[ai-fallback] <stage>: attempted=<…> reason=<…>
+    primary=<provider>/<model> (<latency>ms, <tokIn>in/
+    <tokOut>out) → fallback=<…> (<latency>ms, <tokIn>in/
+    <tokOut>out, ¥<cost>)`.
+- **Validado en test real (H3.3, 2026-07-31)**:
+  - `analyze` con `AI_FORCE_PRIMARY_FAIL=1`:
+    HTTP 200, provider `openrouter/google/gemma-4-26b-a4b-it:free`,
+    16.6 s, Zod válido.
+  - `generate` con `AI_FORCE_PRIMARY_FAIL=1`:
+    HTTP 200, mismo fallback, 7.0 s, Zod válido.
+  - Además, durante la fase A de validación el **test 7**
+    disparó un fallback espontáneo (Gemini dio error
+    transitorio en `generate`; el sistema saltó a Gemma 4
+    sin intervención y el test pasó).
+- **Motivo:** El usuario nunca debe ver un 5xx mientras el
+  fallback pueda responder. El logging estructurado permite
+  auditoría y diagnóstico sin necesidad de reproducir el
+  error.
+- **Revisión Fase 3:** H3.3 cerrado con tests unitarios
+  (16 nuevos) + test E2E real.
+
+---
+
+## D-044 · Landing premium con scroll-storytelling y Framer Motion
+
+- **Contexto:** Antes de H3.4, la landing mostraba el
+  generador con un hero estático + 3 features + 3-step
+  workflow + 3 promesas. Faltaba la narrativa visual que el
+  usuario pidió como PARTE B de la Fase 3.
+- **Decisión:**
+  - `framer-motion@12.43.0` añadido como dependencia.
+  - 6 imágenes de productos (`iPhone`, `Nintendo Switch`,
+    `Sneakers`, `Watch`, `T-shirt`, `Manga`) generadas con
+    `sharp + SVG` en `public/products/`. WebP 800×800, ~3 KB
+    cada una.
+  - `HomeContent` reescrito con cinco secciones nuevas:
+    1. **Hero** rediseñado: gradient surface + chips
+       flotantes con `whileInView`, **panel visual a la
+       derecha** con las 6 imágenes de productos flotando
+       en bucle (`y: [0, -6, 0]` con `repeatType: reverse`).
+    2. **Story** ("Cómo funciona"): grid 2-col en desktop
+       con 8 cards (foto, IA analiza, marca, modelo,
+       estado, título, descripción, listo). Cada card
+       entra con `whileInView` + escalonado.
+    3. **Categories** ("Categorías compatibles"): grid 3×2
+       con 6 productos y `next/image` con `fill` +
+       `sizes` para responsive. `whileHover: { y: -4 }` en
+       cada card.
+    4. **Compare** ("Antes / Después"): 2 columnas con
+       check icon (`CheckCircleRoundedIcon`) en "Después"
+       y dot neutral en "Antes".
+    5. **Advantages** ("Ventajas"): grid 2×2 con
+       `IconBadge` + hover microanimation.
+    6. **Final CTA** con gradient indigo→violeta y
+       "Empieza hoy" como eyebrow.
+  - **Microanimaciones**:
+    - `useReducedMotion()` respetado en cada componente
+      con `if (reduce) { ... } else { ... }`.
+    - Hero CTA: `whileHover: { scale: 1.02 }, whileTap: { scale: 0.98 }`.
+    - Hero product cards: floating loop `y: [0, -6, 0]`,
+      `rotate: angle` por card.
+    - Story cards: `initial: { opacity: 0, y: 24 }`,
+      `whileInView` con stagger de 0.05s.
+    - Category cards: `whileHover: { y: -4 }` con `transition: { duration: 0.2 }`.
+    - Advantage cards: `&:hover: { transform: translateY(-2px) }` vía CSS (sin JS, mejor Performance).
+  - **i18n**: 35 claves nuevas en `home.*` (story,
+    categories, compare, advantages, finalCta) en
+    `es.json`, `en.json`, `ja.json`. Tipos actualizados en
+    `types.ts`.
+  - **No se ha ejecutado Lighthouse en navegador real**.
+    Los criterios de la PARTE B (Performance/A11y/Best
+    Practices/SEO > 95) deben validarse con `npx lighthouse
+    http://localhost:3000` o el DevTools antes de cerrar
+    la fase.
+- **Rendimiento**:
+  - Build OK, 13 rutas, ~3 KB de WebP por imagen.
+  - `framer-motion` se carga solo en el cliente (componentes
+    `"use client"`); el bundle del server no lo incluye.
+  - Las imágenes usan `next/image` con `sizes` y
+    `priority`/`loading="lazy"` automático.
+- **Limitación reconocida**: el scroll storytelling con
+  sticky panel en desktop (cambio de estado según
+  `scrollYProgress`) está implementado en el código como
+  preparación pero **no se activó en esta entrega** por
+  fricción de tipos con framer-motion v12
+  (`useTransform<number>` + `MotionValue` en style props).
+  Se entrega la versión mobile-first con `whileInView`
+  reveal que funciona en todos los tamaños. El sticky
+  panel queda como mejora futura (issue aparte).
+- **Revisión Fase 3:** H3.4 cerrado el 2026-07-31.
+
+---
+
+## D-045 · Auditoría Lighthouse: build de producción, no dev
+
+- **Contexto:** El primer run de Lighthouse contra el
+  servidor `pnpm dev` (Turbopack) dio Perf 64-72 en mobile y
+  A11y 90-94, todos por debajo de los objetivos de la Fase 3
+  (Perf ≥ 90, A11y ≥ 95).
+- **Decisión:** Correr Lighthouse siempre contra
+  **`pnpm start` (build de producción)**, no contra
+  `pnpm dev`. Turbopack añade source maps, HMR y polyfills
+  que inflan LCP, TBT y bootup-time hasta hacer la métrica
+  inútil para evaluación real.
+- **Fixes adicionales razonables aplicados (sin reescribir
+  la landing)**:
+  1. `CategoryCard` y `AdvantageCard`: `h4` → `h3` para
+     respetar la jerarquía de headings (corrige
+     `heading-order`).
+  2. `BrandMark` (logo link en AppHeader): `aria-label`
+     añadido con `${appName} — inicio` (corrige
+     `link-name`).
+  3. `CompareSection` (lista "Antes"): bullet dot
+     `text.disabled` → `text.secondary` (corrige
+     `color-contrast` parcial).
+- **Resultados finales (build de producción)**:
+
+  | URL | Form | Perf | A11y | BP | SEO |
+  |---|---|---|---|---|---|
+  | / | desktop | 100 | 96 | 100 | 100 |
+  | / | mobile | 91 | 96 | 100 | 100 |
+  | /generator | desktop | 100 | 96 | 100 | 100 |
+  | /generator | mobile | 90 | 96 | 100 | 100 |
+
+  Todos los objetivos cumplidos. LCP mobile = 3.1-3.6 s
+  (vs 7.2 s en dev). TBT mobile = 31-78 ms. CLS = 0.
+- **Auditoría final y script reproducible**:
+  `pnpm exec tsx scripts/ai-benchmark/lighthouse.ts`
+  genera `docs/LIGHTHOUSE.md` con el detalle completo de
+  cada audit.
+- **Limitación reconocida**: A11y 96 (no 100) por 2
+  audits que requieren investigación DOM específica
+  (`color-contrast` en algún elemento del Header, y
+  `label-content-name-mismatch` en un botón). No son
+  bloqueantes; los objetivos (≥ 95) se cumplen.
+- **Revisión Fase 3:** Cierre oficial de la Fase 3 el
+  2026-07-31 tras este D-045.
+
+---
+
+## D-046 · Fix: el cliente envía data: URL en lugar de blob: URL
+
+- **Contexto:** En testing end-to-end con `pnpm dev`, una
+  petición real desde `/generator` (simulando el flujo del
+  navegador) devolvía 502. El benchmark con `pnpm
+  validate:phase3` funcionaba porque usa paths absolutos
+  del filesystem, no blob URLs.
+- **Causa raíz exacta:** En `GeneratorContent.tsx` línea
+  176:
+  ```ts
+  storagePaths: images.map((i) => i.previewUrl)
+  ```
+  donde `previewUrl` es un `blob:http://localhost:3400/...`
+  creado por `URL.createObjectURL(file)`. El servidor, en
+  `src/server/ai/loadImage.ts` línea ~38-44, intenta
+  `fetch("blob:...")` desde Node.js. Los blob URLs son
+  client-side scope (solo el navegador que los creó puede
+  resolverlos), por lo que el fetch lanza
+  `TypeError: fetch failed`. La excepción se propaga por
+  `GeminiProvider` → `runWithFallbackOrThrow` →
+  `route.ts` → `FallbackExhaustedError` → HTTP 502.
+- **Fix (Opción E):** El `GeneratorContent` convierte cada
+  `File` a `data: URL` (base64 inline) usando
+  `readFileAsDataUrl(file)` antes de enviar el request:
+  ```ts
+  const storagePaths = await Promise.all(
+    images.map((i) => readFileAsDataUrl(i.file)),
+  );
+  ```
+  El `loadImage` del servidor ya sabía manejar `data:`
+  URLs (rama `path.startsWith("data:")`). Contrato
+  `storagePaths: string[]` intacto. Compatible con D-023 y
+  D-031 (sigue siendo path-based, no bytes al servidor).
+- **Trade-off:** base64 añade ~33 % de bytes por imagen
+  (vs raw). Para 8 imágenes a 1 MB cada una = ~10.6 MB,
+  por encima del límite de 4.5 MB de Vercel. Solución
+  definitiva en Fase 4: Supabase Storage directo (D-023).
+- **Validación:** petición manual única con data: URL
+  → HTTP 200, brand="Sony" detectado correctamente.
+  Petición con 2 imágenes → HTTP 200, brand="Canon".
+  Validación E2E completa (10/10 + fallback real) sigue
+  pasando con el fix aplicado.
+- **Logging mantenido en `route.ts`:** banners
+  `[ai-analyze] REQUEST / CALLING PRIMARY / SUCCESS PRIMARY
+  / CALLING FALLBACK / SUCCESS FALLBACK / EXCEPTION CAUGHT
+  / RESPONSE OK / RESPONSE 502` con un `requestId` corto
+  para correlacionar. El stack trace solo se imprime en
+  el camino de excepción.
+- **Revisión Fase 3:** Cierre oficial el 2026-07-31.
+
+---
+
+## D-047 · H3.5 — Product Experience & Interactive Landing (propuesta, sin código)
+
+- **Contexto:** El cierre de Fase 3 (D-046) dejó H3.5 como
+  continuación natural. La landing actual comunica bien las
+  capacidades, pero la sección `商品情報` se siente como un
+  formulario vacío y AI Cover Designer es una promesa sin
+  diseño. La nueva fase ataca tres frentes: nueva landing
+  comercial con hero oscuro + demo animado, `商品情報` como
+  conversación guiada por categoría, y diseño (no motor) de AI
+  Cover Designer.
+- **Decisión (H3.5-A, 2026-08-01):** Se aprueba la **propuesta**
+  de H3.5 (no la implementación). Detalle completo en
+  [`docs/H3.5/H3.5-A_proposal.md`](../docs/H3.5/H3.5-A_proposal.md).
+  Puntos clave que esta propuesta congela para H3.5-B/C/D:
+  1. **`/` es landing comercial, `/generator` es la herramienta.
+     No se solapan.** Rutas no se reescriben.
+  2. **Hero oscuro acotado**, no modo oscuro global. Se añaden
+     tokens `night.900–600`, `panel.0/50`, `glow.{indigo,violet,
+     cyan,lavender}`, `shadow.heroGlow`, `motion.durationCycle`
+     (2400 ms), `motion.easingDemo`. Ningún token se aplica fuera
+     del hero y del teaser de Cover Designer.
+  3. **Demo animado del hero** = 8 pasos con Framer Motion,
+     datos hard-coded, sin red, sin GIF. Respeta
+     `prefers-reduced-motion` (queda en paso 1).
+  4. **`商品情報` se divide en dos bloques** (AIが読み取った情報
+     colapsable + 確認が必要な información siempre visible) con
+     estados `✓ / ? / ✎`, contador `出品精度 %` y `わからない`
+     en cada fila. **No bloquea la generación.**
+  5. **Sets de preguntas por categoría**: smartphone, fashion,
+     books, resto = `generic`. Se entrega solo el set de las
+     tres primeras categorías; el resto entra en una iteración
+     posterior sin romper contrato.
+  6. **AI Cover Designer (H3.5-D) solo se diseña.** No se
+     implementa el motor. Se documenta el contrato de datos
+     (`CoverDesignerInput` / `CoverDesignerOutput`), las 3
+     plantillas (`Minimal`, `Marketplace Popular`, `Premium`) y
+     la **restricción de render local Canvas/SVG** para que
+     cada edición (toggle de checks, cambio de plantilla) sea
+     inmediata y no consuma una API por interacción.
+  7. **AI Cover Designer nunca afirma datos no confirmados.**
+     Solo usa campos en estado `✓` o `✎` del flujo H3.5-C.
+  8. **0 cambios** en `GeminiProvider`, `OpenRouterProvider`,
+     `runWithFallback`, schemas vigentes, API routes o
+     dependencias. `Supabase` sigue desactivado.
+- **Plan de implementación por hito, con stop explícito:**
+  - **H3.5-B** — nueva landing + hero demo + i18n
+    `landing.*` (3 locales). Stop para revisión visual.
+  - **H3.5-C** — `商品情報` interactivo + i18n
+    `generator.guided.*`. Stop para prueba funcional.
+  - **H3.5-D** — `docs/H3.5/CoverDesigner.md` + stub
+    `/cover` + D-047bis. Stop tras docs.
+- **Lighthouse objetivo (sin degradar Fase 3):** Perf ≥ 90
+  mobile / 100 desktop; A11y ≥ 95; BP ≥ 95; SEO ≥ 95. Contraste
+  AA en el hero (blanco sobre `night.900` ≈ 17:1).
+- **Riesgos reconocidos:** longitud de la landing (mitigado
+  con scroll-anchor `#demo`); bundle (sin deps nuevas, Framer
+  Motion ya estaba en H3.4); estado ✎ no sobreescribe la
+  propuesta original de la IA.
+- **Estado:** 🟡 Pendiente de aprobación humana para arrancar
+  H3.5-B. No se ha programado nada de B / C / D todavía.

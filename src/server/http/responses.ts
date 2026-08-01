@@ -43,8 +43,16 @@ export function jsonError(
   );
 }
 
-export function jsonOk<T>(data: T, status = 200): NextResponse {
-  return NextResponse.json(data, { status });
+export function jsonOk<T>(
+  data: T,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): NextResponse {
+  const response = NextResponse.json(data, { status });
+  for (const [k, v] of Object.entries(extraHeaders)) {
+    response.headers.set(k, v);
+  }
+  return response;
 }
 
 export function fromZodError(error: ZodError): { code: string; issues: unknown } {

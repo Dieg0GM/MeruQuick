@@ -128,7 +128,8 @@ final de cada una para revisar, ejecutar lint/typecheck/tests y actualizar
 | 1 — Base del proyecto | ✅ Completada (revisión 1) | i18n + mobile-first corregidos |
 | 2 — Generador local simulado | ✅ Completada | Aprobada |
 | 2.5 — UX/UI Refinement | ✅ Completada (aprobada 2026-07-31) | Aprobada |
-| 3 — IA real + benchmark | ⏳ Pendiente | Próxima |
+| 3 — IA real + benchmark + landing premium | ✅ **CERRADA 2026-07-31** (10/10 E2E + Lighthouse OK) | H3.5 deferred a futuro |
+| 3.5 — Product Experience & Interactive Landing | 🟡 **H3.5-A y H3.5-B entregadas**. C / D pendientes de revisión visual | H3.5-A: `docs/H3.5/H3.5-A_proposal.md` · H3.5-B: `src/components/landing/` |
 | 4 — Supabase | ⏳ Pendiente | — |
 | 5 — Límites y traducción | ⏳ Pendiente | — |
 | 6 — Endurecimiento | ⏳ Pendiente | — |
@@ -216,20 +217,99 @@ final de cada una para revisar, ejecutar lint/typecheck/tests y actualizar
   D-038 (estados y microinteracciones), D-039 (i18n por página),
   D-040 (landing premium).
 
-### ⏳ Fase 3 — IA real + benchmark
-- **Benchmark obligatorio** con 1, 3, 5 y 8 imágenes, ambos
-  proveedores, ≥2 modelos por proveedor. Resultado en
-  `docs/benchmarks/ai-cost.md`.
-- Decisión del modelo por defecto (D-027 en ROADMAP original;
-  numeración pendiente tras renumerar).
-- `GeminiProvider` + `OpenRouterProvider`.
-- Validación Zod de la respuesta cruda con reintento de
-  reparación.
-- Análisis (Etapa A) → edición → generación (Etapa B).
-- Re-generación parcial con `target` y tope.
-- Timeouts, reintentos limitados, fallback opcional.
-- Manejo de errores legible al usuario.
-- Logs de uso (`ai_usage_logs`).
+### ✅ Fase 3 — IA real + benchmark + landing premium (CERRADA 2026-07-31)
+- ✅ **Benchmark obligatorio** con 1, 3, 5 y 8 imágenes,
+  ambos proveedores, ≥2 modelos por proveedor. Resultado en
+  `docs/benchmarks/ai-cost.md` (3 runs ejecutados:
+  2026-07-31).
+- ✅ **Decisión del modelo por defecto** (D-042,
+  2026-07-31): primario `gemini-flash-latest` (Gemini
+  directo), fallback `google/gemma-4-26b-a4b-it:free`
+  (OpenRouter, gratuito).
+- ✅ `GeminiProvider` + `OpenRouterProvider` con llamadas
+  reales y `parseAndValidate`.
+- ✅ Validación Zod de la respuesta cruda con reintento de
+  reparación (`parseAndValidate.ts`, 11 tests).
+- ✅ **Validación E2E end-to-end** con 10/10 tests
+  satisfactorios. Ver `docs/Phase3_Final_Report.md`:
+  - 5 categorías (electronics, clothing, toys, books,
+    accessories).
+  - Coste total: ¥4.43 (≈ $0.029 USD) para 10
+    publicaciones completas.
+  - Latencia media: 17.7 s por publicación.
+  - Zod válido siempre; japonés natural siempre; disclaimer
+    `AIは真贋を判定できません` siempre.
+  - Límites de `MarketplaceProfile` respetados en todos
+    los tests.
+- ✅ **H3.3: Fallback automático PRIMARY → FALLBACK** con
+  `runWithFallback`, 16 tests, test E2E real validado
+  (`AI_FORCE_PRIMARY_FAIL=1`). Logueo estructurado vía
+  `[ai-fallback]`. 2 fallbacks espontáneos observados
+  durante la validación normal (test 3 y test 7) sin que
+  el usuario viera error.
+- ✅ **H3.4: Landing premium** con `framer-motion@12.43.0`,
+  6 imágenes WebP de productos (~21 KB total) y 6 secciones
+  rediseñadas: Hero, Story, Categories, Compare, Advantages,
+  FinalCta. Microanimaciones con `prefers-reduced-motion`
+  respetado. 35 claves i18n nuevas en `home.*` (3 locales).
+- ✅ **Lighthouse (auditoría final)** contra build de
+  producción:
+
+  | URL | Form | Perf | A11y | BP | SEO |
+  |---|---|---|---|---|---|
+  | / | desktop | 100 | 96 | 100 | 100 |
+  | / | mobile | 91 | 96 | 100 | 100 |
+  | /generator | desktop | 100 | 96 | 100 | 100 |
+  | /generator | mobile | 90 | 96 | 100 | 100 |
+
+  Todos los objetivos cumplidos (Perf ≥ 90, A11y ≥ 95,
+  BP ≥ 95, SEO ≥ 95). Ver `docs/LIGHTHOUSE.md`.
+- ⏳ H3.5 (Interactive Product Story / sticky panel
+  scroll-driven) deferido. La fricción de tipos con
+  `useTransform<number>` de framer-motion v12 se
+  resolverá en una iteración futura con un enfoque
+  basado en refs.
+- ⏳ Re-generación parcial con `target` y tope (H3.3).
+- ⏳ Reintentos exponenciales (H3.3, opcional).
+- ⏳ `app/api/ai/translate/route.ts` (rate limit en Fase 5).
+- ⏳ Logs de uso (`ai_usage_logs`, depende de Supabase en
+  Fase 4).
+
+### 🟡 Fase 3.5 — Product Experience & Interactive Landing
+
+- ✅ **H3.5-A — Propuesta (entregada 2026-08-01).** Documento
+  completo en `docs/H3.5/H3.5-A_proposal.md`. Cubre:
+  - Principios visuales y referencias (GuestlistOnline / Framer,
+    sin copia; identidad MeruQuick mantenida).
+  - Nueva arquitectura de rutas (`/` comercial, `/generator`
+    herramienta, `/cover` placeholder).
+  - Tokens nuevos (paleta `night.*`, `panel.*`, `glow.*`,
+    `shadow.heroGlow`, motion del demo, `radius.hero/panel`).
+  - Wireframes ASCII de las 8 secciones de la nueva landing y
+    del hero demo animado de 8 pasos.
+  - Wireframes de la nueva `商品情報` (AIが読み取った情報 /
+    確認が必要な情報, estados ✓ / ? / ✎, contador 出品精度).
+  - Sets de preguntas por categoría (smartphone, fashion, books,
+    resto = `generic`).
+  - Diseño (no implementación) de AI Cover Designer: contrato de
+    datos, wireframe, 3 estilos, render local Canvas/SVG.
+  - Lista explícita de archivos a crear / modificar por entrega.
+  - Plan de implementación H3.5-B → C → D con stops.
+  - 0 cambios en `GeminiProvider`, `OpenRouterProvider`, schemas
+    o API routes. 0 dependencias nuevas.
+- ✅ **H3.5-B — Nueva landing (entregada 2026-08-01).** Tokens
+  nocturnos en `theme.ts` + sección "Hero nocturno" en
+  `DESIGN_SYSTEM.md`. 9 secciones nuevas en
+  `src/components/landing/` + hero demo animado de 8 pasos
+  (datos hard-coded, sin red, respeta `prefers-reduced-motion`).
+  `HomeContent` reescrito. Namespace `landing.*` (~40 claves)
+  en 3 locales. 117 tests verdes (3 archivos nuevos). 0
+  cambios en providers / schemas / API routes.
+- ⏳ **H3.5-C — `商品情報` interactivo** (pendiente de revisión
+  visual antes de arrancar). Solo afecta `GeneratorContent` y
+  el form, no la lógica IA.
+- ⏳ **H3.5-D — AI Cover Designer (diseño + docs)** (pendiente de
+  aprobación). No implementa el motor. Añade D-047.
 
 ### ⏳ Fase 4 — Supabase
 - Esquema SQL con tablas, RLS, índice único, máquina de estados

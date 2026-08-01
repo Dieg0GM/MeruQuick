@@ -23,6 +23,7 @@ import { ImageGallery } from "@/components/generator/ImageGallery";
 import { ImageUploader, type UploadedImage } from "@/components/generator/ImageUploader";
 import { LanguageSelector, type OutputLanguage } from "@/components/generator/LanguageSelector";
 import { ListingPreview } from "@/components/generator/ListingPreview";
+import { readFileAsDataUrl } from "@/lib/images/readAsDataUrl";
 import { MarketplaceProfileSelector } from "@/components/generator/MarketplaceProfileSelector";
 import { ProductForm } from "@/components/generator/ProductForm";
 import { StyleSelector } from "@/components/generator/StyleSelector";
@@ -172,8 +173,16 @@ export function GeneratorContent() {
   // ---- Analyze ----
   const handleAnalyze = useCallback(async () => {
     if (images.length === 0) return;
+    // Fase 3 (no Supabase): the server cannot read blob: URLs
+    // because they are scoped to the browser that created them.
+    // Convert each File to a data: URL so the server's
+    // loadImage can resolve it. Replaced in Fase 4 by a direct
+    // upload to Storage (D-023, D-031).
+    const storagePaths = await Promise.all(
+      images.map((i) => readFileAsDataUrl(i.file)),
+    );
     const result = await analyzeFlow.run({
-      storagePaths: images.map((i) => i.previewUrl),
+      storagePaths,
       formData,
       marketplaceProfile,
     });

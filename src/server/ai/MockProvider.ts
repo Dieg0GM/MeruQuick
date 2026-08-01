@@ -23,6 +23,7 @@ import type { AIProvider } from "./AIProvider";
  */
 export class MockProvider implements AIProvider {
   readonly name = "mock";
+  readonly model = "mock-deterministic-v1";
 
   async analyzeImages(request: AnalyzeRequest): Promise<AnalyzeResult> {
     const profile = getMarketplaceProfile(request.marketplaceProfile);

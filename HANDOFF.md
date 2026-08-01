@@ -1,8 +1,48 @@
 # MeruQuick — Handoff
 
-> Estado del proyecto al cierre de la **Fase 2.5 — UX/UI
-> Refinement**. Documento de handoff completo, actualizado al final
-> de la sesión de trabajo.
+> Estado del proyecto al cierre de la **Fase 3 — IA real +
+> benchmark + landing premium**. Documento de handoff completo,
+> actualizado al final de la sesión de trabajo del 2026-07-31.
+> Añadido bloque de inicio de la **Fase 3.5 — Product Experience &
+> Interactive Landing (H3.5-A, propuesta)** el 2026-08-01.
+
+## ✅ Avance de la sesión (2026-07-31)
+
+**Fase 3 — IA real + benchmark + landing premium** cerrada el
+2026-07-31. Resumen del día:
+
+- **H3.0+H3.1** OK (benchmark reproducible, D-042: `gemini-flash-latest` primario, `gemma-4-26b-it:free` fallback).
+- **H3.2** OK (decisión del modelo por defecto).
+- **H3.3** OK (fallback automático `runWithFallback` con logging estructurado `[ai-fallback]`, 16 tests, **fallback real validado** con `AI_FORCE_PRIMARY_FAIL=1`).
+- **H3.4** OK (landing premium con `framer-motion@12.43.0`, 6 imágenes WebP de productos, 6 secciones rediseñadas, microanimaciones con `prefers-reduced-motion`).
+- **Lighthouse** OK (D-045): todos los objetivos cumplidos contra build de producción.
+
+| URL | Form | Perf | A11y | BP | SEO |
+|---|---|---|---|---|---|
+| / | desktop | 100 | 96 | 100 | 100 |
+| / | mobile | 91 | 96 | 100 | 100 |
+| /generator | desktop | 100 | 96 | 100 | 100 |
+| /generator | mobile | 90 | 96 | 100 | 100 |
+
+- **D-046** (cierre del día): bug detectado y arreglado. Una
+  petición real desde `/generator` devolvía 502 porque el
+  cliente enviaba `blob:http://...` URLs que el servidor no
+  puede resolver. Causa raíz: `src/server/ai/loadImage.ts`
+  ~línea 38 (`fetch(blob:...)` falla en Node.js porque los
+  blob URLs son client-side scope). Fix: `GeneratorContent`
+  ahora convierte cada `File` a `data: URL` (base64) antes
+  de enviar. Contrato `storagePaths: string[]` intacto.
+  Verificado manualmente con 1 imagen (HTTP 200) y 2 imágenes
+  (HTTP 200). Validación E2E completa sigue pasando.
+
+**Estado para mañana:**
+- No iniciar Fase 4 sin tu OK explícito.
+- H3.5 (Interactive Product Story / sticky panel scroll-driven)
+  deferido por fricción de tipos con `useTransform<number>` de
+  framer-motion v12.
+- Pendiente (si quieres cerrar del todo): ejecutar Lighthouse
+  desde el navegador para confirmar la auditoría de Chrome real
+  (no headless).
 
 ## ⚠️ Nota de continuidad de sesión (2026-07-31)
 
@@ -25,7 +65,11 @@ equipo** antes de poder cerrar la sesión formalmente. Al retomar:
 ## Resumen ejecutivo
 
 - **Fase actual:** 2.5 — UX/UI Refinement (cerrada, **aprobada
-  2026-07-31**). Iniciando Fase 3.
+  2026-07-31**). **Fase 3 — IA real + benchmark + landing
+  premium + fix navegador** ✅ **CERRADA 2026-07-31**. Bug
+  D-046 (blob: URL → data: URL) corregido. H3.5 (Interactive
+  Product Story) deferido. No se inicia Fase 4 sin tu OK
+  explícito.
 - **Estado general:** 🟢 Estable. Build OK, lint OK, typecheck OK,
   71 tests OK. Sin secretos en el repositorio.
 - **Avance del MVP:** ~45–50 % (Fases 0, 1, 2 y 2.5 cerradas;
@@ -46,8 +90,11 @@ equipo** antes de poder cerrar la sesión formalmente. Al retomar:
 | Fases pendientes | 3, 4, 5, 6 |
 | `pnpm lint` | 0 errores, 0 warnings |
 | `pnpm typecheck` | 0 errores |
-| `pnpm test` | 17 files, 71 tests, 0 fallos |
+| `pnpm test` | 20 files, 110 tests, 0 fallos |
 | `pnpm build` | 13 rutas (10 estáticas + 3 API) |
+| `pnpm benchmark` | 10/16 combinaciones OK, coste ¥0.00 |
+| `pnpm validate:phase3` | 10/10 E2E OK + fallback forzado ✓ PASS |
+| `pnpm exec tsx scripts/ai-benchmark/lighthouse.ts` | Perf 90–100 · A11y 96 · BP 100 · SEO 100 |
 | Rutas estáticas | `/`, `/generator`, `/drafts`, `/drafts/[id]`, `/account`, `/plan`, `/login`, `/signup` + `/_not-found` |
 | Rutas API | `POST /api/ai/analyze`, `POST /api/ai/generate`, `POST /api/ai/regenerate` |
 | Secretos en repo | 0 (verificado) |
@@ -557,3 +604,244 @@ arquitectura.**
 - D-038: Estados y microinteracciones estandarizados.
 - D-039: i18n con namespaces por página.
 - D-040: Landing y CTA final con composición premium.
+
+---
+
+## 12. Resumen de la Fase 3 — IA real + benchmark (en curso)
+
+### H3.0 — Esqueleto sin red (entregado, sin benchmarks)
+
+#### Objetivo
+
+Dejar la estructura de los providers reales lista y
+verificable **sin gastar créditos de API**. Las llamadas a
+red se difieren a H3.1 (benchmark) y H3.3 (endurecimiento).
+
+#### Entregables
+
+1. **Prompts en japonés** (`src/server/ai/prompts/`):
+   - `analyze.ja.ts` — Etapa A. Recibe imágenes + formulario;
+     produce `detectedProduct` + `confidence` + `warnings` +
+     `missingInformation` + `recommendedPhotos`.
+   - `generate.ja.ts` — Etapa B. Recibe análisis confirmado
+     + `style` + `language` + perfil; produce listing con
+     `title` / `description` / `keywords` respetando
+     `maxTitleChars` / `maxDescriptionChars` / `maxKeywords`
+     del `MarketplaceProfile` (D-022, D-030).
+   - `regenerate.ja.ts` — Re-generación parcial. El
+     `target` (`title` | `description` | `keywords` | `all`)
+     se inyecta en el prompt para que el modelo no toque el
+     resto (D-033).
+   - `translate.ts` — Traducción a 8 idiomas
+     (`ja`, `en`, `zh-CN`, `zh-TW`, `ko`, `es`, `pt`, `vi`).
+   - `types.ts` — `ChatPrompt { system, user }` compartido.
+   - `index.ts` — barrel.
+   - Todos los prompts exigen "AIは真贋を判定できません" en
+     `warnings`/`description` (D-017).
+
+2. **`parseAndValidate.ts`** con Zod + 1 retry de reparación:
+   - Coacciona strings a JSON (tolerante a ` ```json ` y
+     prosa alrededor).
+   - Valida con el esquema; si falla, invoca `repair(raw)`
+     una vez y re-valida.
+   - Error tipado `ParseAndValidateError` con
+     `stage: "parse" | "validate" | "repair"` y `issues`
+     estructurados.
+   - 11 tests (parseo de objeto, string, Markdown, prosa;
+     retry exitoso; retry fallido; repair que lanza).
+
+3. **`src/lib/utils/cost.ts`** con `estimateCost()`:
+   - Tabla `MODEL_RATES` por `<provider>:<model>`.
+   - USD/JPY por defecto 155; configurable por llamada.
+   - Devuelve `{ inputTokens, outputTokens, costUsd, costJpy }`.
+   - **Importante**: ningún id de modelo está en código de
+     aplicación. Los ids viven en `.env.local` (D-002,
+     D-025).
+   - 8 tests (rateKey, getModelRate, costes Gemini /
+     OpenRouter, modelo desconocido → 0 con warning, custom
+     FX, validaciones de signo y NaN/Infinity).
+
+4. **Stubs tipados de providers**:
+   - `GeminiProvider`: constructor lee `GEMINI_MODEL`,
+     **falla explícitamente** si está vacío. Métodos
+     (`analyzeImages`, `generateListing`, `regenerateListing`,
+     `translateListing`) lanzan `Error("not yet implemented
+     (H3.0 stub)")`.
+   - `OpenRouterProvider`: análogo, lee `OPENROUTER_MODEL`.
+   - `AIProvider` ahora expone `readonly model: string`
+     además de `name`. `MockProvider.model = "mock-deterministic-v1"`.
+   - `providerFactory.ts` ampliado con `getAIFallbackProvider()`
+     que aplica D-041: si el proveedor de fallback coincide
+     con la familia del primario (`openrouter` o `gemini`)
+     y `AI_FALLBACK_MODEL` está vacío, reusa
+     `OPENROUTER_MODEL` / `GEMINI_MODEL` con `console.warn`
+     en dev.
+
+5. **ESLint**: regla `@typescript-eslint/no-unused-vars`
+   configurada con `argsIgnorePattern: "^_"` y
+   `varsIgnorePattern: "^_"`. Evita warnings en stubs.
+
+6. **Decisión nueva (D-041)**: `AI_FALLBACK_MODEL` reusado
+   del primario cuando el proveedor coincide.
+
+#### Comprobaciones al cierre de H3.0
+
+- `pnpm lint` — 0 errores, 0 warnings.
+- `pnpm typecheck` — 0 errores.
+- `pnpm test` — **19 files, 93 tests** (+2 files, +22 tests
+  sobre H3.0: `cost.test.ts` y `parseAndValidate.test.ts`).
+- `pnpm build` — 13 rutas, 0 errores.
+- 0 secretos en el repositorio.
+- 0 llamadas a la red durante el cierre (todos los providers
+  reales son stubs).
+
+#### Lo que **no** se hizo en H3.0 (queda para H3.1 / H3.3)
+
+- ❌ Llamadas reales a Gemini API.
+- ❌ Llamadas reales a OpenRouter API.
+- ❌ `AbortController` + retry exponencial (H3.3).
+- ❌ Cache in-flight de idempotency (H3.3).
+- ❌ Benchmark reproducible (`scripts/ai-benchmark/`).
+- ❌ `docs/benchmarks/ai-cost.md` (resultado del benchmark).
+- ❌ D-027 (decisión del modelo por defecto) — depende del
+  benchmark.
+- ❌ `app/api/ai/translate/route.ts` — H3.3.
+- ❌ `ai_usage_logs` — depende de Supabase (Fase 4).
+
+### H3.1 — Benchmark reproducible (pendiente de aprobación)
+
+Antes de implementar las llamadas reales, necesito correr el
+benchmark con las claves que ya tienes en `.env.local`.
+**No lo lanzo sin tu visto bueno**.
+
+El plan que te presenté cubre:
+
+1. `scripts/ai-benchmark/` con CLI reproducible.
+2. Fixtures de 1, 3, 5, 8 imágenes.
+3. Iteración proveedor × modelo × N → Etapa A + Etapa B.
+4. Métricas: `latency_ms`, `input_tokens_est`,
+   `output_tokens_est`, `cost_estimate_jpy`, `zod_valid_rate`.
+5. Salida a `docs/benchmarks/ai-cost.md` con tabla Markdown.
+6. Candidatos (solo en el script, nunca en código de app):
+   - Gemini: `gemini-2.5-flash`, `gemini-2.5-pro`,
+     `gemini-1.5-flash`, `gemini-1.5-pro`.
+   - OpenRouter: `anthropic/claude-3-5-sonnet-20241022`,
+     `anthropic/claude-3-5-haiku-20241022`,
+     `openai/gpt-4o-mini`.
+
+### Riesgos pendientes al cierre de H3.0
+
+- **Id `claude-sonnet-4.6`**: pendiente de validar con una
+  llamada mínima en H3.1. Si OpenRouter lo rechaza,
+  necesitaremos un id canónico (`claude-3-5-sonnet-…`,
+  `claude-sonnet-4-5-…`, etc.).
+- **Doble fuente de verdad de costes**: la tabla
+  `MODEL_RATES` es orientativa hasta que el benchmark la
+  reemplace con datos reales.
+- **Sin `ai_usage_logs` aún**: las llamadas de H3.1 se
+  loguean a stdout/archivo; la persistencia real llega en
+  Fase 4.
+
+---
+
+## 🟡 Inicio de la Fase 3.5 — Product Experience & Interactive Landing (2026-08-01)
+
+**H3.5-A — Propuesta (entregada, pendiente de aprobación).**
+
+Resumen:
+
+- Documento completo en `docs/H3.5/H3.5-A_proposal.md`. Cubre
+  propuesta visual, estructura, tokens, wireframes de las 8
+  secciones de la nueva landing + demo animado de 8 pasos,
+  wireframes de la nueva `商品情報` con sets de preguntas por
+  categoría, y diseño (no implementación) de AI Cover Designer.
+- **No se ha programado nada de H3.5-B / C / D todavía.** H3.5-A
+  es solo propuesta + lista explícita de archivos a modificar.
+- `Supabase` sigue desactivado. `GeminiProvider`,
+  `OpenRouterProvider`, `runWithFallback`, schemas y API routes
+  permanecen intactos.
+- Se ha actualizado `ROADMAP.md` (nueva fila en la tabla de
+  fases + bloque "Fase 3.5" tras la Fase 3).
+
+Verificación baseline (sin cambios de código, los 4 comandos
+estaban verdes antes y siguen verdes):
+
+| Comando | Resultado |
+|---|---|
+| `pnpm lint` | 0 errores, 0 warnings |
+| `pnpm typecheck` | 0 errores |
+| `pnpm test` | 20 files, 110 tests, 0 fallos |
+| `pnpm build` | 13 rutas, 0 errores |
+
+**Estado de la fase 3.5:**
+
+| Hito | Estado | Próximo paso |
+|---|---|---|
+| H3.5-A — Propuesta | ✅ Entregada (2026-08-01) | Aprobada |
+| H3.5-B — Nueva landing | ✅ Entregada (2026-08-01) | Stop para revisión visual |
+| H3.5-C — `商品情報` interactivo | ⏳ Pendiente | Stop tras implementar para prueba funcional |
+| H3.5-D — AI Cover Designer (diseño) | ⏳ Pendiente | Stop tras docs + D-047 |
+
+**Próximo paso (bloqueado por tu OK tras revisar el visual):**
+arrancar H3.5-C con la sección `商品情報` interactiva.
+
+### Resumen de H3.5-B (entregada 2026-08-01)
+
+- **Tokens nuevos en `theme.ts`** (hero only, D-047):
+  - Paleta `night.900/800/700/600`.
+  - `glow.{indigo,violet,cyan,lavender}` (rgba strings).
+  - `shadow.heroGlow`, `shadow.heroInset`, `shadow.floating`.
+  - `motion.durationCycle` (2400 ms), `motion.durationStep`
+    (360 ms), `motion.easingDemo`.
+  - `radiusHero` (28), `radiusPanel` (18).
+  - Documentado en `DESIGN_SYSTEM.md` §9 "Hero nocturno".
+- **Componentes nuevos en `src/components/landing/`:**
+  - `Hero/HeroSection.tsx` — split 2-col con CTAs y beneficios.
+  - `Hero/HeroBackground.tsx` — gradiente night, blobs glow,
+    wireframe SVG, cuadrícula punteada, ruido procedural, todo
+    `aria-hidden`.
+  - `Hero/HeroDemo.tsx` — panel blanco con 8 pasos, ciclo de
+    2400 ms, `prefers-reduced-motion: reduce` lo congela en
+    paso 1.
+  - `Hero/HeroDemoStep.tsx` — render de cada paso
+    (photo/analyzing/brand/model/condition/title/description/ready).
+  - `Hero/HeroBenefits.tsx` — 3 beneficios compactos.
+  - `parts/SectionEyebrow.tsx` — eyebrow con tono `light` /
+    `dark`.
+  - `parts/ScrollAnchorLink.tsx` — CTA secundario que hace
+    scroll suave a `#demo` (respeta reduced-motion).
+  - `sections/HowItWorksSection.tsx`.
+  - `sections/VisualDemoSection.tsx` (id="demo", target del
+    CTA secundario del hero).
+  - `sections/CategoriesSection.tsx` (6 categorías, 1/2/3 cols).
+  - `sections/BeforeAfterSection.tsx` (2 cols).
+  - `sections/AdvantagesSection.tsx` (4 cards).
+  - `sections/LanguagesSection.tsx` (8 chips con flag).
+  - `sections/CoverDesignerTeaser.tsx` (Próximamente, mockup
+    CSS-only).
+  - `sections/FinalCtaSection.tsx` (gradiente indigo→violet).
+- **`src/lib/landing/heroDemoScript.ts`** — `HERO_DEMO_SEQUENCE`
+  con los 8 pasos hard-coded; el demo **no** llama a la API.
+- **`HomeContent.tsx`** reescrito para orquestar las 9 secciones
+  en orden.
+- **i18n:** nuevo namespace `landing.*` (~40 claves) en `ja`,
+  `en`, `es`. El namespace `home.*` se conserva para los
+  apartados que ya existían (categories, before/after,
+  advantages, final CTA).
+- **Tests nuevos** (3 archivos):
+  - `HeroBenefits.test.tsx` (1 test).
+  - `HeroDemoStep.test.tsx` (3 tests).
+  - `SectionEyebrow.test.tsx` (3 tests).
+- **Verificación:**
+  | Comando | Resultado |
+  |---|---|
+  | `pnpm lint` | 0 errores, 0 warnings |
+  | `pnpm typecheck` | 0 errores |
+  | `pnpm test` | 23 files, **117 tests**, 0 fallos |
+  | `pnpm build` | 13 rutas, 0 errores |
+- **0 cambios** en `GeminiProvider`, `OpenRouterProvider`,
+  `runWithFallback`, schemas, API routes o dependencias.
+  `Supabase` sigue desactivado. Lighthouse contra el build
+  queda como tarea del usuario (auditoría visual y de
+  rendimiento se solicita a la persona revisora).
+

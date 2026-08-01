@@ -264,6 +264,61 @@ icono a check y el color a `success`.
 Selector compacto pill. Icono en `xs`, label en `sm+`. Solo se
 usan los 3 locales soportados.
 
+### 3.10 `<HeroBackground>` (H3.5-B)
+
+Capa decorativa para el hero oscuro. Solo CSS + un único SVG
+inline. Sin red, sin imágenes externas, sin GIF.
+
+Capas (de abajo a arriba):
+
+1. Gradiente base `night.900 → night.800 → night.900`.
+2. Dos blobs de `glow.indigo` y `glow.violet` (top-left, top-right).
+3. Acento `glow.cyan` (bottom-center, sutil).
+4. Wireframe de tarjetas de producto (solo `md+`, opacidad 0.16).
+5. Cuadrícula punteada enmascarada (alpha 0.08, 26 px).
+6. Ruido procedural (alpha 0.04, `feTurbulence`).
+7. Highlight superior `inset 0 1px 0 rgba(255,255,255,0.05)`.
+
+Reglas:
+
+- Toda la jerarquía visual es `aria-hidden`.
+- Sin nuevas dependencias. Sin `<img>`, sin fetch.
+- Sin `prefers-reduced-motion` específico: la capa no se mueve.
+
+### 3.11 `<HeroDemo>` + `<HeroDemoStepView>` (H3.5-B)
+
+Panel blanco sobre el hero oscuro que cicla 8 pasos
+representando el flujo real del generador. Datos hard-coded en
+`src/lib/landing/heroDemoScript.ts` (`HERO_DEMO_SEQUENCE`).
+
+Reglas:
+
+- El panel **no** consume la API real. Es decorativo.
+- 8 pasos: foto, análisis, marca, modelo, estado, título,
+  descripción, listo. Cada paso entra/sale con `motion`
+  (`durationStep = 360 ms`, `easingDemo`).
+- El ciclo completo dura `durationCycle = 2400 ms` por paso.
+- Respeta `prefers-reduced-motion: reduce`: en ese caso, el
+  panel se congela en el paso 1 y no se inicia ningún `setTimeout`.
+- `aria-hidden` en el panel. La landing expone un resumen
+  textual equivalente en el copy del hero.
+- El stepper inferior muestra el progreso con 8 líneas; el
+  segmento activo usa `primary.main`, los demás `grey.200`.
+- Sin layout shift: `minHeight` fijo en `xs` y `sm+`.
+
+### 3.12 `<SectionEyebrow>` (H3.5-B)
+
+Pequeño primitive para el eyebrow de las secciones del landing.
+Acepta `tone: "light" | "dark"`. El modo "dark" pinta el
+eyebrow y la línea decorativa en tonos lavanda
+(`rgba(165, 180, 252, …)`) sobre el hero oscuro.
+
+### 3.13 `<ScrollAnchorLink>` (H3.5-B)
+
+Botón que hace scroll suave a un `id` de la página. Usado por
+el CTA secundario del hero ("使い方を見る" → `#demo`). En
+`prefers-reduced-motion: reduce` usa `behavior: "auto"`.
+
 ---
 
 ## 4. Iconografía
@@ -368,6 +423,96 @@ añade a `@mui/icons-material`.
 - ❌ Animaciones > 320ms. Sensación de respuesta inmediata.
 - ❌ Estilos mobile-first rotos: nada de CTAs a media pantalla en
   móvil.
+
+---
+
+## 9. Hero nocturno (H3.5-B)
+
+> Zona acotada donde se invierten los valores: fondo oscuro,
+> texto claro, acentos de glow. Se aplica **únicamente** al hero
+> y al teaser de AI Cover Designer. El resto de la app sigue en
+> modo claro con `gray.0–900` + `indigo.*` + `violet.*`.
+
+### 9.1 Paleta nocturna (hero only)
+
+| Token | Hex | Uso |
+| --- | --- | --- |
+| `night.900` | `#0A0B1E` | Fondo base del hero |
+| `night.800` | `#0E1124` | Capa intermedia del gradiente |
+| `night.700` | `#141833` | Resplandor lejano (radial) |
+| `night.600` | `#1B2046` | Aurora secundaria |
+
+> **Regla dura:** `night.*` no se usa fuera del hero y del teaser
+> de Cover Designer. Si un componente en otra página necesita
+> oscurecer, se documenta como nueva decisión (D-…).
+
+### 9.2 Glow (rgba, hero only)
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `glow.indigo` | `rgba(79, 70, 229, 0.45)` | Blob principal top-left |
+| `glow.violet` | `rgba(124, 58, 237, 0.42)` | Blob principal top-right |
+| `glow.cyan` | `rgba(34, 211, 238, 0.28)` | Acento frío bottom-center |
+| `glow.lavender` | `rgba(165, 180, 252, 0.32)` | Acento lavanda en eyebrow y label |
+
+`glow.*` vive en `designTokens.glow` y se referencia como
+`designTokens.glow.indigo`, etc.
+
+### 9.3 Panel demo (superficie clara sobre el hero)
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `panel.0` | `#FFFFFF` | Tarjeta demo principal |
+| `panel.50` | `#F8F9FC` | Capa secundaria interna (chips, miniaturas) |
+| `panel.line` | `rgba(15, 18, 36, 0.06)` | Borde 1px sutil |
+| `radius.panel` | `18` | Radio del panel demo |
+| `radius.hero` | `28` | Radio del contenedor del hero |
+
+> `panel.0/50` no se exponen como tokens del `theme.palette`
+> porque son hero-only. Se referencian directamente desde el
+> código del panel (`background.paper`, `grey.50`).
+
+### 9.4 Sombras (hero only)
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `shadow.heroGlow` | `0 30px 80px -30px rgba(8,10,28,0.55), 0 8px 20px -8px rgba(8,10,28,0.40)` | Sombra exterior del panel demo |
+| `shadow.heroInset` | `inset 0 1px 0 rgba(255, 255, 255, 0.06)` | Highlight interno del hero |
+| `shadow.floating` | `0 8px 24px -10px rgba(8, 10, 28, 0.45)` | Sombra de los badges flotantes del demo |
+
+### 9.5 Motion del demo (hero only)
+
+| Token | Valor | Uso |
+| --- | --- | --- |
+| `motion.durationCycle` | `2400` ms | Duración de cada paso del ciclo |
+| `motion.durationStep` | `360` ms | Transición entre dos pasos |
+| `motion.easingDemo` | `cubic-bezier(0.22, 1, 0.36, 1)` | Ease-out "premium" |
+
+> **Regla:** ningún `duration*` de la app supera 400 ms fuera
+> del ciclo del hero. La excepción vive solo dentro del demo.
+
+### 9.6 Contraste y accesibilidad
+
+- Texto blanco (`#FFFFFF`) sobre `night.900` = **17:1** (AAA).
+- Texto secundario `rgba(255,255,255,0.78)` sobre `night.900` =
+  **13:1** (AAA).
+- Eyebrow lavanda (`#A5B4FC`) sobre `night.900` = **8.5:1** (AAA).
+- `prefers-reduced-motion: reduce` congela el demo en el paso 1.
+- Todo el hero es `aria-hidden` excepto el `<h1>`, los `<Button>`
+  y el texto de CTAs / beneficios.
+- Foco visible: el ring de MUI (`ringPrimary`, 3px indigo 16%) es
+  visible sobre el fondo oscuro sin ajuste adicional.
+
+### 9.7 Composición
+
+- El hero es una `Box` con `borderRadius: radiusHero`,
+  `position: relative` y `isolation: isolate`. `HeroBackground`
+  vive como `position: absolute; inset: 0` con sus capas
+  decorativas.
+- El contenido del hero usa `display: grid` con dos columnas
+  en `md+` y stack en `xs` (sin `md-down` invertido).
+- El panel demo vive a la derecha (md+) o debajo (xs) y tiene
+  `minHeight` fijo para evitar layout shift.
 
 ---
 

@@ -16,7 +16,7 @@ interface SectionProps {
    * Optional right-aligned area for buttons, counters or metadata.
    */
   actions?: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   /**
    * Remove default top padding when the section is the first on a
    * page and the container already provides spacing.

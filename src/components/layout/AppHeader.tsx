@@ -8,11 +8,13 @@ import {
   Stack,
   Toolbar,
   Typography,
+  useScrollTrigger,
 } from "@mui/material";
 import NextLink from "next/link";
 
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { useLocale } from "@/lib/i18n";
+import { designTokens } from "@/styles/theme";
 
 interface NavLink {
   href: string;
@@ -20,8 +22,26 @@ interface NavLink {
   match: (pathname: string | null) => boolean;
 }
 
+/**
+ * H3.5-B2. Header with two visual modes:
+ *  - **transparent** (default, at the top of the page, while
+ *    the dark hero is behind it): no background, white text and
+ *    white nav pill, glassmorphic on hover.
+ *  - **glass** (after the user scrolls past 24px): dark glass
+ *    background (`rgba(11,16,38,0.72)`) with blur, a subtle
+ *    bottom border, and the same white text.
+ *
+ * On inner pages (where the hero is not present), the header
+ * still starts transparent and switches to glass on scroll.
+ * The visual is consistent because the body background is
+ * already `night.950` (see `globals.css`).
+ */
 export function AppHeader() {
   const { messages } = useLocale();
+  const scrolled = useScrollTrigger({
+    disableHysteresis: true,
+    threshold: 24,
+  });
 
   const links: NavLink[] = [
     {
@@ -51,17 +71,26 @@ export function AppHeader() {
   return (
     <AppBar
       position="sticky"
+      elevation={0}
       sx={{
-        bgcolor: "background.default",
-        borderBottom: 1,
-        borderColor: "divider",
-        backdropFilter: "saturate(180%) blur(12px)",
+        // Glass on scroll, transparent at the top.
+        bgcolor: scrolled ? designTokens.surface.scrim : "transparent",
+        backdropFilter: scrolled ? "saturate(180%) blur(16px)" : "none",
+        borderBottom: scrolled ? 1 : 0,
+        borderColor: designTokens.surface.border,
+        transition: `background-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, backdrop-filter ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, border-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}`,
       }}
     >
-      <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
+      <Container maxWidth={false} sx={{ px: { xs: 2, sm: 3, md: 5 } }}>
         <Toolbar
           disableGutters
-          sx={{ gap: { xs: 1, sm: 2 }, minHeight: { xs: 56, md: 64 } }}
+          sx={{
+            gap: { xs: 1, sm: 2 },
+            minHeight: { xs: 56, md: 64 },
+            maxWidth: 1700,
+            mx: "auto",
+            width: "100%",
+          }}
         >
           <BrandMark />
           <Box sx={{ flexGrow: 1 }} />
@@ -71,11 +100,12 @@ export function AppHeader() {
             sx={{
               display: { xs: "none", md: "flex" },
               alignItems: "center",
-              bgcolor: "background.paper",
+              bgcolor: scrolled ? "transparent" : "rgba(255, 255, 255, 0.06)",
               border: 1,
-              borderColor: "divider",
+              borderColor: scrolled ? "transparent" : "rgba(255, 255, 255, 0.12)",
               borderRadius: 999,
               p: 0.5,
+              transition: `background-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, border-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}`,
             }}
           >
             {links.map((link) => (
@@ -96,6 +126,7 @@ export function AppHeader() {
               size="small"
               sx={{
                 display: { xs: "none", sm: "inline-flex" },
+                fontWeight: 600,
               }}
             >
               {messages.nav.login}
@@ -104,12 +135,16 @@ export function AppHeader() {
               component={NextLink}
               href="/signup"
               variant="text"
-              color="primary"
               size="small"
               sx={{
                 display: { xs: "inline-flex", sm: "none" },
                 minWidth: 0,
                 px: 1.25,
+                color: "common.white",
+                "&:hover": {
+                  bgcolor: "rgba(255, 255, 255, 0.08)",
+                  color: "common.white",
+                },
               }}
             >
               {messages.nav.signup}
@@ -129,10 +164,11 @@ function BrandMark() {
       href="/"
       direction="row"
       spacing={1}
+      aria-label={`${messages.appName}`}
       sx={{
         alignItems: "center",
         textDecoration: "none",
-        color: "text.primary",
+        color: "common.white",
         flexShrink: 0,
         py: 0.5,
       }}
@@ -153,7 +189,7 @@ function BrandMark() {
           fontWeight: 700,
           letterSpacing: "-0.02em",
           boxShadow: (theme) =>
-            `0 4px 12px ${theme.palette.primary.main}33`,
+            `0 4px 12px ${theme.palette.primary.main}55`,
         }}
       >
         M
@@ -164,6 +200,7 @@ function BrandMark() {
           fontSize: "0.95rem",
           fontWeight: 700,
           letterSpacing: "-0.01em",
+          color: "common.white",
           display: { xs: "none", sm: "inline" },
         }}
       >
@@ -179,16 +216,19 @@ function NavButton({ link }: { link: NavLink }) {
       component={NextLink}
       href={link.href}
       size="small"
-      color="primary"
       sx={{
         borderRadius: 999,
         px: 1.5,
-        color: "text.secondary",
+        color: "rgba(255, 255, 255, 0.82)",
         fontWeight: 500,
-        "&:hover": { bgcolor: "grey.50", color: "text.primary" },
+        textTransform: "none",
+        "&:hover": {
+          bgcolor: "rgba(255, 255, 255, 0.08)",
+          color: "common.white",
+        },
         "&.active": {
-          color: "text.primary",
-          bgcolor: "grey.100",
+          color: "common.white",
+          bgcolor: "rgba(255, 255, 255, 0.10)",
         },
       }}
     >
