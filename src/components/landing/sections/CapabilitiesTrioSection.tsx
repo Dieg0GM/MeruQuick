@@ -4,6 +4,7 @@ import { Box, Stack, Typography } from "@mui/material";
 
 import { DotMatrixGraphic } from "@/components/landing/parts/DotMatrixGraphic";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { StaggerContainer, StaggerItem } from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { rw } from "@/styles/theme";
@@ -37,8 +38,8 @@ export function CapabilitiesTrioSection() {
   ];
 
   return (
-    <FramedSection id="capabilities" theme="light" borderTop noPadding>
-      <Box sx={{ px: { xs: 2.5, sm: 6 }, pt: { xs: 8, md: 10 }, pb: { xs: 5, md: 7 } }}>
+    <FramedSection id="capabilities" theme="light" borderTop={false} noPadding>
+      <Box sx={{ px: { xs: 2.5, sm: 6 }, pt: { xs: 5, md: 6.5 }, pb: { xs: 4, md: 5.5 } }}>
         <WordReveal
           text={messages.rollway.capTitleLead}
           mutedText={messages.rollway.capTitleMuted}
@@ -49,7 +50,8 @@ export function CapabilitiesTrioSection() {
         />
       </Box>
 
-      <Box
+      <StaggerContainer
+        stagger={0.1}
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", md: "repeat(3, minmax(0, 1fr))" },
@@ -57,46 +59,54 @@ export function CapabilitiesTrioSection() {
         }}
       >
         {items.map((item, idx) => (
-          <Stack
+          <StaggerItem
             key={item.index}
-            spacing={2.5}
+            hoverLift
             sx={{
-              p: { xs: 3, md: 4 },
+              display: "flex",
+              flexDirection: "column",
               borderTop: idx > 0 ? { xs: `1px solid ${rw.hairline}`, md: "none" } : "none",
               borderLeft: idx > 0 ? { xs: "none", md: `1px solid ${rw.hairline}` } : "none",
+              transition: `background-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                bgcolor: "#FAFDFF",
+                boxShadow: `inset 0 2px 0 ${rw.cyan}, 0 12px 28px -16px rgba(31, 209, 249, 0.35)`,
+              },
             }}
           >
-            <DotMatrixGraphic variant={item.graphic} />
-            <Stack spacing={1}>
-              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+            <Stack spacing={2.5} sx={{ p: { xs: 3, md: 4 }, flexGrow: 1 }}>
+              <DotMatrixGraphic variant={item.graphic} />
+              <Stack spacing={1}>
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+                  <Typography
+                    component="h3"
+                    sx={{
+                      fontSize: "1.125rem",
+                      fontWeight: 500,
+                      letterSpacing: "-0.01em",
+                      color: rw.text,
+                    }}
+                  >
+                    {item.title}
+                  </Typography>
+                  <Box component="span" aria-hidden sx={{ color: rw.cyanText, fontSize: "0.875rem", lineHeight: 1 }}>
+                    ▸
+                  </Box>
+                </Stack>
                 <Typography
-                  component="h3"
                   sx={{
-                    fontSize: "1.125rem",
-                    fontWeight: 500,
-                    letterSpacing: "-0.01em",
-                    color: rw.text,
+                    fontSize: "0.9375rem",
+                    lineHeight: 1.58,
+                    color: rw.textSecondary,
                   }}
                 >
-                  {item.title}
+                  {item.description}
                 </Typography>
-                <Box component="span" aria-hidden sx={{ color: rw.cyanText, fontSize: "0.875rem", lineHeight: 1 }}>
-                  ▸
-                </Box>
               </Stack>
-              <Typography
-                sx={{
-                  fontSize: "0.9375rem",
-                  lineHeight: 1.58,
-                  color: rw.textSecondary,
-                }}
-              >
-                {item.description}
-              </Typography>
             </Stack>
-          </Stack>
+          </StaggerItem>
         ))}
-      </Box>
+      </StaggerContainer>
     </FramedSection>
   );
 }

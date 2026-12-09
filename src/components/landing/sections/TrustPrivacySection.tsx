@@ -6,6 +6,7 @@ import NextLink from "next/link";
 
 import { DotMatrixGraphic } from "@/components/landing/parts/DotMatrixGraphic";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { StaggerContainer, StaggerItem } from "@/components/landing/parts/MotionPrimitives";
 import { ScrambleText } from "@/components/landing/parts/ScrambleText";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
@@ -100,7 +101,8 @@ export function TrustPrivacySection() {
       </Stack>
 
       {/* Edge-to-edge 3-column dot-matrix badges */}
-      <Box
+      <StaggerContainer
+        stagger={0.09}
         sx={{
           borderTop: `1px solid ${rw.hairlineDark}`,
           display: "grid",
@@ -108,32 +110,44 @@ export function TrustPrivacySection() {
         }}
       >
         {badges.map((badge, idx) => (
-          <Stack
+          <StaggerItem
             key={badge.title}
-            spacing={2.5}
+            hoverLift
             sx={{
-              p: { xs: 3, md: 4 },
-              alignItems: "center",
-              textAlign: "center",
               borderTop: idx > 0 ? { xs: `1px solid ${rw.hairlineDark}`, md: "none" } : "none",
               borderLeft: idx > 0 ? { xs: "none", md: `1px solid ${rw.hairlineDark}` } : "none",
+              transition: `background-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                bgcolor: "rgba(31, 209, 249, 0.04)",
+                boxShadow: `inset 0 2px 0 ${rw.cyan}`,
+              },
             }}
           >
-            <DotMatrixGraphic variant={badge.variant} />
-            <Stack spacing={0.5}>
-              <Typography sx={{ fontSize: "1.0625rem", fontWeight: 500, color: "#FFFFFF" }}>
-                {badge.title}
-              </Typography>
-              <Typography sx={{ fontSize: "0.875rem", color: rw.onDarkMuted }}>
-                {badge.sub}
-              </Typography>
+            <Stack
+              spacing={2.5}
+              sx={{
+                p: { xs: 3, md: 4 },
+                alignItems: "center",
+                textAlign: "center",
+              }}
+            >
+              <DotMatrixGraphic variant={badge.variant} />
+              <Stack spacing={0.5}>
+                <Typography sx={{ fontSize: "1.0625rem", fontWeight: 500, color: "#FFFFFF" }}>
+                  {badge.title}
+                </Typography>
+                <Typography sx={{ fontSize: "0.875rem", color: rw.onDarkMuted }}>
+                  {badge.sub}
+                </Typography>
+              </Stack>
             </Stack>
-          </Stack>
+          </StaggerItem>
         ))}
-      </Box>
+      </StaggerContainer>
 
       {/* Bottom 3-column guarantees with cyan square bullets */}
-      <Box
+      <StaggerContainer
+        stagger={0.09}
         sx={{
           borderTop: `1px solid ${rw.hairlineDark}`,
           display: "grid",
@@ -141,27 +155,31 @@ export function TrustPrivacySection() {
         }}
       >
         {guarantees.map((g, idx) => (
-          <Stack
+          <StaggerItem
             key={g.title}
-            spacing={1}
             sx={{
-              p: { xs: 3, md: 4 },
               borderTop: idx > 0 ? { xs: `1px solid ${rw.hairlineDark}`, md: "none" } : "none",
               borderLeft: idx > 0 ? { xs: "none", md: `1px solid ${rw.hairlineDark}` } : "none",
+              transition: `background-color 200ms ${rw.easeCss}`,
+              "&:hover": {
+                bgcolor: "rgba(31, 209, 249, 0.03)",
+              },
             }}
           >
-            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-              <Box sx={{ width: 6, height: 6, bgcolor: rw.cyan, flexShrink: 0 }} />
-              <Typography component="h3" sx={{ fontSize: "1rem", fontWeight: 500, color: "#FFFFFF" }}>
-                {g.title}
+            <Stack spacing={1} sx={{ p: { xs: 3, md: 4 } }}>
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                <Box sx={{ width: 6, height: 6, bgcolor: rw.cyan, flexShrink: 0 }} />
+                <Typography component="h3" sx={{ fontSize: "1rem", fontWeight: 500, color: "#FFFFFF" }}>
+                  {g.title}
+                </Typography>
+              </Stack>
+              <Typography sx={{ fontSize: "0.875rem", lineHeight: 1.58, color: rw.onDarkSecondary }}>
+                {g.desc}
               </Typography>
             </Stack>
-            <Typography sx={{ fontSize: "0.875rem", lineHeight: 1.58, color: rw.onDarkSecondary }}>
-              {g.desc}
-            </Typography>
-          </Stack>
+          </StaggerItem>
         ))}
-      </Box>
+      </StaggerContainer>
     </FramedSection>
   );
 }

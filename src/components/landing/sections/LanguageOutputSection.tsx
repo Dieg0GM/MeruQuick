@@ -1,11 +1,13 @@
 "use client";
 
 import { Box, ButtonBase, Stack, Typography } from "@mui/material";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 
 import { CopyButton } from "@/components/common/CopyButton";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
@@ -64,6 +66,7 @@ const OUTPUT_SAMPLES = [
  */
 export function LanguageOutputSection() {
   const { messages } = useLocale();
+  const reduced = useReducedMotion() ?? false;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const sample = OUTPUT_SAMPLES[selectedIndex] ?? OUTPUT_SAMPLES[0]!;
   const copyPayload = `${sample.title}\n\n${sample.body}\n\n${sample.tags.join(" ")}`;
@@ -152,17 +155,18 @@ export function LanguageOutputSection() {
         })}
       </Box>
 
-      {/* Electric cyan dotted stage with seamless photo + dark terminal */}
-      <Box
-        sx={{
-          bgcolor: rw.cyan,
-          backgroundImage: rw.dotGridInk,
-          backgroundSize: "10px 10px",
-          border: `1px solid ${rw.hairline}`,
-          borderTop: "none",
-          p: { xs: 1.5, sm: 3 },
-        }}
-      >
+      <ScrollReveal>
+        {/* Electric cyan dotted stage with seamless photo + dark terminal */}
+        <Box
+          sx={{
+            bgcolor: rw.cyan,
+            backgroundImage: rw.dotGridInk,
+            backgroundSize: "10px 10px",
+            border: `1px solid ${rw.hairline}`,
+            borderTop: "none",
+            p: { xs: 1.5, sm: 3 },
+          }}
+        >
         <Box
           sx={{
             display: "grid",
@@ -244,7 +248,16 @@ export function LanguageOutputSection() {
               />
             </Stack>
 
-            <Stack spacing={2} sx={{ p: { xs: 2.5, sm: 3.5 }, flexGrow: 1, justifyContent: "center" }}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={sample.code}
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: rw.ease }}
+                style={{ flexGrow: 1, display: "flex" }}
+              >
+                <Stack spacing={2} sx={{ p: { xs: 2.5, sm: 3.5 }, flexGrow: 1, justifyContent: "center" }}>
               <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "baseline", gap: 2 }}>
                 <Box>
                   <Typography sx={{ fontFamily: fontStacks.mono, fontSize: "0.625rem", color: rw.cyan, mb: 0.5 }}>
@@ -285,7 +298,9 @@ export function LanguageOutputSection() {
                   </Box>
                 ))}
               </Stack>
-            </Stack>
+                </Stack>
+              </motion.div>
+            </AnimatePresence>
 
             <Box
               sx={{
@@ -302,6 +317,7 @@ export function LanguageOutputSection() {
           </Stack>
         </Box>
       </Box>
+      </ScrollReveal>
 
       <Typography
         sx={{

@@ -4,6 +4,7 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
@@ -73,17 +74,16 @@ export function FinalCtaSection() {
         />
       ))}
 
-      <Stack
-        spacing={3}
-        sx={{
-          position: "relative",
-          zIndex: 1,
-          alignItems: "center",
-          textAlign: "center",
-          maxWidth: 700,
-          mx: "auto",
-        }}
-      >
+      <ScrollReveal sx={{ position: "relative", zIndex: 1 }}>
+        <Stack
+          spacing={3}
+          sx={{
+            alignItems: "center",
+            textAlign: "center",
+            maxWidth: 700,
+            mx: "auto",
+          }}
+        >
         <WordReveal
           text={messages.rollway.bottomCtaTitle}
           sx={{
@@ -134,7 +134,8 @@ export function FinalCtaSection() {
             {messages.rollway.bottomCtaSecondary}
           </Button>
         </Stack>
-      </Stack>
+        </Stack>
+      </ScrollReveal>
     </FramedSection>
   );
 }

@@ -3,11 +3,12 @@
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import PriorityHighRoundedIcon from "@mui/icons-material/PriorityHighRounded";
 import { Box, ButtonBase, Stack, Typography } from "@mui/material";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
@@ -187,27 +188,36 @@ export function LifecycleSection() {
             minHeight: { xs: 360, md: 500 },
           }}
         >
-          <Box
-            sx={{
-              width: "100%",
-              maxWidth: 480,
-              bgcolor: rw.paper,
-              border: `1px solid ${rw.ink}`,
-              boxShadow: `8px 8px 0 ${rw.ink}`,
-              p: { xs: 2.5, sm: 3.5 },
-            }}
-          >
-            <Typography
+          <ScrollReveal sx={{ width: "100%", maxWidth: 480 }}>
+            <Box
               sx={{
-                fontFamily: fontStacks.mono,
-                fontSize: "0.6875rem",
-                letterSpacing: "0.08em",
-                color: rw.textMuted,
-                mb: 2,
+                width: "100%",
+                bgcolor: rw.paper,
+                border: `1px solid ${rw.ink}`,
+                boxShadow: `8px 8px 0 ${rw.ink}`,
+                p: { xs: 2.5, sm: 3.5 },
               }}
             >
-              {`WORKSPACE · STEP ${steps[activeStep]?.num}`}
-            </Typography>
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.6875rem",
+                  letterSpacing: "0.08em",
+                  color: rw.textMuted,
+                  mb: 2,
+                }}
+              >
+                {`WORKSPACE · STEP ${steps[activeStep]?.num}`}
+              </Typography>
+
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeStep}
+                  initial={reduced ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: rw.ease }}
+                >
 
             {activeStep === 0 ? (
               <Stack spacing={1.25}>
@@ -354,7 +364,10 @@ export function LifecycleSection() {
                 </Box>
               </Stack>
             ) : null}
-          </Box>
+                </motion.div>
+              </AnimatePresence>
+            </Box>
+          </ScrollReveal>
         </Box>
       </Box>
     </FramedSection>

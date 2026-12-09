@@ -4,6 +4,11 @@ import { Box, Stack, Typography } from "@mui/material";
 
 import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import {
+  CountUpValue,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
@@ -47,7 +52,8 @@ export function BentoFeaturesSection() {
         }}
       />
 
-      <Box
+      <StaggerContainer
+        stagger={0.08}
         sx={{
           display: "grid",
           gridTemplateColumns: {
@@ -59,17 +65,23 @@ export function BentoFeaturesSection() {
         }}
       >
         {/* Card 1 (3 cols): Dark Speed Equalizer */}
-        <Stack
-          spacing={3}
-          sx={{
-            gridColumn: { lg: "span 3" },
-            bgcolor: rw.ink,
-            color: "#FFFFFF",
-            p: { xs: 3, sm: 3.5 },
-            border: `1px solid ${rw.ink}`,
-            justifyContent: "space-between",
-          }}
-        >
+        <StaggerItem hoverLift sx={{ gridColumn: { lg: "span 3" }, display: "flex" }}>
+          <Stack
+            spacing={3}
+            sx={{
+              width: "100%",
+              bgcolor: rw.ink,
+              color: "#FFFFFF",
+              p: { xs: 3, sm: 3.5 },
+              border: `1px solid ${rw.ink}`,
+              justifyContent: "space-between",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.cyan,
+                boxShadow: "0 16px 40px -18px rgba(31, 209, 249, 0.35)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.45 }}>
             <Box component="strong" sx={{ fontWeight: 600 }}>
               {messages.rollway.bentoSpeedTitle}
@@ -97,7 +109,7 @@ export function BentoFeaturesSection() {
                     </Typography>
                   </Stack>
                   <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>
-                    ~12m
+                    <CountUpValue value="~12m" />
                   </Typography>
                 </Box>
                 <Box>
@@ -108,7 +120,7 @@ export function BentoFeaturesSection() {
                     </Typography>
                   </Stack>
                   <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums", color: rw.cyan }}>
-                    38s
+                    <CountUpValue value="38s" />
                   </Typography>
                 </Box>
               </Stack>
@@ -165,20 +177,27 @@ export function BentoFeaturesSection() {
               ))}
             </Box>
           </Box>
-        </Stack>
+          </Stack>
+        </StaggerItem>
 
         {/* Card 2 (3 cols): Electric Cyan Style & Template Switches */}
-        <Stack
-          spacing={3}
-          sx={{
-            gridColumn: { lg: "span 3" },
-            bgcolor: rw.cyan,
-            color: rw.ink,
-            p: { xs: 3, sm: 3.5 },
-            border: `1px solid ${rw.cyan}`,
-            justifyContent: "space-between",
-          }}
-        >
+        <StaggerItem hoverLift sx={{ gridColumn: { lg: "span 3" }, display: "flex" }}>
+          <Stack
+            spacing={3}
+            sx={{
+              width: "100%",
+              bgcolor: rw.cyan,
+              color: rw.ink,
+              p: { xs: 3, sm: 3.5 },
+              border: `1px solid ${rw.cyan}`,
+              justifyContent: "space-between",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.ink,
+                boxShadow: "0 16px 40px -18px rgba(31, 209, 249, 0.45)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.45 }}>
             <Box component="strong" sx={{ fontWeight: 600 }}>
               {messages.rollway.bentoTemplatesTitle}
@@ -261,19 +280,26 @@ export function BentoFeaturesSection() {
               {messages.rollway.bentoTemplatesAction}
             </Box>
           </Stack>
-        </Stack>
+          </Stack>
+        </StaggerItem>
 
         {/* Card 3 (2 cols): White Overlapping Stacked Cards */}
-        <Stack
-          spacing={3}
-          sx={{
-            gridColumn: { lg: "span 2" },
-            bgcolor: rw.paper,
-            border: `1px solid ${rw.hairline}`,
-            p: 3,
-            justifyContent: "space-between",
-          }}
-        >
+        <StaggerItem hoverLift sx={{ gridColumn: { lg: "span 2" }, display: "flex" }}>
+          <Stack
+            spacing={3}
+            sx={{
+              width: "100%",
+              bgcolor: rw.paper,
+              border: `1px solid ${rw.hairline}`,
+              p: 3,
+              justifyContent: "space-between",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.cyan,
+                boxShadow: "0 14px 34px -18px rgba(31, 209, 249, 0.32)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1rem", lineHeight: 1.45 }}>
             <Box component="strong" sx={{ fontWeight: 600, color: rw.text }}>
               {messages.rollway.bentoRegenTitle}
@@ -361,19 +387,26 @@ export function BentoFeaturesSection() {
               </Typography>
             </Box>
           </Box>
-        </Stack>
+          </Stack>
+        </StaggerItem>
 
         {/* Card 4 (2 cols): Ice Cyan Radial Hub & Spoke Diagram */}
-        <Stack
-          spacing={2}
-          sx={{
-            gridColumn: { lg: "span 2" },
-            bgcolor: rw.ice,
-            border: "1px solid #B5EEFC",
-            p: 3,
-            justifyContent: "space-between",
-          }}
-        >
+        <StaggerItem hoverLift sx={{ gridColumn: { lg: "span 2" }, display: "flex" }}>
+          <Stack
+            spacing={2}
+            sx={{
+              width: "100%",
+              bgcolor: rw.ice,
+              border: "1px solid #B5EEFC",
+              p: 3,
+              justifyContent: "space-between",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.cyan,
+                boxShadow: "0 14px 34px -18px rgba(31, 209, 249, 0.36)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1rem", lineHeight: 1.45 }}>
             <Box component="strong" sx={{ fontWeight: 600, color: rw.text }}>
               {messages.rollway.bentoHubTitle}
@@ -478,19 +511,26 @@ export function BentoFeaturesSection() {
               </Box>
             ))}
           </Box>
-        </Stack>
+          </Stack>
+        </StaggerItem>
 
         {/* Card 5 (2 cols): Lavender Event Timeline */}
-        <Stack
-          spacing={2.5}
-          sx={{
-            gridColumn: { lg: "span 2" },
-            bgcolor: rw.lavender,
-            border: "1px solid #9988F7",
-            p: 3,
-            justifyContent: "space-between",
-          }}
-        >
+        <StaggerItem hoverLift sx={{ gridColumn: { lg: "span 2" }, display: "flex" }}>
+          <Stack
+            spacing={2.5}
+            sx={{
+              width: "100%",
+              bgcolor: rw.lavender,
+              border: "1px solid #9988F7",
+              p: 3,
+              justifyContent: "space-between",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.ink,
+                boxShadow: "0 14px 34px -18px rgba(153, 136, 247, 0.42)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1rem", lineHeight: 1.45 }}>
             <Box component="strong" sx={{ fontWeight: 600, color: rw.ink }}>
               {messages.rollway.bentoDraftTitle}
@@ -559,21 +599,31 @@ export function BentoFeaturesSection() {
               </Stack>
             ))}
           </Stack>
-        </Stack>
+          </Stack>
+        </StaggerItem>
 
         {/* Card 6 (6 cols full width): Platform Limit Heatmap Matrix */}
-        <Box
-          sx={{
-            gridColumn: { md: "span 2", lg: "span 6" },
-            bgcolor: rw.paper,
-            border: `1px solid ${rw.hairline}`,
-            p: { xs: 3, sm: 3.5 },
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "0.9fr 1.3fr" },
-            gap: { xs: 3, lg: 5 },
-            alignItems: "center",
-          }}
+        <StaggerItem
+          hoverLift
+          sx={{ gridColumn: { md: "span 2", lg: "span 6" }, display: "flex" }}
         >
+          <Box
+            sx={{
+              width: "100%",
+              bgcolor: rw.paper,
+              border: `1px solid ${rw.hairline}`,
+              p: { xs: 3, sm: 3.5 },
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", lg: "0.9fr 1.3fr" },
+              gap: { xs: 3, lg: 5 },
+              alignItems: "center",
+              transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+              "&:hover": {
+                borderColor: rw.cyan,
+                boxShadow: "0 14px 34px -18px rgba(31, 209, 249, 0.28)",
+              },
+            }}
+          >
           <Typography sx={{ fontSize: "1.0625rem", lineHeight: 1.5 }}>
             <Box component="strong" sx={{ fontWeight: 600, color: rw.text }}>
               {messages.rollway.bentoLimitsTitle}
@@ -669,8 +719,9 @@ export function BentoFeaturesSection() {
               <span>2,000</span>
             </Stack>
           </Stack>
-        </Box>
-      </Box>
+          </Box>
+        </StaggerItem>
+      </StaggerContainer>
     </FramedSection>
   );
 }

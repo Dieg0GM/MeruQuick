@@ -8,6 +8,11 @@ import NextLink from "next/link";
 import { useRef } from "react";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import {
+  CountUpValue,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
@@ -183,29 +188,45 @@ export function CategoryCarouselSection() {
       <Box
         ref={trackRef}
         sx={{
-          display: "flex",
-          gap: 2,
           overflowX: "auto",
           scrollSnapType: "x mandatory",
           pb: 1.5,
           scrollbarWidth: "thin",
         }}
       >
+        <StaggerContainer
+          stagger={0.08}
+          sx={{
+            display: "flex",
+            gap: 2,
+          }}
+        >
         {cards.map((card) => (
-          <Box
+          <StaggerItem
             key={card.id}
+            hoverLift
             sx={{
               flex: "0 0 auto",
               width: { xs: 316, sm: 540, md: 620 },
               scrollSnapAlign: "start",
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "1.08fr 0.92fr" },
-              bgcolor: card.bg,
-              color: card.fg,
-              border: `1px solid ${card.border}`,
-              minHeight: { sm: 340 },
             }}
           >
+            <Box
+              sx={{
+                height: "100%",
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "1.08fr 0.92fr" },
+                bgcolor: card.bg,
+                color: card.fg,
+                border: `1px solid ${card.border}`,
+                minHeight: { sm: 340 },
+                transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+                "&:hover": {
+                  borderColor: rw.cyan,
+                  boxShadow: "0 18px 38px -18px rgba(31, 209, 249, 0.36)",
+                },
+              }}
+            >
             {/* Left colored KPI & copy panel */}
             <Stack spacing={3} sx={{ p: { xs: 2.5, sm: 3.5 }, justifyContent: "space-between" }}>
               <Stack spacing={1}>
@@ -226,7 +247,7 @@ export function CategoryCarouselSection() {
               >
                 <Box>
                   <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-                    {card.kpi1}
+                    <CountUpValue value={card.kpi1} />
                   </Typography>
                   <Typography sx={{ fontSize: "0.75rem", color: card.muted, mt: 0.5 }}>
                     {card.kpi1Label}
@@ -234,7 +255,7 @@ export function CategoryCarouselSection() {
                 </Box>
                 <Box>
                   <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
-                    {card.kpi2}
+                    <CountUpValue value={card.kpi2} />
                   </Typography>
                   <Typography sx={{ fontSize: "0.75rem", color: card.muted, mt: 0.5 }}>
                     {card.kpi2Label}
@@ -309,9 +330,11 @@ export function CategoryCarouselSection() {
               >
                 {card.platform}
               </Typography>
+              </Box>
             </Box>
-          </Box>
+          </StaggerItem>
         ))}
+        </StaggerContainer>
       </Box>
     </FramedSection>
   );

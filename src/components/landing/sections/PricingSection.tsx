@@ -5,6 +5,7 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { StaggerContainer, StaggerItem } from "@/components/landing/parts/MotionPrimitives";
 import { SectionEyebrow } from "@/components/landing/parts/SectionEyebrow";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
@@ -34,34 +35,39 @@ export function PricingSection() {
         </Typography>
       </Stack>
 
-      <Box
+      <StaggerContainer
+        stagger={0.12}
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
           gap: 2,
         }}
       >
-        <PlanCard
-          name={messages.plan.freeName}
-          tagline={messages.plan.freeTagline}
-          price={messages.plan.freePrice}
-          priceNote={messages.plan.monthlyLabel}
-          cta={messages.plan.freeCta}
-          href="/generator"
-          features={freeFeatures}
-        />
-        <PlanCard
-          name={messages.plan.proName}
-          tagline={messages.plan.proTagline}
-          price={messages.plan.proPrice}
-          priceNote={messages.plan.monthlyLabel}
-          cta={messages.plan.proCta}
-          href="/plan"
-          features={proFeatures}
-          recommended={messages.plan.proRecommended}
-          featured
-        />
-      </Box>
+        <StaggerItem hoverLift sx={{ display: "flex" }}>
+          <PlanCard
+            name={messages.plan.freeName}
+            tagline={messages.plan.freeTagline}
+            price={messages.plan.freePrice}
+            priceNote={messages.plan.monthlyLabel}
+            cta={messages.plan.freeCta}
+            href="/generator"
+            features={freeFeatures}
+          />
+        </StaggerItem>
+        <StaggerItem hoverLift sx={{ display: "flex" }}>
+          <PlanCard
+            name={messages.plan.proName}
+            tagline={messages.plan.proTagline}
+            price={messages.plan.proPrice}
+            priceNote={messages.plan.monthlyLabel}
+            cta={messages.plan.proCta}
+            href="/plan"
+            features={proFeatures}
+            recommended={messages.plan.proRecommended}
+            featured
+          />
+        </StaggerItem>
+      </StaggerContainer>
     </FramedSection>
   );
 }
@@ -92,11 +98,19 @@ function PlanCard({
       spacing={3.5}
       sx={{
         position: "relative",
+        width: "100%",
         p: { xs: 3, sm: 4 },
         borderRadius: 0,
         bgcolor: featured ? rw.ink : rw.paper,
         color: featured ? "#FFFFFF" : rw.text,
         border: `1px solid ${featured ? rw.cyan : rw.hairline}`,
+        transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+        "&:hover": {
+          borderColor: rw.cyan,
+          boxShadow: featured
+            ? "0 20px 44px -18px rgba(31, 209, 249, 0.38)"
+            : "0 16px 36px -18px rgba(31, 209, 249, 0.25)",
+        },
       }}
     >
       {recommended ? (

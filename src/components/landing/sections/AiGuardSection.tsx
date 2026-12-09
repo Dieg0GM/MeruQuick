@@ -4,6 +4,11 @@ import { Box, Stack, Typography } from "@mui/material";
 
 import { DotMatrixGraphic } from "@/components/landing/parts/DotMatrixGraphic";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import {
+  ScrollReveal,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
@@ -86,14 +91,20 @@ export function AiGuardSection() {
           </Stack>
 
           {/* Right telemetry console */}
-          <Stack
-            spacing={2}
-            sx={{
-              p: { xs: 2, sm: 2.5 },
-              bgcolor: "#090E1C",
-              border: `1px solid ${rw.hairlineDark}`,
-            }}
-          >
+          <ScrollReveal delay={0.1}>
+            <Stack
+              spacing={2}
+              sx={{
+                p: { xs: 2, sm: 2.5 },
+                bgcolor: "#090E1C",
+                border: `1px solid ${rw.hairlineDark}`,
+                transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+                "&:hover": {
+                  borderColor: "rgba(31, 209, 249, 0.55)",
+                  boxShadow: "0 0 36px -12px rgba(31, 209, 249, 0.25)",
+                },
+              }}
+            >
             <Stack
               direction="row"
               sx={{
@@ -184,10 +195,12 @@ export function AiGuardSection() {
               </Typography>
             </Box>
           </Stack>
+          </ScrollReveal>
         </Box>
 
         {/* Bottom 3-column hairline-divided steps */}
-        <Box
+        <StaggerContainer
+          stagger={0.09}
           sx={{
             borderTop: `1px solid ${rw.hairlineDark}`,
             display: "grid",
@@ -195,47 +208,53 @@ export function AiGuardSection() {
           }}
         >
           {steps.map((step, idx) => (
-            <Stack
+            <StaggerItem
               key={step.num}
-              spacing={1}
+              hoverLift
               sx={{
-                p: { xs: 3, sm: 4 },
                 borderTop: idx > 0 ? { xs: `1px solid ${rw.hairlineDark}`, md: "none" } : "none",
                 borderLeft: idx > 0 ? { xs: "none", md: `1px solid ${rw.hairlineDark}` } : "none",
+                transition: `background-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+                "&:hover": {
+                  bgcolor: "rgba(31, 209, 249, 0.04)",
+                  boxShadow: `inset 0 2px 0 ${rw.cyan}`,
+                },
               }}
             >
-              <Typography
-                sx={{
-                  fontFamily: fontStacks.mono,
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.1em",
-                  color: rw.cyan,
-                }}
-              >
-                {step.num}
-              </Typography>
-              <Typography
-                component="h3"
-                sx={{
-                  fontSize: "1.0625rem",
-                  fontWeight: 500,
-                  color: "#FFFFFF",
-                }}
-              >
-                {step.title}
-              </Typography>
-              <Typography
-                sx={{
-                  fontSize: "0.9375rem",
-                  lineHeight: 1.55,
-                  color: rw.onDarkSecondary,
-                }}
-              >
-                {step.desc}
-              </Typography>
-            </Stack>
+              <Stack spacing={1} sx={{ p: { xs: 3, sm: 4 } }}>
+                <Typography
+                  sx={{
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.75rem",
+                    letterSpacing: "0.1em",
+                    color: rw.cyan,
+                  }}
+                >
+                  {step.num}
+                </Typography>
+                <Typography
+                  component="h3"
+                  sx={{
+                    fontSize: "1.0625rem",
+                    fontWeight: 500,
+                    color: "#FFFFFF",
+                  }}
+                >
+                  {step.title}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: "0.9375rem",
+                    lineHeight: 1.55,
+                    color: rw.onDarkSecondary,
+                  }}
+                >
+                  {step.desc}
+                </Typography>
+              </Stack>
+            </StaggerItem>
           ))}
-        </Box>
+        </StaggerContainer>
       </Box>
     </FramedSection>
   );

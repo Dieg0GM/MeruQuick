@@ -6,6 +6,7 @@ import Image from "next/image";
 
 import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { CountUpValue, ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
@@ -39,32 +40,35 @@ export function ProductImpactSection() {
             minHeight: { lg: 480 },
           }}
         >
-          <Stack spacing={1}>
-            <Typography
-              sx={{
-                fontFamily: fontStacks.sans,
-                fontSize: { xs: "3.5rem", md: "4.75rem" },
-                fontWeight: 400,
-                lineHeight: 1,
-                letterSpacing: "-0.04em",
-                color: rw.text,
-              }}
-            >
-              {messages.rollway.impactMetric}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: fontStacks.mono,
-                fontSize: "0.75rem",
-                letterSpacing: "0.06em",
-                color: rw.textMuted,
-              }}
-            >
-              {messages.rollway.impactMetricUnit}
-            </Typography>
-          </Stack>
+          <ScrollReveal>
+            <Stack spacing={1}>
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.sans,
+                  fontSize: { xs: "3.5rem", md: "4.75rem" },
+                  fontWeight: 400,
+                  lineHeight: 1,
+                  letterSpacing: "-0.04em",
+                  color: rw.text,
+                }}
+              >
+                <CountUpValue value={messages.rollway.impactMetric} />
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.75rem",
+                  letterSpacing: "0.06em",
+                  color: rw.textMuted,
+                }}
+              >
+                {messages.rollway.impactMetricUnit}
+              </Typography>
+            </Stack>
+          </ScrollReveal>
 
-          <Stack spacing={2.5}>
+          <ScrollReveal delay={0.1}>
+            <Stack spacing={2.5}>
             <Typography
               component="h2"
               sx={{
@@ -94,6 +98,7 @@ export function ProductImpactSection() {
               </Stack>
             </Stack>
           </Stack>
+          </ScrollReveal>
         </Stack>
 
         {/* Right: Studio iPhone photo with smooth scrim and extraction readout */}
@@ -182,7 +187,7 @@ export function ProductImpactSection() {
                 fontWeight: 700,
               }}
             >
-              ¥98,800
+              <CountUpValue value="¥98,800" duration={1.3} />
             </Box>
           </Stack>
         </Box>
