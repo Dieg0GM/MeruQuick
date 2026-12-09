@@ -9,8 +9,20 @@ import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
 import { rw } from "@/styles/theme";
 
+const SCATTERED_CYAN_DOTS = [
+  { left: "12%", top: "24%" },
+  { left: "26%", top: "74%" },
+  { left: "34%", top: "28%" },
+  { left: "66%", top: "22%" },
+  { left: "78%", top: "62%" },
+  { left: "89%", top: "18%" },
+  { left: "18%", top: "84%" },
+  { left: "62%", top: "82%" },
+] as const;
+
 /**
- * Section 10 — Bottom conversion CTA with radial dot-grid halo.
+ * Section 10 — Bottom conversion CTA with Rollway dot field + cyan accent
+ * dots and centered soft white radial halo.
  */
 export function FinalCtaSection() {
   const { messages } = useLocale();
@@ -22,19 +34,44 @@ export function FinalCtaSection() {
       py={{ xs: 10, sm: 14 }}
       innerSx={{ overflow: "hidden" }}
     >
-      {/* Subtle radial dot halo behind the headline */}
+      {/* Dot matrix backdrop + soft white center halo */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
           inset: 0,
           backgroundImage: rw.dotGridInk,
-          backgroundSize: "10px 10px",
-          maskImage:
-            "radial-gradient(55% 60% at 50% 50%, rgba(0,0,0,0.45) 0%, transparent 100%)",
+          backgroundSize: "12px 12px",
+          opacity: 0.55,
           pointerEvents: "none",
         }}
       />
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(46% 52% at 50% 50%, rgba(255,255,255,0.96) 35%, rgba(255,255,255,0) 100%)",
+          pointerEvents: "none",
+        }}
+      />
+      {SCATTERED_CYAN_DOTS.map((dot) => (
+        <Box
+          key={`${dot.left}-${dot.top}`}
+          aria-hidden
+          sx={{
+            position: "absolute",
+            left: dot.left,
+            top: dot.top,
+            width: 5,
+            height: 5,
+            borderRadius: "50%",
+            bgcolor: rw.cyan,
+            pointerEvents: "none",
+          }}
+        />
+      ))}
 
       <Stack
         spacing={3}
@@ -53,7 +90,6 @@ export function FinalCtaSection() {
             fontSize: "clamp(34px, 4.2vw, 56px)",
             lineHeight: 1.04,
             letterSpacing: "-0.03em",
-            color: rw.text,
           }}
         />
         <Typography
@@ -89,7 +125,11 @@ export function FinalCtaSection() {
             href="/plan"
             variant="outlined"
             size="large"
-            sx={{ minHeight: 52, width: { xs: "100%", sm: "auto" } }}
+            sx={{
+              minHeight: 52,
+              bgcolor: rw.paper,
+              width: { xs: "100%", sm: "auto" },
+            }}
           >
             {messages.rollway.bottomCtaSecondary}
           </Button>

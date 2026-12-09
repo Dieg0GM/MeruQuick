@@ -4,13 +4,13 @@ import { Box, Stack, Typography } from "@mui/material";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 
+import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
-import { SectionEyebrow } from "@/components/landing/parts/SectionEyebrow";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 /**
- * Section 2 — Real workflow speed metric paired with live product photo extraction.
+ * Section 2 — Real workflow speed metric paired with photorealistic studio product card.
  */
 export function ProductImpactSection() {
   const { messages } = useLocale();
@@ -30,20 +30,20 @@ export function ProductImpactSection() {
           gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" },
         }}
       >
-        {/* Left: big metric + workflow summary */}
+        {/* Left: Monumental metric + two-tone workflow impact + spec badge */}
         <Stack
-          spacing={3.5}
+          spacing={4}
           sx={{
             p: { xs: 3, sm: 6 },
             justifyContent: "space-between",
+            minHeight: { lg: 480 },
           }}
         >
-          <Stack spacing={2}>
-            <SectionEyebrow>{messages.rollway.impactMetricUnit}</SectionEyebrow>
+          <Stack spacing={1}>
             <Typography
               sx={{
                 fontFamily: fontStacks.sans,
-                fontSize: { xs: "3.25rem", md: "4.5rem" },
+                fontSize: { xs: "3.5rem", md: "4.75rem" },
                 fontWeight: 400,
                 lineHeight: 1,
                 letterSpacing: "-0.04em",
@@ -52,63 +52,55 @@ export function ProductImpactSection() {
             >
               {messages.rollway.impactMetric}
             </Typography>
+            <Typography
+              sx={{
+                fontFamily: fontStacks.mono,
+                fontSize: "0.75rem",
+                letterSpacing: "0.06em",
+                color: rw.textMuted,
+              }}
+            >
+              {messages.rollway.impactMetricUnit}
+            </Typography>
           </Stack>
 
-          <Stack spacing={2}>
+          <Stack spacing={2.5}>
             <Typography
               component="h2"
               sx={{
                 fontSize: { xs: "1.375rem", md: "1.625rem" },
                 fontWeight: 400,
-                lineHeight: 1.3,
+                lineHeight: 1.35,
                 letterSpacing: "-0.02em",
                 color: rw.text,
               }}
             >
-              {messages.rollway.impactHeadline}
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: "0.9375rem",
-                lineHeight: 1.6,
-                color: rw.textSecondary,
-              }}
-            >
-              {messages.rollway.impactDetail}
-            </Typography>
-          </Stack>
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ flexWrap: "wrap", gap: 1, pt: 1 }}
-          >
-            {tags.map((tag) => (
-              <Box
-                key={tag}
-                sx={{
-                  px: 1.25,
-                  py: 0.625,
-                  border: `1px solid ${rw.hairline}`,
-                  bgcolor: rw.canvas,
-                  fontFamily: fontStacks.mono,
-                  fontSize: "0.6875rem",
-                  letterSpacing: "0.06em",
-                  textTransform: "uppercase",
-                  color: rw.text,
-                }}
-              >
-                {tag}
+              “{messages.rollway.impactHeadline}{" "}
+              <Box component="span" sx={{ color: rw.textMuted }}>
+                {messages.rollway.impactDetail}
               </Box>
-            ))}
+              ”
+            </Typography>
+
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", pt: 1 }}>
+              <MeruQuickLogo variant="icon" size={38} colorMode="light" />
+              <Stack spacing={0.25}>
+                <Typography sx={{ fontSize: "0.875rem", fontWeight: 500, color: rw.text }}>
+                  Gemini Vision + OpenRouter Fallback
+                </Typography>
+                <Typography sx={{ fontSize: "0.8125rem", color: rw.textMuted }}>
+                  {tags.join(" · ")}
+                </Typography>
+              </Stack>
+            </Stack>
           </Stack>
         </Stack>
 
-        {/* Right: full-bleed product photo with dark scrim and live readout */}
+        {/* Right: Studio iPhone photo with smooth scrim and extraction readout */}
         <Box
           sx={{
             position: "relative",
-            minHeight: { xs: 320, md: 420 },
+            minHeight: { xs: 340, md: 480 },
             borderTop: { xs: `1px solid ${rw.hairline}`, lg: "none" },
             borderLeft: { xs: "none", lg: `1px solid ${rw.hairline}` },
             overflow: "hidden",
@@ -117,15 +109,17 @@ export function ProductImpactSection() {
         >
           <motion.div
             style={{ position: "relative", width: "100%", height: "100%", minHeight: "inherit" }}
-            initial={reduced ? false : { scale: 1.08 }}
+            initial={reduced ? false : { scale: 1.07 }}
             whileInView={reduced ? undefined : { scale: 1 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.8, ease: rw.ease }}
           >
             <Image
-              src="/products/iphone.webp"
-              alt="iPhone 15 Pro"
+              src="/showcase/iphone-pro.webp"
+              alt="Titanium iPhone 15 Pro Studio Shot"
               fill
+              loading="eager"
+              unoptimized
               sizes="(max-width: 1024px) 100vw, 620px"
               style={{ objectFit: "cover" }}
             />
@@ -137,43 +131,59 @@ export function ProductImpactSection() {
               position: "absolute",
               inset: 0,
               background:
-                "linear-gradient(180deg, rgba(6, 10, 20, 0.06) 35%, rgba(6, 10, 20, 0.85) 100%)",
+                "linear-gradient(180deg, rgba(6, 10, 20, 0) 45%, rgba(6, 10, 20, 0.72) 100%)",
             }}
           />
 
           <Stack
-            spacing={0.5}
+            direction="row"
             sx={{
               position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              p: { xs: 2.5, sm: 3.5 },
-              borderTop: `1px solid rgba(255,255,255,0.14)`,
-              bgcolor: "rgba(6, 10, 20, 0.68)",
-              backdropFilter: "blur(6px)",
+              left: { xs: 16, sm: 28 },
+              right: { xs: 16, sm: 28 },
+              bottom: { xs: 16, sm: 28 },
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+              flexWrap: "wrap",
             }}
           >
-            <Typography
+            <Stack spacing={0.25}>
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.625rem",
+                  letterSpacing: "0.1em",
+                  color: rw.cyan,
+                }}
+              >
+                {messages.rollway.impactOverlayLabel}
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  fontSize: { xs: "0.75rem", sm: "0.875rem" },
+                  fontWeight: 600,
+                  letterSpacing: "0.04em",
+                  color: "#FFFFFF",
+                }}
+              >
+                {messages.rollway.impactOverlayValue}
+              </Typography>
+            </Stack>
+            <Box
               sx={{
+                px: 1.25,
+                py: 0.5,
+                bgcolor: rw.cyan,
+                color: rw.ink,
                 fontFamily: fontStacks.mono,
                 fontSize: "0.6875rem",
-                letterSpacing: "0.1em",
-                color: rw.cyan,
+                fontWeight: 700,
               }}
             >
-              {messages.rollway.impactOverlayLabel}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: fontStacks.mono,
-                fontSize: { xs: "0.75rem", sm: "0.8125rem" },
-                letterSpacing: "0.06em",
-                color: "#FFFFFF",
-              }}
-            >
-              {messages.rollway.impactOverlayValue}
-            </Typography>
+              ¥98,800
+            </Box>
           </Stack>
         </Box>
       </Box>

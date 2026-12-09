@@ -26,8 +26,7 @@ const SIZE_MAP = {
 
 /**
  * Rollway-style primary CTA button with an embedded mechanical toggle
- * switch. The inner cyan square slides across the dark track on hover
- * and keyboard focus.
+ * switch. Explicit color rules ensure link styles never darken text.
  */
 export function ToggleCta({
   children,
@@ -42,10 +41,9 @@ export function ToggleCta({
 }: ToggleCtaProps) {
   const s = SIZE_MAP[size];
   const isCyan = variant === "cyan";
+  const restTextColor = isCyan ? rw.ink : "#FFFFFF";
 
-  const linkProps = href
-    ? { component: NextLink, href }
-    : { type, onClick };
+  const linkProps = href ? { component: NextLink, href } : { type, onClick };
 
   return (
     <ButtonBase
@@ -64,20 +62,23 @@ export function ToggleCta({
           borderRadius: 0,
           fontFamily: fontStacks.mono,
           fontSize: s.fontSize,
-          fontWeight: 500,
+          fontWeight: 600,
           letterSpacing: "0.08em",
           textTransform: "uppercase",
           textDecoration: "none",
           whiteSpace: "nowrap",
           cursor: disabled ? "not-allowed" : "pointer",
           bgcolor: isCyan ? rw.cyan : rw.ink,
-          color: isCyan ? rw.ink : "#FFFFFF",
+          color: `${restTextColor} !important`,
           border: `1px solid ${isCyan ? rw.cyan : rw.ink}`,
           transition: `background-color 200ms ${rw.easeCss}, color 200ms ${rw.easeCss}, border-color 200ms ${rw.easeCss}`,
           "&:hover, &:focus-visible": {
             bgcolor: isCyan ? "#FFFFFF" : rw.cyan,
-            color: rw.ink,
+            color: `${rw.ink} !important`,
             borderColor: isCyan ? "#FFFFFF" : rw.cyan,
+            "& .mq-toggle-label": {
+              color: rw.ink,
+            },
             "& .mq-toggle-knob": {
               transform: `translateX(${s.trackW - s.knob - 8}px)`,
             },
@@ -113,7 +114,15 @@ export function ToggleCta({
           }}
         />
       </Box>
-      <Box component="span" sx={{ lineHeight: 1 }}>
+      <Box
+        component="span"
+        className="mq-toggle-label"
+        sx={{
+          lineHeight: 1,
+          color: restTextColor,
+          whiteSpace: "nowrap",
+        }}
+      >
         {children}
       </Box>
     </ButtonBase>

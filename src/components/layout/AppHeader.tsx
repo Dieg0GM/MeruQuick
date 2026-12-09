@@ -35,8 +35,6 @@ export function AppHeader() {
   const isLanding = pathname === "/";
 
   const [scrolled, setScrolled] = useState(false);
-  // Tie drawer visibility to the pathname it was opened on so navigating
-  // closes it automatically without a setState-in-effect call.
   const [openPath, setOpenPath] = useState<string | null>(null);
   const menuOpen = openPath === pathname;
 
@@ -51,7 +49,7 @@ export function AppHeader() {
     };
   }, [isLanding]);
 
-  const links: NavLink[] = [
+  const appLinks: NavLink[] = [
     {
       href: "/generator",
       label: messages.nav.generator,
@@ -77,13 +75,20 @@ export function AppHeader() {
     },
   ];
 
-  const landingAnchors = isLanding
+  // Clean 5-item desktop nav on landing (no duplicate labels, single line).
+  const desktopLinks: NavLink[] = isLanding
     ? [
-        { href: "#lifecycle", label: messages.home.workflowEyebrow },
-        { href: "#ai-check", label: "AI CHECK" },
-        { href: "#pricing", label: messages.nav.plan },
+        { href: "#capabilities", label: messages.rollway.footerCol1, match: () => false },
+        { href: "#ai-check", label: "AI CHECK", match: () => false },
+        { href: "#lifecycle", label: messages.home.workflowEyebrow, match: () => false },
+        { href: "#pricing", label: messages.nav.plan, match: () => false },
+        {
+          href: "/generator",
+          label: messages.nav.generator,
+          match: (p) => Boolean(p?.startsWith("/generator")),
+        },
       ]
-    : [];
+    : appLinks;
 
   const solidHeader = !isLanding || scrolled || menuOpen;
 
@@ -142,22 +147,15 @@ export function AppHeader() {
               display: { xs: "none", lg: "flex" },
               alignItems: "center",
               ml: 2,
+              flexWrap: "nowrap",
             }}
           >
-            {links.map((link) => (
+            {desktopLinks.map((link) => (
               <NavButton
                 key={link.href}
                 href={link.href}
                 label={link.label}
                 active={link.match(pathname)}
-              />
-            ))}
-            {landingAnchors.map((anchor) => (
-              <NavButton
-                key={anchor.href}
-                href={anchor.href}
-                label={anchor.label}
-                active={false}
               />
             ))}
           </Stack>
@@ -183,13 +181,14 @@ export function AppHeader() {
                 fontFamily: fontStacks.mono,
                 fontSize: "0.75rem",
                 letterSpacing: "0.08em",
-                color: "rgba(255, 255, 255, 0.78)",
+                color: "rgba(255, 255, 255, 0.84) !important",
                 px: 1.5,
                 minHeight: 38,
                 borderRadius: 0,
+                whiteSpace: "nowrap",
                 "&:hover": {
-                  color: "#FFFFFF",
-                  bgcolor: "rgba(255, 255, 255, 0.06)",
+                  color: "#FFFFFF !important",
+                  bgcolor: "rgba(255, 255, 255, 0.08)",
                 },
               }}
             >
@@ -235,7 +234,7 @@ export function AppHeader() {
           }}
         >
           <Stack divider={<Box sx={{ borderBottom: `1px solid ${rw.hairlineDark}` }} />}>
-            {links.map((link, idx) => {
+            {appLinks.map((link, idx) => {
               const isActive = link.match(pathname);
               return (
                 <Box
@@ -248,7 +247,7 @@ export function AppHeader() {
                     alignItems: "center",
                     justifyContent: "space-between",
                     py: 1.75,
-                    color: isActive ? rw.cyan : "#FFFFFF",
+                    color: isActive ? `${rw.cyan} !important` : "#FFFFFF !important",
                     fontFamily: fontStacks.mono,
                     fontSize: "0.8125rem",
                     letterSpacing: "0.1em",
@@ -261,29 +260,35 @@ export function AppHeader() {
                 </Box>
               );
             })}
-            {landingAnchors.map((anchor, idx) => (
-              <Box
-                key={anchor.href}
-                component="a"
-                href={anchor.href}
-                onClick={() => setOpenPath(null)}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  py: 1.5,
-                  color: "rgba(255, 255, 255, 0.72)",
-                  fontFamily: fontStacks.mono,
-                  fontSize: "0.75rem",
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  textDecoration: "none",
-                }}
-              >
-                <span>{anchor.label}</span>
-                <FiveSegmentIndicator activeCount={idx + 2} />
-              </Box>
-            ))}
+            {isLanding
+              ? [
+                  { href: "#capabilities", label: messages.rollway.footerCol1 },
+                  { href: "#ai-check", label: "AI CHECK" },
+                  { href: "#lifecycle", label: messages.home.workflowEyebrow },
+                ].map((anchor, idx) => (
+                  <Box
+                    key={anchor.href}
+                    component="a"
+                    href={anchor.href}
+                    onClick={() => setOpenPath(null)}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      py: 1.5,
+                      color: "rgba(255, 255, 255, 0.78) !important",
+                      fontFamily: fontStacks.mono,
+                      fontSize: "0.75rem",
+                      letterSpacing: "0.1em",
+                      textTransform: "uppercase",
+                      textDecoration: "none",
+                    }}
+                  >
+                    <span>{anchor.label}</span>
+                    <FiveSegmentIndicator activeCount={idx + 2} />
+                  </Box>
+                ))
+              : null}
           </Stack>
 
           <Stack
@@ -330,7 +335,7 @@ export function AppHeader() {
                 borderRadius: 0,
                 borderColor: rw.hairlineDark,
                 bgcolor: "transparent",
-                color: "#FFFFFF",
+                color: "#FFFFFF !important",
                 fontFamily: fontStacks.mono,
                 fontSize: "0.75rem",
                 letterSpacing: "0.08em",
@@ -374,11 +379,13 @@ function NavButton({
         fontWeight: 500,
         letterSpacing: "0.08em",
         textTransform: "uppercase",
-        color: active ? rw.cyan : "rgba(255, 255, 255, 0.75)",
+        whiteSpace: "nowrap",
+        flexShrink: 0,
+        color: active ? `${rw.cyan} !important` : "rgba(255, 255, 255, 0.8) !important",
         bgcolor: "transparent",
         "&:hover": {
-          bgcolor: "rgba(255, 255, 255, 0.06)",
-          color: "#FFFFFF",
+          bgcolor: "rgba(255, 255, 255, 0.08)",
+          color: "#FFFFFF !important",
         },
         ...(active && {
           "&::after": {

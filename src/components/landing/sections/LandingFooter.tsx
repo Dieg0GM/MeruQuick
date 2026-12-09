@@ -10,9 +10,9 @@ import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 /**
- * Section 11 — Full-bleed cyan footer with SVG noise texture, sharp white
- * 1240px directory box, giant dot-matrix MERUQUICK wordmark, and technical
- * circular stamps.
+ * Section 11 — Textured electric cyan footer with Rollway's 6-group
+ * 3x2 white directory box, bright white dot-matrix `meruquick` wordmark,
+ * and 3 tilted die-cut circular stickers overlapping the wordmark.
  */
 export function LandingFooter() {
   const { messages } = useLocale();
@@ -35,6 +35,22 @@ export function LandingFooter() {
       ],
     },
     {
+      heading: messages.rollway.footerCol4,
+      links: [
+        { label: messages.generator.marketplaceMercari, href: "/generator" },
+        { label: "Yahoo! Flea Market", href: "/generator" },
+        { label: "Rakuma", href: "/generator" },
+      ],
+    },
+    {
+      heading: messages.rollway.footerCol5,
+      links: [
+        { label: "日本語 / English", href: "/#languages" },
+        { label: "中文 / 한국어", href: "/#languages" },
+        { label: "Español / PT / VI", href: "/#languages" },
+      ],
+    },
+    {
       heading: messages.rollway.footerCol3,
       links: [
         { label: messages.nav.account, href: "/account" },
@@ -42,9 +58,45 @@ export function LandingFooter() {
         { label: messages.nav.signup, href: "/signup" },
       ],
     },
+    {
+      heading: messages.rollway.footerCol6,
+      links: [
+        { label: messages.rollway.trustBadge1Title, href: "/#trust" },
+        { label: messages.rollway.trustBadge2Title, href: "/#trust" },
+        { label: messages.rollway.faqEyebrow, href: "/#faq" },
+      ],
+    },
   ];
 
-  const stamps = ["8 LANGS", "0 WATERMARK", "AUTO-LIMIT"];
+  const stickers = [
+    {
+      label: "0% MARK",
+      ring: "CLEAN · EXPORT · COPY · ",
+      bg: rw.ink,
+      fg: "#FFFFFF",
+      left: { xs: "6%", sm: "7%" },
+      top: { xs: -8, md: 16 },
+      rot: "-9deg",
+    },
+    {
+      label: "8 LANGS",
+      ring: "JA · EN · ZH · KO · ES · ",
+      bg: rw.lavender,
+      fg: rw.ink,
+      left: { xs: "36%", sm: "21%" },
+      top: { xs: 14, md: 36 },
+      rot: "6deg",
+    },
+    {
+      label: "40/1000",
+      ring: "MERCARI · AUTO · GUARD · ",
+      bg: rw.mint,
+      fg: rw.ink,
+      left: { xs: "68%", sm: "83%" },
+      top: { xs: -4, md: 20 },
+      rot: "-7deg",
+    },
+  ];
 
   return (
     <Box
@@ -55,11 +107,11 @@ export function LandingFooter() {
         bgcolor: rw.cyan,
         color: rw.ink,
         pt: { xs: 5, md: 7 },
-        pb: { xs: 3, md: 4 },
+        pb: { xs: 2, md: 3 },
         overflow: "hidden",
       }}
     >
-      {/* Subtle noise texture over cyan backdrop */}
+      {/* Subtle noise texture */}
       <Box
         component="svg"
         aria-hidden
@@ -68,7 +120,7 @@ export function LandingFooter() {
           inset: 0,
           width: "100%",
           height: "100%",
-          opacity: 0.18,
+          opacity: 0.16,
           mixBlendMode: "multiply",
           pointerEvents: "none",
         }}
@@ -79,7 +131,6 @@ export function LandingFooter() {
         <rect width="100%" height="100%" filter="url(#mq-footer-noise)" />
       </Box>
 
-      {/* Main sharp white card container (1240px) */}
       <Box
         sx={{
           position: "relative",
@@ -90,18 +141,19 @@ export function LandingFooter() {
           px: { xs: 2, sm: 6 },
         }}
       >
+        {/* Main sharp white directory box */}
         <Box
           sx={{
             bgcolor: rw.paper,
-            border: `1px solid ${rw.ink}`,
+            border: `1px solid ${rw.hairline}`,
             p: { xs: 3, sm: 5, lg: 7 },
           }}
         >
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "0.9fr 1.6fr" },
-              gap: { xs: 4, lg: 7 },
+              gridTemplateColumns: { xs: "1fr", lg: "0.78fr 2.22fr" },
+              gap: { xs: 4, lg: 6 },
             }}
           >
             <Stack spacing={2.5} sx={{ alignItems: "flex-start" }}>
@@ -111,7 +163,7 @@ export function LandingFooter() {
                   fontSize: "0.9375rem",
                   lineHeight: 1.58,
                   color: rw.textSecondary,
-                  maxWidth: 340,
+                  maxWidth: 260,
                 }}
               >
                 {messages.tagline}
@@ -122,7 +174,10 @@ export function LandingFooter() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(3, minmax(0, 1fr))" },
+                gridTemplateColumns: {
+                  xs: "repeat(2, minmax(0, 1fr))",
+                  sm: "repeat(3, minmax(0, 1fr))",
+                },
                 gap: { xs: 3, sm: 4 },
               }}
             >
@@ -132,21 +187,22 @@ export function LandingFooter() {
                     sx={{
                       fontFamily: fontStacks.mono,
                       fontSize: "0.6875rem",
-                      letterSpacing: "0.1em",
+                      letterSpacing: "0.08em",
                       textTransform: "uppercase",
-                      color: rw.textMuted,
+                      color: rw.text,
+                      fontWeight: 600,
                     }}
                   >
                     {col.heading}
                   </Typography>
                   {col.links.map((link) => (
                     <Box
-                      key={link.href}
+                      key={`${col.heading}-${link.label}`}
                       component={NextLink}
                       href={link.href}
                       sx={{
-                        fontSize: "0.9375rem",
-                        color: rw.text,
+                        fontSize: "0.875rem",
+                        color: rw.textSecondary,
                         textDecoration: "none",
                         "&:hover": { color: rw.cyanText },
                       }}
@@ -186,46 +242,61 @@ export function LandingFooter() {
           </Stack>
         </Box>
 
-        {/* Giant dot-matrix wordmark + 3 circular technical badges */}
-        <Box sx={{ position: "relative" }}>
+        {/* Giant dot-matrix wordmark + overlapping die-cut circular stickers */}
+        <Box sx={{ position: "relative", pt: { xs: 4, md: 2 }, pb: 2 }}>
           <DotMatrixGraphic variant="wordmark" />
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{
-              justifyContent: "center",
-              mt: 1.5,
-              flexWrap: "wrap",
-              gap: 1.5,
-            }}
-          >
-            {stamps.map((stamp, idx) => (
-              <Box
-                key={stamp}
+          {stickers.map((st, idx) => (
+            <Box
+              key={st.label}
+              aria-hidden
+              sx={{
+                position: "absolute",
+                left: st.left,
+                top: st.top,
+                width: { xs: 78, md: 102 },
+                height: { xs: 78, md: 102 },
+                borderRadius: "50%",
+                bgcolor: st.bg,
+                color: st.fg,
+                border: `3px solid ${rw.paper}`,
+                boxShadow: "0 8px 20px rgba(6, 10, 20, 0.22)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                transform: `rotate(${st.rot})`,
+                zIndex: 2,
+              }}
+            >
+              <svg viewBox="0 0 100 100" width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
+                <defs>
+                  <path
+                    id={`mq-ring-${idx}`}
+                    d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                  />
+                </defs>
+                <text
+                  fill={st.fg}
+                  opacity="0.72"
+                  fontSize="7.8"
+                  fontFamily="monospace"
+                  letterSpacing="2.2"
+                >
+                  <textPath href={`#mq-ring-${idx}`}>{st.ring}</textPath>
+                </text>
+              </svg>
+              <Typography
                 sx={{
-                  width: 68,
-                  height: 68,
-                  borderRadius: "50%",
-                  bgcolor: rw.ink,
-                  color: rw.cyan,
-                  border: `2px solid ${rw.paper}`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  textAlign: "center",
-                  px: 0.75,
+                  position: "relative",
                   fontFamily: fontStacks.mono,
-                  fontSize: "0.5625rem",
-                  fontWeight: 600,
+                  fontSize: { xs: "0.6875rem", md: "0.8125rem" },
+                  fontWeight: 700,
                   letterSpacing: "0.06em",
-                  lineHeight: 1.2,
-                  transform: idx === 0 ? "rotate(-8deg)" : idx === 2 ? "rotate(7deg)" : "rotate(-2deg)",
                 }}
               >
-                {stamp}
-              </Box>
-            ))}
-          </Stack>
+                {st.label}
+              </Typography>
+            </Box>
+          ))}
         </Box>
       </Box>
     </Box>

@@ -526,6 +526,21 @@ export interface Messages {
     footerCol1: string;
     footerCol2: string;
     footerCol3: string;
+    capTitleLead: string;
+    capTitleMuted: string;
+    guardTitleLead: string;
+    guardTitleMuted: string;
+    bentoTitleLead: string;
+    bentoTitleMuted: string;
+    langTitleLead: string;
+    langTitleMuted: string;
+    catTitleLead: string;
+    catTitleMuted: string;
+    trustTitleLead: string;
+    trustTitleMuted: string;
+    footerCol4: string;
+    footerCol5: string;
+    footerCol6: string;
     footerMadeNote: string;
   };
 }

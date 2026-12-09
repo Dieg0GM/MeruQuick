@@ -10,7 +10,7 @@ import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 /**
- * Section 9b — Sharp hairline FAQ accordion with mono index labels.
+ * Section 9b — Sharp hairline FAQ accordion with item 01 open by default.
  */
 export function FaqSection() {
   const { messages } = useLocale();
@@ -29,15 +29,15 @@ export function FaqSection() {
           text={messages.rollway.faqTitle}
           sx={{
             fontSize: "clamp(30px, 3.2vw, 44px)",
-            color: rw.text,
           }}
         />
       </Stack>
 
       <Box sx={{ borderTop: `1px solid ${rw.hairline}` }}>
-        {items.map(([num, question, answer]) => (
+        {items.map(([num, question, answer], idx) => (
           <Accordion
             key={num}
+            defaultExpanded={idx === 0}
             disableGutters
             elevation={0}
             sx={{

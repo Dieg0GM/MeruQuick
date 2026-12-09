@@ -9,8 +9,7 @@ import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 /**
- * Section 3 — Dark AI Check / Guard section. Shows how MeruQuick refuses
- * to hallucinate brands and flags missing info / recommended photos.
+ * Section 3 — Dark AI Check / Guard section matching Rollway Sec 3.
  */
 export function AiGuardSection() {
   const { messages } = useLocale();
@@ -22,8 +21,7 @@ export function AiGuardSection() {
   ];
 
   return (
-    <FramedSection id="ai-check" theme="dark" borderTop borderBottom>
-      {/* Radial cyan dot-matrix backdrop masked toward top-right */}
+    <FramedSection id="ai-check" theme="dark" borderTop borderBottom noPadding>
       <Box
         aria-hidden
         sx={{
@@ -39,13 +37,14 @@ export function AiGuardSection() {
       <Box sx={{ position: "relative", zIndex: 1 }}>
         <Box
           sx={{
+            px: { xs: 2.5, sm: 6 },
+            py: { xs: 8, md: 10 },
             display: "grid",
             gridTemplateColumns: { xs: "1fr", lg: "0.9fr 1.1fr" },
             gap: { xs: 5, lg: 7 },
             alignItems: "center",
           }}
         >
-          {/* Left: Pill + large headline + subtitle */}
           <Stack spacing={3}>
             <Box
               sx={{
@@ -56,7 +55,7 @@ export function AiGuardSection() {
                 color: rw.ink,
                 fontFamily: fontStacks.mono,
                 fontSize: "0.6875rem",
-                fontWeight: 500,
+                fontWeight: 600,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
               }}
@@ -65,12 +64,13 @@ export function AiGuardSection() {
             </Box>
 
             <WordReveal
-              text={messages.rollway.guardTitle}
+              tone="dark"
+              text={messages.rollway.guardTitleLead}
+              mutedText={messages.rollway.guardTitleMuted}
               sx={{
                 fontSize: "clamp(32px, 3.6vw, 50px)",
                 lineHeight: 1.06,
                 letterSpacing: "-0.03em",
-                color: "#FFFFFF",
               }}
             />
 
@@ -85,18 +85,17 @@ export function AiGuardSection() {
             </Typography>
           </Stack>
 
-          {/* Right: Diagnostic chart + AI Check Note card */}
+          {/* Right telemetry console */}
           <Stack
             spacing={2}
             sx={{
-              p: { xs: 2.5, sm: 3 },
-              bgcolor: "#0B111F",
+              p: { xs: 2, sm: 2.5 },
+              bgcolor: "#090E1C",
               border: `1px solid ${rw.hairlineDark}`,
             }}
           >
             <Stack
               direction="row"
-              spacing={1}
               sx={{
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -108,27 +107,26 @@ export function AiGuardSection() {
                 sx={{
                   fontFamily: fontStacks.mono,
                   fontSize: "0.6875rem",
-                  letterSpacing: "0.08em",
+                  letterSpacing: "0.06em",
                   color: rw.onDarkSecondary,
                 }}
               >
                 {messages.rollway.guardCardHeader}
               </Typography>
-              <Box
-                sx={{
-                  px: 1,
-                  py: 0.375,
-                  bgcolor: "rgba(255, 184, 105, 0.14)",
-                  border: "1px solid rgba(255, 184, 105, 0.4)",
-                  color: "#FFB869",
-                  fontFamily: fontStacks.mono,
-                  fontSize: "0.625rem",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {messages.rollway.guardCardStatus}
-              </Box>
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+                <Box sx={{ width: 6, height: 6, bgcolor: rw.cyan }} />
+                <Typography
+                  sx={{
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.625rem",
+                    letterSpacing: "0.08em",
+                    color: rw.cyan,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {messages.rollway.guardCardStatus}
+                </Typography>
+              </Stack>
             </Stack>
 
             <DotMatrixGraphic variant="chart" />
@@ -136,23 +134,45 @@ export function AiGuardSection() {
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#060A14",
-                border: `1px solid rgba(31, 209, 249, 0.32)`,
+                bgcolor: "#050914",
+                border: "1px solid rgba(31, 209, 249, 0.3)",
                 borderLeftWidth: 3,
                 borderLeftColor: rw.cyan,
               }}
             >
-              <Typography
-                sx={{
-                  fontFamily: fontStacks.mono,
-                  fontSize: "0.6875rem",
-                  letterSpacing: "0.1em",
-                  color: rw.cyan,
-                  mb: 0.5,
-                }}
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                sx={{ alignItems: { sm: "center" }, justifyContent: "space-between", mb: 1 }}
               >
-                {messages.rollway.guardNoteEyebrow}
-              </Typography>
+                <Typography
+                  sx={{
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.6875rem",
+                    letterSpacing: "0.1em",
+                    color: rw.cyan,
+                  }}
+                >
+                  {messages.rollway.guardNoteEyebrow}
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                  {["✓ TERMS: 0", "✓ 38/40", "! ADD PHOTO"].map((pill, idx) => (
+                    <Box
+                      key={pill}
+                      sx={{
+                        px: 0.75,
+                        py: 0.25,
+                        bgcolor: idx === 2 ? "rgba(255, 184, 105, 0.14)" : "rgba(31, 209, 249, 0.12)",
+                        color: idx === 2 ? "#FFB869" : rw.cyan,
+                        fontFamily: fontStacks.mono,
+                        fontSize: "0.5625rem",
+                      }}
+                    >
+                      {pill}
+                    </Box>
+                  ))}
+                </Stack>
+              </Stack>
               <Typography
                 sx={{
                   fontSize: "0.875rem",
@@ -166,19 +186,24 @@ export function AiGuardSection() {
           </Stack>
         </Box>
 
-        {/* Bottom 3-column numbered steps */}
+        {/* Bottom 3-column hairline-divided steps */}
         <Box
           sx={{
-            mt: { xs: 6, md: 8 },
-            pt: { xs: 4, md: 5 },
             borderTop: `1px solid ${rw.hairlineDark}`,
             display: "grid",
             gridTemplateColumns: { xs: "1fr", md: "repeat(3, minmax(0, 1fr))" },
-            gap: { xs: 3.5, md: 5 },
           }}
         >
-          {steps.map((step) => (
-            <Stack key={step.num} spacing={1}>
+          {steps.map((step, idx) => (
+            <Stack
+              key={step.num}
+              spacing={1}
+              sx={{
+                p: { xs: 3, sm: 4 },
+                borderTop: idx > 0 ? { xs: `1px solid ${rw.hairlineDark}`, md: "none" } : "none",
+                borderLeft: idx > 0 ? { xs: "none", md: `1px solid ${rw.hairlineDark}` } : "none",
+              }}
+            >
               <Typography
                 sx={{
                   fontFamily: fontStacks.mono,

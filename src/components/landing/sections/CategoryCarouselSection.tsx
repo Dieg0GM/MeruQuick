@@ -13,8 +13,8 @@ import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 /**
- * Section 7 — Color-coded horizontal snap-scrolling category showcase
- * using the 6 real product images in `public/products/`.
+ * Section 7 — Wide split-story horizontal category carousel matching
+ * Rollway Sec 7 (`step_14_shot_3_desktop_sec_7.png`).
  */
 export function CategoryCarouselSection() {
   const { messages } = useLocale();
@@ -25,78 +25,108 @@ export function CategoryCarouselSection() {
       id: "tech",
       title: messages.home.categoryTech,
       desc: messages.home.categoryTechDesc,
-      image: "/products/iphone.webp",
-      metric: "40 CHARS",
-      spec: "SMARTPHONE · SIM FREE",
+      image: "/showcase/iphone-pro.webp",
+      kpi1: "38/40",
+      kpi1Label: "Mercari title limit",
+      kpi2: "42s",
+      kpi2Label: "avg prep time",
+      platform: "MERCARI · YAHOO!",
       bg: rw.cyan,
       fg: rw.ink,
       muted: "rgba(6, 10, 20, 0.72)",
+      btnBg: rw.ink,
+      btnFg: "#FFFFFF",
       border: rw.cyan,
     },
     {
       id: "fashion",
       title: messages.home.categoryFashion,
       desc: messages.home.categoryFashionDesc,
-      image: "/products/shirt.webp",
-      metric: "8 TAGS",
-      spec: "APPAREL · SIZE & MATERIAL",
+      image: "/showcase/jacket-vintage.webp",
+      kpi1: "100%",
+      kpi1Label: "care-tag details",
+      kpi2: "10 tags",
+      kpi2Label: "SEO keywords",
+      platform: "MERCARI · RAKUMA",
       bg: rw.lavender,
       fg: rw.ink,
       muted: "rgba(6, 10, 20, 0.72)",
+      btnBg: rw.ink,
+      btnFg: "#FFFFFF",
       border: "#9988F7",
     },
     {
       id: "wearable",
       title: messages.home.categoryWearable,
       desc: messages.home.categoryWearableDesc,
-      image: "/products/watch.webp",
-      metric: "PRO TONE",
-      spec: "WATCHES · CONDITION CHECK",
+      image: "/showcase/watch-chrono.webp",
+      kpi1: "0",
+      kpi1Label: "invented claims",
+      kpi2: "PRO",
+      kpi2Label: "template tone",
+      platform: "YAHOO! · MERCARI",
       bg: rw.mint,
       fg: rw.ink,
       muted: "rgba(6, 10, 20, 0.72)",
+      btnBg: rw.ink,
+      btnFg: "#FFFFFF",
       border: "#46D6A3",
     },
     {
       id: "lifestyle",
       title: messages.home.categoryLifestyle,
       desc: messages.home.categoryLifestyleDesc,
-      image: "/products/sneakers.webp",
-      metric: "SOLES + BOX",
-      spec: "SNEAKERS · PHOTO GUIDE",
+      image: "/showcase/sneakers-retro.webp",
+      kpi1: "+3",
+      kpi1Label: "sole & box photo tips",
+      kpi2: "8 langs",
+      kpi2Label: "cross-border copy",
+      platform: "MERCARI · RAKUMA",
       bg: rw.ink,
       fg: "#FFFFFF",
       muted: rw.onDarkSecondary,
+      btnBg: rw.cyan,
+      btnFg: rw.ink,
       border: rw.ink,
     },
     {
-      id: "books",
-      title: messages.home.categoryBooks,
-      desc: messages.home.categoryBooksDesc,
-      image: "/products/manga.webp",
-      metric: "SET / VOL",
-      spec: "MANGA & BOOKS · BUNDLE",
+      id: "cameras",
+      title: messages.home.categoryCollectibles,
+      desc: messages.home.categoryCollectiblesDesc,
+      image: "/showcase/camera-sony.webp",
+      kpi1: "98%",
+      kpi1Label: "model detection",
+      kpi2: "¥218k",
+      kpi2Label: "sample estimate",
+      platform: "YAHOO! · MERCARI",
       bg: rw.ice,
       fg: rw.ink,
       muted: rw.textSecondary,
+      btnBg: rw.ink,
+      btnFg: "#FFFFFF",
       border: "#B5EEFC",
     },
     {
-      id: "collectibles",
-      title: messages.home.categoryCollectibles,
-      desc: messages.home.categoryCollectiblesDesc,
-      image: "/products/switch.webp",
-      metric: "TESTED",
-      spec: "GAMING & COLLECTIBLES",
+      id: "gaming",
+      title: messages.home.categoryBooks,
+      desc: messages.home.categoryBooksDesc,
+      image: "/showcase/switch-oled.webp",
+      kpi1: "820ms",
+      kpi1Label: "output translation",
+      kpi2: "1-click",
+      kpi2Label: "copy all fields",
+      platform: "MERCARI · GENERIC",
       bg: rw.paper,
       fg: rw.ink,
       muted: rw.textSecondary,
+      btnBg: rw.ink,
+      btnFg: "#FFFFFF",
       border: rw.hairline,
     },
   ];
 
   const scrollByCard = (dir: -1 | 1) => {
-    trackRef.current?.scrollBy({ left: dir * 340, behavior: "smooth" });
+    trackRef.current?.scrollBy({ left: dir * 600, behavior: "smooth" });
   };
 
   return (
@@ -111,11 +141,11 @@ export function CategoryCarouselSection() {
         }}
       >
         <WordReveal
-          text={messages.rollway.categoriesCarouselTitle}
+          text={messages.rollway.catTitleLead}
+          mutedText={messages.rollway.catTitleMuted}
           sx={{
             fontSize: "clamp(30px, 3.2vw, 44px)",
-            color: rw.text,
-            maxWidth: 680,
+            maxWidth: 700,
           }}
         />
         <Stack direction="row" spacing={1}>
@@ -157,88 +187,130 @@ export function CategoryCarouselSection() {
           gap: 2,
           overflowX: "auto",
           scrollSnapType: "x mandatory",
-          pb: 1,
+          pb: 1.5,
           scrollbarWidth: "thin",
         }}
       >
         {cards.map((card) => (
-          <Stack
+          <Box
             key={card.id}
-            spacing={2.5}
             sx={{
               flex: "0 0 auto",
-              width: { xs: 290, sm: 330 },
+              width: { xs: 316, sm: 540, md: 620 },
               scrollSnapAlign: "start",
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "1.08fr 0.92fr" },
               bgcolor: card.bg,
               color: card.fg,
               border: `1px solid ${card.border}`,
-              p: 2.5,
-              justifyContent: "space-between",
+              minHeight: { sm: 340 },
             }}
           >
+            {/* Left colored KPI & copy panel */}
+            <Stack spacing={3} sx={{ p: { xs: 2.5, sm: 3.5 }, justifyContent: "space-between" }}>
+              <Stack spacing={1}>
+                <Typography component="h3" sx={{ fontSize: "1.25rem", fontWeight: 500, lineHeight: 1.3 }}>
+                  {card.title}
+                </Typography>
+                <Typography sx={{ fontSize: "0.875rem", color: card.muted, lineHeight: 1.5 }}>
+                  {card.desc}
+                </Typography>
+              </Stack>
+
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 2,
+                }}
+              >
+                <Box>
+                  <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
+                    {card.kpi1}
+                  </Typography>
+                  <Typography sx={{ fontSize: "0.75rem", color: card.muted, mt: 0.5 }}>
+                    {card.kpi1Label}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: "2rem", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.05 }}>
+                    {card.kpi2}
+                  </Typography>
+                  <Typography sx={{ fontSize: "0.75rem", color: card.muted, mt: 0.5 }}>
+                    {card.kpi2Label}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Box>
+                <Box
+                  component={NextLink}
+                  href="/generator"
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 1,
+                    px: 2,
+                    py: 1.25,
+                    bgcolor: card.btnBg,
+                    color: `${card.btnFg} !important`,
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.6875rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
+                    textDecoration: "none",
+                    "&:hover": { opacity: 0.9 },
+                  }}
+                >
+                  <span>{messages.rollway.categoriesCta}</span>
+                  <ArrowForwardRoundedIcon sx={{ fontSize: 13 }} />
+                </Box>
+              </Box>
+            </Stack>
+
+            {/* Right full-bleed studio product photo */}
             <Box
               sx={{
                 position: "relative",
-                width: "100%",
-                height: 170,
-                border: `1px solid rgba(6,10,20,0.14)`,
-                overflow: "hidden",
+                minHeight: { xs: 200, sm: "100%" },
                 bgcolor: rw.ink,
+                overflow: "hidden",
               }}
             >
               <Image
                 src={card.image}
                 alt={card.title}
                 fill
-                sizes="330px"
+                loading="eager"
+                unoptimized
+                sizes="(max-width: 600px) 320px, 300px"
                 style={{ objectFit: "cover" }}
               />
-            </Box>
-
-            <Stack spacing={1}>
+              <Box
+                aria-hidden
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  background: "linear-gradient(180deg, transparent 58%, rgba(6,10,20,0.72) 100%)",
+                }}
+              />
               <Typography
                 sx={{
+                  position: "absolute",
+                  left: 14,
+                  bottom: 12,
                   fontFamily: fontStacks.mono,
-                  fontSize: "0.625rem",
+                  fontSize: "0.6875rem",
+                  fontWeight: 600,
                   letterSpacing: "0.08em",
-                  color: card.muted,
+                  color: "#FFFFFF",
                 }}
               >
-                {card.spec}
+                {card.platform}
               </Typography>
-              <Typography sx={{ fontSize: "1.875rem", fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1 }}>
-                {card.metric}
-              </Typography>
-              <Typography component="h3" sx={{ fontSize: "1.0625rem", fontWeight: 500, pt: 0.5 }}>
-                {card.title}
-              </Typography>
-              <Typography sx={{ fontSize: "0.875rem", color: card.muted, lineHeight: 1.5 }}>
-                {card.desc}
-              </Typography>
-            </Stack>
-
-            <Box
-              component={NextLink}
-              href="/generator"
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                pt: 1.5,
-                borderTop: `1px solid ${card.fg === "#FFFFFF" ? rw.hairlineDark : "rgba(6,10,20,0.14)"}`,
-                fontFamily: fontStacks.mono,
-                fontSize: "0.6875rem",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: card.fg === "#FFFFFF" ? rw.cyan : card.fg,
-                textDecoration: "none",
-                "&:hover": { textDecoration: "underline" },
-              }}
-            >
-              <span>{messages.rollway.categoriesCta}</span>
-              <ArrowForwardRoundedIcon sx={{ fontSize: 14 }} />
             </Box>
-          </Stack>
+          </Box>
         ))}
       </Box>
     </FramedSection>

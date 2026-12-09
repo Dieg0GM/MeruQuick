@@ -7,9 +7,10 @@ import { useEffect, useRef } from "react";
 const CHARS = "アイウエオカキクケコサシスセソメルクイック01[]+-:.";
 
 /**
- * Lightweight katakana + ASCII receding tunnel canvas for the hero backdrop.
- * Throttled to ~30fps, pauses off-screen via IntersectionObserver, and
- * renders a single crisp static frame under `prefers-reduced-motion`.
+ * Glowing katakana + ASCII receding tunnel canvas matching Rollway's
+ * hero atmosphere. Throttled to ~30fps, pauses off-screen via
+ * IntersectionObserver, and renders a crisp static frame under
+ * `prefers-reduced-motion`.
  */
 export function AsciiField() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -35,16 +36,26 @@ export function AsciiField() {
     };
 
     const drawFrame = (t: number) => {
-      const w = canvas.clientWidth || 1200;
-      const h = canvas.clientHeight || 780;
+      const w = canvas.clientWidth || 1440;
+      const h = canvas.clientHeight || 840;
       ctx.clearRect(0, 0, w, h);
 
-      const cellW = w < 640 ? 20 : 22;
-      const cellH = w < 640 ? 22 : 24;
+      // Subtle atmospheric cyan/indigo radial glow behind the portal
+      const portalX = w < 900 ? w * 0.5 : w * 0.44;
+      const portalY = h * 0.36;
+      const grad = ctx.createRadialGradient(portalX, portalY, 12, portalX, portalY, w * 0.36);
+      grad.addColorStop(0, "rgba(31, 209, 249, 0.16)");
+      grad.addColorStop(0.45, "rgba(68, 96, 224, 0.08)");
+      grad.addColorStop(1, "rgba(6, 10, 20, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const cellW = w < 640 ? 18 : 19;
+      const cellH = w < 640 ? 20 : 21;
       const cols = Math.ceil(w / cellW);
       const rows = Math.ceil(h / cellH);
-      const cx = cols * 0.52;
-      const cy = rows * 0.42;
+      const cx = Math.floor(portalX / cellW);
+      const cy = Math.floor(portalY / cellH);
 
       ctx.font = "500 12px monospace";
       ctx.textAlign = "center";
@@ -52,35 +63,35 @@ export function AsciiField() {
 
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {
-          const dx = Math.abs(c - cx) / (cols * 0.48);
-          const dy = Math.abs(r - cy) / (rows * 0.48);
-          const dist = Math.max(dx, dy);
+          const dx = Math.abs(c - cx) / Math.max(6, cols * 0.22);
+          const dy = Math.abs(r - cy) / Math.max(5, rows * 0.28);
+          const boxDist = Math.max(dx, dy);
 
-          // Concentric rectangular tunnel rings like Rollway's ASCII field
-          const ring = Math.abs(((dist * 5 - t * 0.25) % 1) - 0.5);
-          const isBorderHighlight =
-            (dist > 0.16 && dist < 0.21) ||
-            (dist > 0.36 && dist < 0.40 && ring < 0.12);
+          // Glowing concentric rectangular portal rings
+          const innerRing = Math.abs(boxDist - 0.56) < 0.065;
+          const midRing = Math.abs(boxDist - 0.92) < 0.055;
+          const outerPulse = Math.abs(((boxDist * 2.2 - t * 0.32) % 1) - 0.5) < 0.075 && boxDist > 0.35 && boxDist < 1.3;
 
-          // Corner clusters + center reticle
-          const isCornerCluster =
-            (c < 8 && r < 9) ||
-            (c > cols - 9 && r < 8) ||
-            (c > cols - 9 && r > rows - 10);
+          // Dense blue-violet corner clusters (Rollway motif)
+          const topLeftCluster = c < 11 && r < 10;
+          const topRightCluster = c > cols - 12 && r < 9;
+          const midRightCluster = c > cols - 10 && r > Math.floor(rows * 0.38) && r < Math.floor(rows * 0.65);
 
-          if (!isBorderHighlight && !isCornerCluster && (c + r) % 7 !== 0) {
+          if (!innerRing && !midRing && !outerPulse && !topLeftCluster && !topRightCluster && !midRightCluster && (c + r) % 6 !== 0) {
             continue;
           }
 
-          const seed = (c * 31 + r * 17 + Math.floor(t * (isBorderHighlight ? 4 : 1))) >>> 0;
+          const seed = (c * 37 + r * 19 + Math.floor(t * (innerRing || midRing ? 5 : 1.5))) >>> 0;
           const ch = CHARS[seed % CHARS.length] ?? "0";
 
-          if (isBorderHighlight) {
-            const alpha = Math.max(0.08, 0.55 - dist * 0.45);
-            ctx.fillStyle = `rgba(31, 209, 249, ${alpha.toFixed(2)})`;
-          } else if (isCornerCluster) {
-            const fade = ((c * 13 + r * 7 + Math.floor(t * 2)) % 10) / 10;
-            ctx.fillStyle = `rgba(180, 198, 255, ${(0.08 + fade * 0.24).toFixed(2)})`;
+          if (innerRing) {
+            ctx.fillStyle = "rgba(31, 209, 249, 0.72)";
+          } else if (midRing || outerPulse) {
+            ctx.fillStyle = "rgba(31, 209, 249, 0.28)";
+          } else if (topLeftCluster || topRightCluster || midRightCluster) {
+            const distCorner = Math.min(c, cols - 1 - c) + r * 0.6;
+            const alpha = Math.max(0.08, 0.42 - distCorner * 0.024);
+            ctx.fillStyle = `rgba(148, 170, 255, ${alpha.toFixed(2)})`;
           } else {
             ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
           }
@@ -112,7 +123,7 @@ export function AsciiField() {
     const tick = (now: number) => {
       rafId = window.requestAnimationFrame(tick);
       if (!inView || document.hidden) return;
-      if (now - lastDraw < 34) return; // ~30 fps cap
+      if (now - lastDraw < 34) return;
       lastDraw = now;
       phase += 0.035;
       drawFrame(phase);
@@ -136,8 +147,6 @@ export function AsciiField() {
         inset: 0,
         pointerEvents: "none",
         overflow: "hidden",
-        maskImage:
-          "radial-gradient(90% 85% at 50% 42%, rgba(0,0,0,0.95) 45%, rgba(0,0,0,0.35) 100%)",
       }}
     >
       <Box

@@ -89,13 +89,13 @@ export function MobileNav() {
             px: 0.25,
             py: 0.75,
             borderRadius: 0,
-            color: "rgba(255, 255, 255, 0.55)",
+            color: "rgba(255, 255, 255, 0.64) !important",
             touchAction: "manipulation",
             transition: (theme) =>
               theme.transitions.create(["color", "background-color"], { duration: 120 }),
             "& .MuiSvgIcon-root": { fontSize: 20 },
             "&.Mui-selected": {
-              color: rw.cyan,
+              color: `${rw.cyan} !important`,
               "&::before": {
                 content: '""',
                 position: "absolute",

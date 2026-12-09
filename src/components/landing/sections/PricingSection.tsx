@@ -27,7 +27,6 @@ export function PricingSection() {
           text={messages.plan.title}
           sx={{
             fontSize: "clamp(30px, 3.2vw, 44px)",
-            color: rw.text,
           }}
         />
         <Typography sx={{ color: rw.textSecondary, fontSize: "1rem", lineHeight: 1.55 }}>
@@ -188,7 +187,7 @@ function PlanCard({
             </Box>
             <Typography
               sx={{
-                color: featured ? "rgba(255,255,255,0.86)" : rw.textSecondary,
+                color: featured ? "rgba(255,255,255,0.88)" : rw.textSecondary,
                 fontSize: "0.9375rem",
               }}
             >
