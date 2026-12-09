@@ -36,7 +36,7 @@ export function DraftsContent() {
         sx={{
           border: 1,
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 0,
           bgcolor: "background.paper",
           overflow: "hidden",
         }}

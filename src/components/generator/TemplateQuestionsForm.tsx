@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import {
   getTemplate,
@@ -50,7 +51,7 @@ export function TemplateQuestionsForm({
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <Typography
           variant="caption"
-          sx={{ fontWeight: 700, color: "primary.main", textTransform: "uppercase", letterSpacing: "0.08em" }}
+          sx={{ fontFamily: fontStacks.mono, fontWeight: 600, color: rw.cyanText, textTransform: "uppercase", letterSpacing: "0.08em" }}
         >
           {messages.generator.templateQuestionsLabel}
         </Typography>

@@ -4,6 +4,7 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
 import { IconBadge, type Tone } from "@/components/common/IconBadge";
+import { rw } from "@/styles/theme";
 
 interface EmptyStateProps {
   title: string;
@@ -17,9 +18,8 @@ interface EmptyStateProps {
 }
 
 /**
- * Empty / placeholder state. Used for routes that have no data yet
- * (drafts, account) and for in-page empty areas (no photos, no
- * warnings, etc.).
+ * Empty / placeholder state. Used for routes without data yet and
+ * for in-page empty areas.
  */
 export function EmptyState({
   title,
@@ -46,7 +46,7 @@ export function EmptyState({
     >
       {icon ? (
         <Box sx={{ mb: 0.5 }}>
-          <IconBadge tone={tone} size="lg" shape="circle">
+          <IconBadge tone={tone} size="lg">
             {icon}
           </IconBadge>
         </Box>
@@ -55,7 +55,11 @@ export function EmptyState({
         <Typography
           component="h2"
           variant="h3"
-          sx={{ fontSize: { xs: "1.25rem", sm: "1.375rem" } }}
+          sx={{
+            fontSize: { xs: "1.25rem", sm: "1.375rem" },
+            fontWeight: 500,
+            color: rw.text,
+          }}
         >
           {title}
         </Typography>

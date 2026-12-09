@@ -19,6 +19,7 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PhotoCameraRoundedIcon from "@mui/icons-material/PhotoCameraRounded";
 
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import type { AnalyzeResult } from "@/schemas/ai-analysis";
 
@@ -110,7 +111,7 @@ export function WarningsPanel({ result }: WarningsPanelProps) {
                 }}
               />
             }
-            sx={{ px: 0, color: "text.secondary", fontWeight: 600, fontSize: "0.8125rem" }}
+            sx={{ px: 0, color: rw.cyanText, fontFamily: fontStacks.mono, fontWeight: 500, fontSize: "0.75rem" }}
           >
             詳細を見る
           </Button>
@@ -181,18 +182,24 @@ function Block({ title, count, children }: BlockProps) {
       >
         <Typography
           variant="overline"
-          color="text.secondary"
-          sx={{ fontWeight: 700 }}
+          sx={{
+            fontFamily: fontStacks.mono,
+            color: rw.textSecondary,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+          }}
         >
           {title}
         </Typography>
         <Box
           sx={{
-            bgcolor: "grey.100",
-            color: "text.secondary",
+            bgcolor: rw.canvas,
+            color: rw.text,
+            border: `1px solid ${rw.hairline}`,
+            fontFamily: fontStacks.mono,
             fontSize: 11,
             fontWeight: 600,
-            borderRadius: 999,
+            borderRadius: 0,
             px: 0.75,
             py: 0.125,
           }}

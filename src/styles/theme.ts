@@ -3,63 +3,91 @@
 import { createTheme } from "@mui/material/styles";
 
 /**
- * MeruQuick Design System — MUI theme.
+ * MeruQuick Design System — MUI theme (Rollway direction, R-1).
  *
- * Visual language inspired by Linear, Notion, Vercel and Stripe: neutral
- * surfaces, a single saturated primary (indigo), generous spacing, soft
- * shadows, and subtle motion. No Mercari red.
+ * Technical, editorial, high-contrast. One dark ink canvas, one cool
+ * light canvas, one electric cyan accent. Sharp 0px geometry, no
+ * shadows: depth comes from 1px hairlines. Geist for text, Geist Mono
+ * (uppercase) for labels, buttons and navigation. Noto Sans JP is the
+ * Japanese fallback for both stacks.
+ *
+ * Exported names (`designTokens`, `theme`, `colors`, `surface`, `glow`)
+ * are kept stable so existing imports keep compiling. Palette keys
+ * `indigo` / `violet` are kept as aliases and now resolve to the cyan /
+ * lavender scales.
  *
  * All visual decisions are documented in `DESIGN_SYSTEM.md`.
  */
 
+const cyan = {
+  50: "#ECFBFF",
+  100: "#DDF7FD",
+  200: "#B5EEFC",
+  300: "#7FE3FB",
+  400: "#4FDAFA",
+  500: "#1FD1F9",
+  600: "#0AA6CC",
+  700: "#067A97",
+  800: "#066A84",
+  900: "#04485A",
+} as const;
+
+const lavenderScale = {
+  50: "#F4F2FF",
+  100: "#E7E2FF",
+  300: "#C8C5FF",
+  500: "#B4A6FF",
+  600: "#8F7DF0",
+  700: "#5B49C9",
+} as const;
+
 const palette = {
-  // Cool neutral grayscale. Slightly blue-tinted to feel modern.
+  // Cool slate neutrals (Rollway). 900 = ink text on light.
   gray: {
     0: "#FFFFFF",
-    25: "#FAFAFB",
-    50: "#F4F5F7",
-    100: "#ECEDF0",
-    200: "#E1E3E8",
-    300: "#CFD2DA",
-    400: "#A4A8B3",
-    500: "#787C89",
-    600: "#5B6172",
-    700: "#3F4453",
-    800: "#23262F",
-    900: "#0B0B12",
+    25: "#FAFBFD",
+    50: "#F4F7FB",
+    100: "#EDF1F7",
+    200: "#DFE4EE",
+    300: "#C9D0DD",
+    400: "#A3ABBF",
+    500: "#8790A8",
+    600: "#4A5470",
+    700: "#2E3752",
+    800: "#161E36",
+    900: "#0A1124",
   },
-  // Saturated indigo. Modern, premium, neutral enough not to clash.
-  indigo: {
-    50: "#EEF0FE",
-    100: "#E0E3FD",
-    200: "#C6CBFB",
-    300: "#A1A8F6",
-    400: "#7C84F0",
-    500: "#5E66E9",
-    600: "#4F46E5",
-    700: "#4338CA",
-    800: "#3730A3",
-    900: "#1E1B4B",
+  ink: {
+    950: "#03060D",
+    900: "#060A14",
+    850: "#0B111F",
+    800: "#0F1626",
+    700: "#161E30",
+    600: "#1E273B",
   },
-  // Subtle violet for accents and gradients.
-  violet: {
-    50: "#F5F1FE",
-    100: "#EDE5FD",
-    500: "#8B5CF6",
-    600: "#7C3AED",
+  cyan,
+  // Alias kept for backwards compatibility: "indigo" now means cyan.
+  indigo: cyan,
+  lavender: lavenderScale,
+  // Alias kept for backwards compatibility: "violet" now means lavender.
+  violet: lavenderScale,
+  mint: {
+    100: "#D9FBEF",
+    500: "#6EF0C2",
+    700: "#0E8F68",
   },
-  // Semantic colors. Soft, professional, never loud.
+  ice: "#DDF7FD",
   emerald: {
     50: "#ECFDF5",
     100: "#D1FAE5",
     500: "#10B981",
-    600: "#059669",
+    600: "#047857",
   },
   amber: {
     50: "#FFFBEB",
     100: "#FEF3C7",
     500: "#F59E0B",
-    600: "#D97706",
+    600: "#B45309",
   },
   red: {
     50: "#FEF2F2",
@@ -67,90 +95,123 @@ const palette = {
     500: "#EF4444",
     600: "#DC2626",
   },
-  // H3.5-B2. Full landing dark palette. The entire landing lives
-  // on these tones; light surfaces are exceptional (demo panel,
-  // product mockups, occasional highlight cards). Tones follow
-  // the spec: #070B1A (base) → deep navy → deep indigo → lighter
-  // indigo for cards. Avoid pure black as a background.
+  // Legacy dark keys kept as aliases of the ink scale.
   night: {
-    950: "#070B1A",
-    900: "#0B1026",
-    875: "#11163A",
-    825: "#171B4B",
-    800: "#1F2456",
-    700: "#2A3170",
-    600: "#353D85",
+    950: "#03060D",
+    900: "#060A14",
+    875: "#0B111F",
+    825: "#0F1626",
+    800: "#161E30",
+    700: "#1E273B",
+    600: "#2A3550",
   },
-  // H3.5-B2. Electric blue accent. Used for the top-bar
-  // gradient and one of the hero glow blobs.
   electric: {
-    500: "#497BFF",
-    600: "#2F6BFF",
-  },
-  // H3.5-B2. Soft lavender for text accents and the gradient
-  // in the hero word highlight.
-  lavender: {
-    300: "#C8C5FF",
-    500: "#A5B4FC",
+    500: "#1FD1F9",
+    600: "#0AA6CC",
   },
 } as const;
 
-// H3.5-B2. Glow color tokens. Stored as raw rgba strings so they
-// can be dropped into gradients / box-shadow without extra
-// indirection. Used across the dark landing (not only the hero).
 const glowColors = {
-  indigo: "rgba(79, 70, 229, 0.45)",
-  violet: "rgba(124, 58, 237, 0.42)",
-  cyan: "rgba(34, 211, 238, 0.28)",
-  lavender: "rgba(165, 180, 252, 0.32)",
-  electric: "rgba(73, 123, 255, 0.32)",
+  cyan: "rgba(31, 209, 249, 0.28)",
+  cyanSoft: "rgba(31, 209, 249, 0.16)",
+  lavender: "rgba(180, 166, 255, 0.32)",
+  mint: "rgba(110, 240, 194, 0.28)",
+  // Legacy aliases.
+  indigo: "rgba(31, 209, 249, 0.28)",
+  violet: "rgba(180, 166, 255, 0.32)",
+  electric: "rgba(31, 209, 249, 0.32)",
 } as const;
 
-// H3.5-B2. Surface tokens for the dark landing. rgba strings so
-// they can be dropped directly into `bgcolor` / `borderColor`
-// without indirection.
 const surfaceColors = {
   raised: "rgba(255, 255, 255, 0.04)",
   raisedHover: "rgba(255, 255, 255, 0.07)",
   panel: "rgba(255, 255, 255, 0.06)",
-  border: "rgba(165, 180, 252, 0.14)",
-  borderStrong: "rgba(165, 180, 252, 0.24)",
-  scrim: "rgba(11, 16, 38, 0.72)",
-  scrimLight: "rgba(11, 16, 38, 0.55)",
+  border: "rgba(255, 255, 255, 0.10)",
+  borderStrong: "rgba(255, 255, 255, 0.18)",
+  scrim: "rgba(6, 10, 20, 0.92)",
+  scrimLight: "rgba(6, 10, 20, 0.55)",
+} as const;
+
+export const fontStacks = {
+  sans: [
+    "var(--font-geist-sans)",
+    "var(--font-noto-jp)",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    '"Hiragino Kaku Gothic ProN"',
+    '"Yu Gothic"',
+    "Meiryo",
+    "sans-serif",
+  ].join(","),
+  mono: [
+    "var(--font-geist-mono)",
+    "var(--font-noto-jp)",
+    "ui-monospace",
+    "SFMono-Regular",
+    "Menlo",
+    "monospace",
+  ].join(","),
+} as const;
+
+/** Rollway semantic tokens. Prefer these in new code. */
+export const rw = {
+  ink: palette.ink[900],
+  inkDeep: palette.ink[950],
+  inkRaised: palette.ink[800],
+  canvas: palette.gray[50],
+  paper: palette.gray[0],
+  paperAlt: palette.gray[25],
+  cyan: cyan[500],
+  cyanText: cyan[700],
+  cyanHover: cyan[600],
+  ice: palette.ice,
+  lavender: lavenderScale[500],
+  mint: palette.mint[500],
+  text: palette.gray[900],
+  textSecondary: palette.gray[600],
+  textMuted: palette.gray[500],
+  onDark: "#FFFFFF",
+  onDarkSecondary: "rgba(255, 255, 255, 0.65)",
+  onDarkMuted: "rgba(255, 255, 255, 0.45)",
+  hairline: palette.gray[200],
+  hairlineStrong: palette.gray[300],
+  hairlineDark: "rgba(255, 255, 255, 0.10)",
+  frameMax: 1240,
+  ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+  easeCss: "cubic-bezier(0.22, 1, 0.36, 1)",
+  dotGridCyan:
+    "radial-gradient(rgba(31, 209, 249, 0.16) 1px, transparent 1.4px)",
+  dotGridInk:
+    "radial-gradient(rgba(10, 17, 36, 0.14) 1px, transparent 1.4px)",
 } as const;
 
 export const designTokens = {
   palette,
-  // 8px base. Custom shape so MUI's default scale is bypassed.
   spacing: (n: number) => `${n * 8}px`,
+  // Sharp geometry everywhere. Keys kept for compatibility.
   radius: {
-    xs: 4,
-    sm: 6,
-    md: 8,
-    lg: 12,
-    xl: 16,
-    "2xl": 20,
-    "3xl": 24,
-    pill: 999,
+    xs: 0,
+    sm: 0,
+    md: 0,
+    lg: 0,
+    xl: 0,
+    "2xl": 0,
+    "3xl": 0,
+    pill: 0,
   },
-  // H3.5-B. Hero-only radius tokens. hero = the dark hero
-  // container; panel = the white demo panel inside it.
-  radiusHero: 28,
-  radiusPanel: 18,
+  radiusHero: 0,
+  radiusPanel: 0,
   shadow: {
-    xs: "0 1px 2px rgba(15, 18, 36, 0.04)",
-    sm: "0 1px 3px rgba(15, 18, 36, 0.06), 0 1px 2px rgba(15, 18, 36, 0.04)",
-    md: "0 4px 12px rgba(15, 18, 36, 0.06), 0 2px 4px rgba(15, 18, 36, 0.04)",
-    lg: "0 12px 32px rgba(15, 18, 36, 0.08), 0 4px 8px rgba(15, 18, 36, 0.04)",
-    xl: "0 24px 48px rgba(15, 18, 36, 0.10), 0 8px 16px rgba(15, 18, 36, 0.05)",
-    ringPrimary: "0 0 0 3px rgba(79, 70, 229, 0.16)",
-    ringError: "0 0 0 3px rgba(239, 68, 68, 0.16)",
-    // H3.5-B. Hero-only shadow tokens. Used to lift the white
-    // demo panel above the dark hero background.
-    heroGlow:
-      "0 30px 80px -30px rgba(8, 10, 28, 0.55), 0 8px 20px -8px rgba(8, 10, 28, 0.40)",
-    heroInset: "inset 0 1px 0 rgba(255, 255, 255, 0.06)",
-    floating: "0 8px 24px -10px rgba(8, 10, 28, 0.45)",
+    xs: "none",
+    sm: "none",
+    md: "none",
+    lg: "none",
+    xl: "none",
+    ringPrimary: "0 0 0 3px rgba(31, 209, 249, 0.28)",
+    ringError: "0 0 0 3px rgba(239, 68, 68, 0.18)",
+    heroGlow: "none",
+    heroInset: "none",
+    floating: "none",
   },
   motion: {
     durationFast: 120,
@@ -159,198 +220,214 @@ export const designTokens = {
     easingStandard: "cubic-bezier(0.4, 0, 0.2, 1)",
     easingDecelerate: "cubic-bezier(0.16, 1, 0.3, 1)",
     easingAccelerate: "cubic-bezier(0.7, 0, 0.84, 0)",
-    // H3.5-B2. Demo motion. Slightly slower than H3.5-B
-    // (2800 ms cycle) to make the larger panel feel premium,
-    // not rushed.
     durationCycle: 2800,
     durationStep: 480,
     easingDemo: "cubic-bezier(0.22, 1, 0.36, 1)",
   },
-  // H3.5-B2. Color tokens used across the dark landing
-  // (gradients, box-shadows, mix-blend). Never apply outside
-  // the landing or the AI Cover Designer teaser.
   glow: glowColors,
-  // H3.5-B2. Surface tokens (rgba) for the dark landing.
-  // See `surfaceColors` for the full list.
   surface: surfaceColors,
-  // H3.5-B2. Hero word highlight gradient: electric blue →
-  // violet. Used on the accent word in the hero h1.
-  heroWordGradient:
-    "linear-gradient(135deg, #497BFF 0%, #8A5CFF 100%)",
-  // H3.5-B2. Top bar gradient. Full-width, edge-to-edge, on
-  // every breakpoint.
-  topBarGradient:
-    "linear-gradient(90deg, #2F6BFF 0%, #5146F5 50%, #7C4DFF 100%)",
+  heroWordGradient: `linear-gradient(135deg, ${cyan[500]} 0%, ${lavenderScale[500]} 100%)`,
+  topBarGradient: `linear-gradient(90deg, ${cyan[500]} 0%, ${cyan[500]} 100%)`,
+  rw,
+  fonts: fontStacks,
 } as const;
 
 const fastTransition = `background-color ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}, color ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}, border-color ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}, box-shadow ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}`;
+
+const monoLabel = {
+  fontFamily: fontStacks.mono,
+  textTransform: "uppercase" as const,
+  letterSpacing: "0.08em",
+};
 
 export const theme = createTheme({
   cssVariables: true,
   palette: {
     mode: "light",
-      primary: {
-        main: palette.indigo[600],
-        light: palette.indigo[400],
-        dark: palette.indigo[700],
-        contrastText: palette.gray[0],
-      },
-      secondary: {
-        main: palette.violet[600],
-        light: palette.violet[500],
-        dark: palette.violet[600],
-        contrastText: palette.gray[0],
-      },
-      success: {
-        main: palette.emerald[500],
-        light: palette.emerald[100],
-        dark: palette.emerald[600],
-        contrastText: palette.gray[0],
-      },
-      warning: {
-        main: palette.amber[500],
-        light: palette.amber[100],
-        dark: palette.amber[600],
-        contrastText: palette.gray[900],
-      },
-      error: {
-        main: palette.red[500],
-        light: palette.red[100],
-        dark: palette.red[600],
-        contrastText: palette.gray[0],
-      },
-      info: {
-        main: palette.indigo[500],
-        light: palette.indigo[50],
-        dark: palette.indigo[700],
-        contrastText: palette.gray[0],
-      },
-      background: {
-        default: palette.gray[25],
-        paper: palette.gray[0],
-      },
-      text: {
-        primary: palette.gray[900],
-        secondary: palette.gray[600],
-        disabled: palette.gray[400],
-      },
-      divider: palette.gray[200],
+    primary: {
+      main: cyan[500],
+      light: cyan[100],
+      dark: cyan[700],
+      contrastText: palette.ink[900],
+      50: cyan[50],
     },
+    secondary: {
+      main: lavenderScale[500],
+      light: lavenderScale[100],
+      dark: lavenderScale[700],
+      contrastText: palette.ink[900],
+      50: lavenderScale[50],
+    },
+    success: {
+      main: palette.emerald[500],
+      light: palette.emerald[100],
+      dark: palette.emerald[600],
+      contrastText: palette.gray[0],
+    },
+    warning: {
+      main: palette.amber[500],
+      light: palette.amber[100],
+      dark: palette.amber[600],
+      contrastText: palette.gray[900],
+    },
+    error: {
+      main: palette.red[500],
+      light: palette.red[100],
+      dark: palette.red[600],
+      contrastText: palette.gray[0],
+    },
+    info: {
+      main: cyan[600],
+      light: cyan[50],
+      dark: cyan[800],
+      contrastText: palette.ink[900],
+    },
+    grey: {
+      50: palette.gray[50],
+      100: palette.gray[100],
+      200: palette.gray[200],
+      300: palette.gray[300],
+      400: palette.gray[400],
+      500: palette.gray[500],
+      600: palette.gray[600],
+      700: palette.gray[700],
+      800: palette.gray[800],
+      900: palette.gray[900],
+    },
+    background: {
+      default: palette.gray[50],
+      paper: palette.gray[0],
+    },
+    text: {
+      primary: palette.gray[900],
+      secondary: palette.gray[600],
+      disabled: palette.gray[400],
+    },
+    divider: palette.gray[200],
+  },
   typography: {
-    fontFamily: [
-      "var(--font-geist-sans)",
-      "-apple-system",
-      "BlinkMacSystemFont",
-      "\"Hiragino Kaku Gothic ProN\"",
-      "\"Yu Gothic\"",
-      "\"Meiryo\"",
-      "sans-serif",
-    ].join(","),
+    fontFamily: fontStacks.sans,
     h1: {
-      fontSize: "2.25rem",
-      fontWeight: 700,
-      lineHeight: 1.15,
-      letterSpacing: "-0.025em",
+      fontSize: "clamp(2.25rem, 4.2vw, 3.5rem)",
+      fontWeight: 400,
+      lineHeight: 1.06,
+      letterSpacing: "-0.035em",
     },
     h2: {
-      fontSize: "1.75rem",
-      fontWeight: 700,
-      lineHeight: 1.2,
-      letterSpacing: "-0.02em",
+      fontSize: "clamp(1.875rem, 3.2vw, 2.75rem)",
+      fontWeight: 400,
+      lineHeight: 1.1,
+      letterSpacing: "-0.025em",
     },
     h3: {
       fontSize: "1.375rem",
-      fontWeight: 600,
-      lineHeight: 1.3,
+      fontWeight: 500,
+      lineHeight: 1.25,
       letterSpacing: "-0.015em",
     },
     h4: {
       fontSize: "1.125rem",
-      fontWeight: 600,
+      fontWeight: 500,
       lineHeight: 1.4,
       letterSpacing: "-0.01em",
     },
     h5: {
       fontSize: "1rem",
-      fontWeight: 600,
+      fontWeight: 500,
       lineHeight: 1.4,
     },
     h6: {
-      fontSize: "0.875rem",
-      fontWeight: 600,
+      ...monoLabel,
+      fontSize: "0.75rem",
+      fontWeight: 500,
       lineHeight: 1.4,
-      letterSpacing: "0.04em",
-      textTransform: "uppercase",
     },
-    body1: { fontSize: "1rem", lineHeight: 1.6, letterSpacing: "-0.005em" },
-    body2: { fontSize: "0.875rem", lineHeight: 1.55 },
+    body1: { fontSize: "1rem", lineHeight: 1.55, letterSpacing: "-0.005em" },
+    body2: { fontSize: "0.9375rem", lineHeight: 1.55 },
     caption: { fontSize: "0.75rem", lineHeight: 1.45 },
     overline: {
+      ...monoLabel,
       fontSize: "0.6875rem",
-      lineHeight: 1.3,
-      fontWeight: 600,
-      letterSpacing: "0.08em",
-      textTransform: "uppercase",
+      lineHeight: 1.4,
+      fontWeight: 500,
+      letterSpacing: "0.1em",
     },
     button: {
-      textTransform: "none",
-      fontWeight: 600,
-      letterSpacing: "-0.005em",
+      ...monoLabel,
+      fontWeight: 500,
+      fontSize: "0.75rem",
     },
   },
   shape: {
-    borderRadius: 10,
+    borderRadius: 0,
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         body: {
           fontFeatureSettings: '"cv11", "ss01"',
+          backgroundColor: palette.gray[50],
         },
         "::selection": {
-          backgroundColor: palette.indigo[100],
+          backgroundColor: cyan[200],
           color: palette.gray[900],
         },
       },
     },
+    MuiButtonBase: {
+      defaultProps: { disableRipple: true },
+    },
     MuiButton: {
-      defaultProps: { disableElevation: true, disableRipple: false },
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: ({ ownerState }) => ({
-          borderRadius: 10,
-          paddingInline: 16,
-          paddingBlock: 8,
-          fontSize: "0.875rem",
+          borderRadius: 0,
+          paddingInline: 18,
+          paddingBlock: 10,
+          minHeight: 40,
+          fontSize: "0.75rem",
           transition: fastTransition,
           ...(ownerState.variant === "contained" && {
-            backgroundColor: palette.indigo[600],
-            color: palette.gray[0],
+            backgroundColor: cyan[500],
+            color: palette.ink[900],
             boxShadow: "none",
-            "&:hover": { backgroundColor: palette.indigo[700], boxShadow: "none" },
-            "&:active": { backgroundColor: palette.indigo[800] },
+            "&:hover": {
+              backgroundColor: palette.ink[900],
+              color: palette.gray[0],
+              boxShadow: "none",
+            },
+            "&:active": { backgroundColor: palette.ink[800] },
+            "&.Mui-disabled": {
+              backgroundColor: palette.gray[100],
+              color: palette.gray[400],
+            },
           }),
           ...(ownerState.variant === "outlined" && {
-            borderColor: palette.gray[200],
+            border: `1px solid ${palette.gray[200]}`,
             color: palette.gray[900],
             backgroundColor: palette.gray[0],
             "&:hover": {
-              borderColor: palette.gray[300],
-              backgroundColor: palette.gray[50],
+              borderColor: palette.gray[900],
+              backgroundColor: palette.gray[0],
+            },
+            "&.Mui-disabled": {
+              borderColor: palette.gray[200],
+              color: palette.gray[400],
             },
           }),
           ...(ownerState.variant === "text" && {
-            color: palette.gray[700],
-            "&:hover": { backgroundColor: palette.gray[50], color: palette.gray[900] },
+            color: palette.gray[900],
+            "&:hover": { backgroundColor: cyan[50], color: palette.gray[900] },
           }),
         }),
-        sizeSmall: { paddingInline: 12, paddingBlock: 6, fontSize: "0.8125rem" },
-        sizeLarge: { paddingInline: 20, paddingBlock: 11, fontSize: "0.9375rem" },
+        sizeSmall: { paddingInline: 12, paddingBlock: 6, minHeight: 34, fontSize: "0.6875rem" },
+        sizeLarge: { paddingInline: 22, paddingBlock: 12, minHeight: 48, fontSize: "0.8125rem" },
       },
     },
     MuiIconButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 0,
           color: palette.gray[600],
           transition: fastTransition,
           "&:hover": { backgroundColor: palette.gray[100], color: palette.gray[900] },
@@ -363,10 +440,53 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: "none",
-          borderRadius: 12,
+          borderRadius: 0,
+          boxShadow: "none",
         },
         outlined: {
           borderColor: palette.gray[200],
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          border: `1px solid ${palette.gray[200]}`,
+          marginTop: 4,
+        },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: { border: `1px solid ${palette.gray[200]}` },
+      },
+    },
+    MuiAutocomplete: {
+      styleOverrides: {
+        paper: { border: `1px solid ${palette.gray[200]}`, borderRadius: 0 },
+        tag: { borderRadius: 0 },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: { borderRadius: 0, border: `1px solid ${palette.gray[200]}` },
+      },
+    },
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: { fontWeight: 500, letterSpacing: "-0.015em" },
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          backgroundColor: palette.ink[900],
+          color: palette.gray[0],
+          fontFamily: fontStacks.mono,
+          fontSize: "0.75rem",
+          letterSpacing: "0.06em",
+          borderLeft: `3px solid ${cyan[500]}`,
         },
       },
     },
@@ -375,7 +495,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderColor: palette.gray[200],
-          borderRadius: 14,
+          borderRadius: 0,
         },
       },
     },
@@ -385,14 +505,14 @@ export const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
+          borderRadius: 0,
           backgroundColor: palette.gray[0],
           fontSize: "0.9375rem",
           transition: `border-color ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}, box-shadow ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}`,
           "& fieldset": { borderColor: palette.gray[200] },
-          "&:hover fieldset": { borderColor: palette.gray[300] },
+          "&:hover fieldset": { borderColor: palette.gray[400] },
           "&.Mui-focused fieldset": {
-            borderColor: palette.indigo[500],
+            borderColor: palette.gray[900],
             borderWidth: 1,
             boxShadow: designTokens.shadow.ringPrimary,
           },
@@ -401,7 +521,7 @@ export const theme = createTheme({
             boxShadow: designTokens.shadow.ringError,
           },
         },
-        input: { paddingBlock: 10, paddingInline: 12 },
+        input: { paddingBlock: 11, paddingInline: 12 },
       },
     },
     MuiInputLabel: {
@@ -409,7 +529,14 @@ export const theme = createTheme({
         root: {
           fontSize: "0.875rem",
           color: palette.gray[600],
-          "&.Mui-focused": { color: palette.indigo[600] },
+          "&.Mui-focused": { color: palette.gray[900] },
+        },
+      },
+    },
+    MuiFormLabel: {
+      styleOverrides: {
+        root: {
+          "&.Mui-focused": { color: palette.gray[900] },
         },
       },
     },
@@ -425,7 +552,7 @@ export const theme = createTheme({
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 999,
+          borderRadius: 0,
           fontWeight: 500,
           fontSize: "0.8125rem",
           height: 28,
@@ -439,9 +566,19 @@ export const theme = createTheme({
           backgroundColor: palette.gray[100],
           "&:hover": { backgroundColor: palette.gray[200] },
         },
+        colorPrimary: {
+          backgroundColor: cyan[500],
+          color: palette.ink[900],
+          "&:hover": { backgroundColor: cyan[400] },
+        },
         outlined: {
-          backgroundColor: "transparent",
+          backgroundColor: palette.gray[0],
           "&:hover": { backgroundColor: palette.gray[50] },
+          "&.MuiChip-colorPrimary": {
+            borderColor: palette.gray[900],
+            color: palette.gray[900],
+            backgroundColor: cyan[50],
+          },
         },
         deleteIcon: {
           color: "currentColor",
@@ -450,37 +587,60 @@ export const theme = createTheme({
         },
       },
     },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          fontFamily: fontStacks.mono,
+          fontSize: "0.6875rem",
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          color: palette.gray[600],
+          borderColor: palette.gray[200],
+          "&.Mui-selected": {
+            backgroundColor: palette.ink[900],
+            color: cyan[500],
+            "&:hover": { backgroundColor: palette.ink[800] },
+          },
+        },
+      },
+    },
     MuiDivider: {
       styleOverrides: {
-        root: { borderColor: palette.gray[100] },
+        root: { borderColor: palette.gray[200] },
       },
     },
     MuiAlert: {
       styleOverrides: {
         root: ({ ownerState }) => ({
-          borderRadius: 10,
+          borderRadius: 0,
           fontSize: "0.875rem",
           border: "1px solid",
+          borderLeftWidth: 3,
           padding: "10px 14px",
           ...(ownerState.severity === "success" && {
             backgroundColor: palette.emerald[50],
             color: palette.emerald[600],
             borderColor: palette.emerald[100],
+            borderLeftColor: palette.emerald[500],
           }),
           ...(ownerState.severity === "warning" && {
             backgroundColor: palette.amber[50],
             color: palette.amber[600],
             borderColor: palette.amber[100],
+            borderLeftColor: palette.amber[500],
           }),
           ...(ownerState.severity === "error" && {
             backgroundColor: palette.red[50],
             color: palette.red[600],
             borderColor: palette.red[100],
+            borderLeftColor: palette.red[500],
           }),
           ...(ownerState.severity === "info" && {
-            backgroundColor: palette.indigo[50],
-            color: palette.indigo[700],
-            borderColor: palette.indigo[100],
+            backgroundColor: cyan[50],
+            color: palette.gray[800],
+            borderColor: cyan[100],
+            borderLeftColor: cyan[500],
           }),
         }),
         icon: { paddingTop: 1 },
@@ -490,14 +650,16 @@ export const theme = createTheme({
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          backgroundColor: palette.gray[900],
+          backgroundColor: palette.ink[900],
           color: palette.gray[0],
-          fontSize: "0.75rem",
+          fontFamily: fontStacks.mono,
+          fontSize: "0.6875rem",
+          letterSpacing: "0.04em",
           fontWeight: 500,
-          borderRadius: 6,
+          borderRadius: 0,
           padding: "6px 8px",
         },
-        arrow: { color: palette.gray[900] },
+        arrow: { color: palette.ink[900] },
       },
     },
     MuiSelect: {
@@ -507,47 +669,51 @@ export const theme = createTheme({
     },
     MuiMenuItem: {
       styleOverrides: {
-        root: { fontSize: "0.9375rem", minHeight: 36 },
+        root: {
+          fontSize: "0.9375rem",
+          minHeight: 36,
+          "&.Mui-selected": { backgroundColor: cyan[50] },
+          "&.Mui-selected:hover": { backgroundColor: cyan[100] },
+        },
       },
     },
     MuiCircularProgress: {
       styleOverrides: {
-        root: { color: palette.indigo[600] },
+        root: { color: cyan[600] },
       },
     },
     MuiLinearProgress: {
       styleOverrides: {
         root: {
-          height: 6,
-          borderRadius: 999,
+          height: 4,
+          borderRadius: 0,
           backgroundColor: palette.gray[100],
         },
-        bar: { borderRadius: 999, backgroundColor: palette.indigo[600] },
+        bar: { borderRadius: 0, backgroundColor: cyan[500] },
       },
     },
     MuiBottomNavigation: {
       styleOverrides: {
-        // H3.5-B2. Dark glass background to harmonize with the
-        // dark landing. The MobileNav paints over this with a
-        // backdropFilter and a border-top from `surface.border`.
-        root: { height: 64, backgroundColor: palette.gray[0] },
+        root: { height: 60, backgroundColor: "transparent" },
       },
     },
     MuiBottomNavigationAction: {
       styleOverrides: {
         root: {
-          color: palette.gray[500],
+          color: "rgba(255, 255, 255, 0.55)",
           minWidth: 0,
-          fontSize: "0.6875rem",
-          "&.Mui-selected": { color: palette.indigo[600] },
+          "&.Mui-selected": { color: cyan[500] },
           "& .MuiBottomNavigationAction-label": {
-            fontSize: "0.6875rem",
+            fontFamily: fontStacks.mono,
+            fontSize: "0.625rem",
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
             fontWeight: 500,
             marginTop: 4,
             transition: "none",
           },
           "&.Mui-selected .MuiBottomNavigationAction-label": {
-            fontSize: "0.75rem",
+            fontSize: "0.625rem",
             fontWeight: 600,
           },
         },
@@ -557,10 +723,23 @@ export const theme = createTheme({
       defaultProps: { underline: "none" },
       styleOverrides: {
         root: {
-          color: palette.indigo[600],
+          color: palette.gray[900],
           fontWeight: 500,
+          textDecoration: "underline",
+          textDecorationColor: cyan[500],
+          textUnderlineOffset: "3px",
           transition: `color ${designTokens.motion.durationFast}ms ${designTokens.motion.easingStandard}`,
-          "&:hover": { color: palette.indigo[700] },
+          "&:hover": { color: cyan[700] },
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          ...monoLabel,
+          fontSize: "0.6875rem",
+          minHeight: 44,
+          borderRadius: 0,
         },
       },
     },

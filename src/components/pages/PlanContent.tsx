@@ -1,12 +1,14 @@
 "use client";
 
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import { Box, Button, Chip, Divider, Stack, Typography } from "@mui/material";
+import { Box, Button, Divider, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { useLocale } from "@/lib/i18n";
+import { fontStacks, rw } from "@/styles/theme";
 
 export function PlanContent() {
   const { messages } = useLocale();
@@ -104,44 +106,48 @@ function PricingCard({
         display: "flex",
         flexDirection: "column",
         p: { xs: 3, sm: 4 },
-        borderRadius: 4,
+        borderRadius: 0,
         border: 1,
-        borderColor: isPrimary ? "primary.main" : "divider",
-        bgcolor: isPrimary ? "primary.50" : "background.paper",
-        boxShadow: isPrimary
-          ? "0 12px 32px rgba(79, 70, 229, 0.12)"
-          : "none",
-        transition: (theme) =>
-          theme.transitions.create(["box-shadow", "transform"], {
-            duration: 200,
-          }),
-        "&:hover": {
-          boxShadow: isPrimary
-            ? "0 16px 40px rgba(79, 70, 229, 0.16)"
-            : "0 4px 12px rgba(15, 18, 36, 0.06)",
-        },
+        borderColor: isPrimary ? rw.cyan : rw.hairline,
+        bgcolor: isPrimary ? rw.ink : rw.paper,
+        color: isPrimary ? "#FFFFFF" : rw.text,
+        boxShadow: "none",
       }}
     >
       {recommended ? (
-        <Box sx={{ position: "absolute", top: 12, right: 12 }}>
-          <Chip
-            size="small"
-            color="primary"
-            label={recommended}
-            sx={{ height: 22, fontSize: 11, fontWeight: 700, letterSpacing: "0.04em" }}
-          />
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            px: 1.25,
+            py: 0.5,
+            bgcolor: rw.cyan,
+            color: rw.ink,
+            fontFamily: fontStacks.mono,
+            fontSize: 11,
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
+          {recommended}
         </Box>
       ) : null}
 
       <Stack spacing={1.5}>
         <Typography
           variant="overline"
-          color={isPrimary ? "primary.main" : "text.secondary"}
-          sx={{ fontWeight: 700 }}
+          sx={{
+            fontFamily: fontStacks.mono,
+            fontWeight: 600,
+            letterSpacing: "0.1em",
+            color: isPrimary ? rw.cyan : rw.cyanText,
+          }}
         >
           {name}
         </Typography>
-        <Typography variant="body1" color="text.secondary">
+        <Typography variant="body1" sx={{ color: isPrimary ? rw.onDarkSecondary : rw.textSecondary }}>
           {tagline}
         </Typography>
       </Stack>
@@ -155,8 +161,8 @@ function PricingCard({
           component="span"
           sx={{
             fontSize: { xs: "2.25rem", sm: "2.75rem" },
-            fontWeight: 700,
-            color: "text.primary",
+            fontWeight: 400,
+            color: isPrimary ? "#FFFFFF" : rw.text,
             letterSpacing: "-0.03em",
             lineHeight: 1,
           }}
@@ -164,14 +170,17 @@ function PricingCard({
           {price}
         </Typography>
         <Stack spacing={0.5} sx={{ pb: 0.75 }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" sx={{ color: isPrimary ? rw.onDarkMuted : rw.textMuted, fontFamily: fontStacks.mono }}>
             {priceNote}
           </Typography>
           {priceSecondary ? (
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ fontVariantNumeric: "tabular-nums" }}
+              sx={{
+                color: isPrimary ? rw.onDarkSecondary : rw.textSecondary,
+                fontFamily: fontStacks.mono,
+                fontVariantNumeric: "tabular-nums",
+              }}
             >
               {`or ${priceSecondary} / year`}
             </Typography>
@@ -179,29 +188,40 @@ function PricingCard({
         </Stack>
       </Stack>
 
-      <Button
-        component={Link}
-        href={ctaHref}
-        variant={ctaVariant}
-        color="primary"
-        fullWidth
-        size="large"
-        sx={{ mt: 3 }}
-      >
-        {cta}
-      </Button>
+      {isPrimary ? (
+        <ToggleCta href={ctaHref} size="lg" fullWidth sx={{ mt: 3 }}>
+          {cta}
+        </ToggleCta>
+      ) : (
+        <Button
+          component={Link}
+          href={ctaHref}
+          variant={ctaVariant}
+          color="primary"
+          fullWidth
+          size="large"
+          sx={{ mt: 3, minHeight: 52 }}
+        >
+          {cta}
+        </Button>
+      )}
 
       {featureTitle ? (
         <Typography
           variant="overline"
-          color="text.secondary"
-          sx={{ fontWeight: 700, mt: 3, mb: 1.5 }}
+          sx={{
+            fontFamily: fontStacks.mono,
+            fontWeight: 600,
+            color: isPrimary ? rw.onDarkMuted : rw.textMuted,
+            mt: 3,
+            mb: 1.5,
+          }}
         >
           {featureTitle}
         </Typography>
       ) : null}
 
-      <Divider sx={{ mb: 1.5 }} />
+      <Divider sx={{ mb: 1.5, borderColor: isPrimary ? rw.hairlineDark : rw.hairline }} />
 
       <Stack spacing={1.25}>
         {features.map((f) => (
@@ -214,22 +234,23 @@ function PricingCard({
             <Box
               aria-hidden
               sx={{
-                width: 20,
-                height: 20,
-                borderRadius: "50%",
-                bgcolor: isPrimary ? "primary.main" : "grey.100",
-                color: isPrimary ? "common.white" : "text.secondary",
+                width: 18,
+                height: 18,
+                borderRadius: 0,
+                bgcolor: isPrimary ? rw.cyan : rw.canvas,
+                border: `1px solid ${isPrimary ? rw.cyan : rw.hairline}`,
+                color: rw.ink,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
               }}
             >
-              <CheckRoundedIcon sx={{ fontSize: 14 }} />
+              <CheckRoundedIcon sx={{ fontSize: 13 }} />
             </Box>
             <Typography
               variant="body2"
-              sx={{ color: "text.primary", fontWeight: 500 }}
+              sx={{ color: isPrimary ? "rgba(255,255,255,0.88)" : rw.text, fontWeight: 400 }}
             >
               {f}
             </Typography>

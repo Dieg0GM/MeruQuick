@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 
 import type { UploadedImage } from "./ImageUploader";
@@ -56,23 +57,21 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
             sx={{
               position: "relative",
               border: 1,
-              borderColor: "divider",
-              borderRadius: 2.5,
+              borderColor: rw.hairline,
+              borderRadius: 0,
               overflow: "hidden",
-              bgcolor: "background.default",
+              bgcolor: rw.canvas,
+              boxShadow: "none",
               transition: (theme) =>
-                theme.transitions.create(["border-color", "box-shadow"], {
+                theme.transitions.create(["border-color"], {
                   duration: 150,
                 }),
               "&:hover": {
-                borderColor: "grey.300",
-                boxShadow: (theme) =>
-                  `0 4px 12px ${theme.palette.mode === "dark" ? "rgba(0,0,0,0.4)" : "rgba(15,18,36,0.06)"}`,
+                borderColor: rw.ink,
                 "& .gallery-actions": { opacity: 1 },
               },
               "&:focus-within": {
-                borderColor: "primary.main",
-                boxShadow: (theme) => `0 0 0 3px ${theme.palette.primary.main}22`,
+                borderColor: rw.cyanText,
               },
             }}
           >
@@ -92,14 +91,15 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                   position: "absolute",
                   top: 6,
                   left: 6,
-                  bgcolor: "rgba(11,11,18,0.7)",
-                  color: "common.white",
-                  fontSize: 14,
+                  bgcolor: rw.ink,
+                  color: index === 0 ? rw.cyan : "#FFFFFF",
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.6875rem",
                   fontWeight: 600,
                   px: 1,
-                  py: 0.4,
-                  borderRadius: 1,
-                  letterSpacing: "0.04em",
+                  py: 0.375,
+                  borderRadius: 0,
+                  letterSpacing: "0.06em",
                 }}
               >
                 {`#${index + 1}`}
@@ -112,8 +112,9 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                 position: "absolute",
                 bottom: 8,
                 right: 8,
-                bgcolor: "rgba(11,11,18,0.65)",
-                borderRadius: 999,
+                bgcolor: "rgba(6, 10, 20, 0.86)",
+                border: "1px solid rgba(255, 255, 255, 0.16)",
+                borderRadius: 0,
                 opacity: { xs: 1, sm: 0 },
                 transition: (theme) =>
                   theme.transitions.create("opacity", { duration: 150 }),

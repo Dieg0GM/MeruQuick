@@ -1,8 +1,12 @@
 import { Box, Stack, Typography } from "@mui/material";
 
+import { fontStacks, rw } from "@/styles/theme";
+
 type LogoVariant = "full" | "icon";
 type LogoColorMode = "light" | "dark";
-type ResponsiveLogoSize = number | Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
+type ResponsiveLogoSize =
+  | number
+  | Partial<Record<"xs" | "sm" | "md" | "lg" | "xl", number>>;
 
 interface MeruQuickLogoProps {
   variant?: LogoVariant;
@@ -10,20 +14,35 @@ interface MeruQuickLogoProps {
   colorMode?: LogoColorMode;
 }
 
+// 3x3 Rollway-style geometric dot matrix forming an "M" silhouette.
+// Top corners & center peak + side pillars in cyan; remaining cells muted.
+const MATRIX_CELLS: Array<{ x: number; y: number; active: boolean }> = [
+  { x: 0, y: 0, active: true },
+  { x: 1, y: 0, active: false },
+  { x: 2, y: 0, active: true },
+  { x: 0, y: 1, active: true },
+  { x: 1, y: 1, active: true },
+  { x: 2, y: 1, active: true },
+  { x: 0, y: 2, active: true },
+  { x: 1, y: 2, active: false },
+  { x: 2, y: 2, active: true },
+];
+
 export function MeruQuickLogo({
   variant = "full",
-  size = 40,
+  size = 32,
   colorMode = "dark",
 }: MeruQuickLogoProps) {
+  const isDark = colorMode === "dark";
   const wordmarkSize =
     typeof size === "number"
-      ? `${Math.max(16, Math.round(size * 0.55))}px`
-      : { xs: "1.125rem", sm: "1.3125rem", lg: "1.5rem" };
+      ? `${Math.max(17, Math.round(size * 0.56))}px`
+      : { xs: "1.125rem", sm: "1.25rem", lg: "1.3125rem" };
 
   return (
     <Stack
       direction="row"
-      spacing={{ xs: 1, sm: 1.25 }}
+      spacing={1.25}
       sx={{ alignItems: "center", flexShrink: 0, minWidth: 0 }}
     >
       <Box
@@ -35,31 +54,38 @@ export function MeruQuickLogo({
           flexShrink: 0,
           display: "grid",
           placeItems: "center",
-          overflow: "hidden",
-          borderRadius: "50%",
-          color: "#FFFFFF",
-          background:
-            "radial-gradient(circle at 34% 22%, #B681FF 0%, #8A46FF 42%, #6232EE 72%, #4920C8 100%)",
-          border: "1px solid rgba(255,255,255,0.2)",
-          boxShadow:
-            colorMode === "dark"
-              ? "inset 0 1px 1px rgba(255,255,255,0.25), 0 7px 20px rgba(112,62,246,0.34)"
-              : "inset 0 1px 1px rgba(255,255,255,0.3), 0 6px 18px rgba(91,48,214,0.24)",
+          borderRadius: 0,
+          bgcolor: isDark ? rw.inkDeep : rw.ink,
+          border: `1px solid ${isDark ? "rgba(31, 209, 249, 0.32)" : rw.ink}`,
+          p: 0.625,
         }}
       >
         <Box
           component="svg"
-          viewBox="0 0 64 64"
+          viewBox="0 0 24 24"
           focusable="false"
-          sx={{ width: "70%", height: "70%", overflow: "visible" }}
+          sx={{ width: "100%", height: "100%", display: "block" }}
         >
-          <path
-            d="M12 13.5 32 30.6 52 13.5v37.2l-10-7.9V30.1L32 38.8 22 30.1v12.7l-10 7.9Z"
-            fill="currentColor"
-          />
-          <path d="M12 13.5 32 30.6 22 39.2 12 30.7Z" fill="#F1EDFF" opacity="0.92" />
-          <path d="m52 13.5-20 17.1 10 8.6 10-8.5Z" fill="#FFFFFF" opacity="0.78" />
-          <path d="m22 30.1 10 8.7 10-8.7v5.6L32 44.4 22 35.7Z" fill="#D9CBFF" opacity="0.76" />
+          {MATRIX_CELLS.map((cell) => {
+            const cx = 2 + cell.x * 8;
+            const cy = 2 + cell.y * 8;
+            const isCenterPeak = cell.x === 1 && cell.y === 1;
+            const fill = cell.active
+              ? isCenterPeak
+                ? "#FFFFFF"
+                : rw.cyan
+              : "rgba(255, 255, 255, 0.16)";
+            return (
+              <rect
+                key={`${cell.x}-${cell.y}`}
+                x={cx}
+                y={cy}
+                width={4.5}
+                height={4.5}
+                fill={fill}
+              />
+            );
+          })}
         </Box>
       </Box>
 
@@ -67,13 +93,13 @@ export function MeruQuickLogo({
         <Typography
           component="span"
           sx={{
-            color: colorMode === "dark" ? "#F7F3FF" : "#151225",
+            fontFamily: fontStacks.sans,
+            color: isDark ? "#FFFFFF" : rw.text,
             fontSize: wordmarkSize,
-            fontWeight: 800,
+            fontWeight: 500,
             lineHeight: 1,
-            letterSpacing: "-0.045em",
+            letterSpacing: "-0.03em",
             whiteSpace: "nowrap",
-            textShadow: colorMode === "dark" ? "0 1px 12px rgba(0,0,0,0.22)" : "none",
           }}
         >
           メルQuick

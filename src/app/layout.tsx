@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { Box, CssBaseline, ThemeProvider } from "@mui/material";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
 import { Suspense } from "react";
 
 import { MobileRuntimeDebug } from "@/components/debug/MobileRuntimeDebug";
@@ -23,6 +23,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Japanese glyphs for both the sans and mono stacks (Geist has no
+// CJK coverage). Not preloaded: the browser fetches only the unicode
+// ranges it actually needs.
+const notoSansJp = Noto_Sans_JP({
+  variable: "--font-noto-jp",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: "メルQuick — MeruQuick",
   description:
@@ -32,7 +43,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#4F46E5",
+  themeColor: "#060A14",
 };
 
 /**
@@ -49,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang={DEFAULT_LOCALE}
-      className={`${geistSans.variable} ${geistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJp.variable}`}
       suppressHydrationWarning
     >
       <head>

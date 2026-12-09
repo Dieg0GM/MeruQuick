@@ -5,6 +5,7 @@ import SearchOffRoundedIcon from "@mui/icons-material/SearchOffRounded";
 import { Box, Button, Stack } from "@mui/material";
 import Link from "next/link";
 
+import { IconBadge } from "@/components/common/IconBadge";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useLocale } from "@/lib/i18n";
@@ -25,28 +26,16 @@ export function DraftDetailContent({ id }: Props) {
         sx={{
           border: 1,
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 0,
           bgcolor: "background.paper",
           py: { xs: 5, sm: 7 },
           px: 3,
         }}
       >
         <Stack spacing={2.5} sx={{ alignItems: "center", textAlign: "center" }}>
-          <Box
-            aria-hidden
-            sx={{
-              width: 56,
-              height: 56,
-              borderRadius: "50%",
-              bgcolor: "primary.50",
-              color: "primary.main",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
+          <IconBadge tone="primary" size="lg">
             <SearchOffRoundedIcon sx={{ fontSize: 28 }} />
-          </Box>
+          </IconBadge>
           <Stack spacing={0.75} sx={{ maxWidth: 420, alignItems: "center" }}>
             <Box
               component="h2"

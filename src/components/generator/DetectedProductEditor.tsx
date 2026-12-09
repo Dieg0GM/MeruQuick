@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
+import { rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import type { DetectedProduct } from "@/schemas/ai-analysis";
 
@@ -244,8 +245,13 @@ function ChipInput({
                   : () => onChange(values.filter((_, idx) => idx !== i))
               }
               size="small"
-              color="primary"
-              variant="filled"
+              variant="outlined"
+              sx={{
+                borderRadius: 0,
+                bgcolor: "#ECFBFF",
+                borderColor: "#B5EEFC",
+                color: rw.text,
+              }}
             />
           ))}
         </Stack>

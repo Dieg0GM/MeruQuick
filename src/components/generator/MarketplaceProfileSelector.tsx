@@ -8,6 +8,7 @@ import {
   type SelectChangeEvent,
 } from "@mui/material";
 
+import { rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import {
   isMarketplaceProfileId,
@@ -41,13 +42,15 @@ export function MarketplaceProfileSelector({
       sx={{
         minWidth: 130,
         "& .MuiOutlinedInput-root": {
+          borderRadius: 0,
           bgcolor: "background.paper",
           "&:hover .MuiOutlinedInput-notchedOutline": {
-            borderColor: "primary.main",
-            borderWidth: 2,
+            borderColor: rw.ink,
+            borderWidth: 1,
           },
           "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            borderWidth: 2,
+            borderColor: rw.ink,
+            borderWidth: 1,
           },
         },
         "& .MuiInputLabel-root": {

@@ -47,6 +47,7 @@ import {
   writeDraft,
   type PersistedDraft,
 } from "@/lib/draft/persistence";
+import { rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import { getByDotKey } from "@/lib/i18n/dotKey";
 import { getMarketplaceProfile, isMarketplaceProfileId } from "@/lib/marketplaces/profiles";
@@ -515,7 +516,7 @@ export function GeneratorContent() {
       <Box
         sx={{
           display: "grid",
-          gap: { xs: 3, lg: 4 },
+          gap: { xs: 2.5, lg: 3 },
           gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 0.9fr) minmax(0, 1.1fr)" },
         }}
       >
@@ -558,7 +559,7 @@ export function GeneratorContent() {
                       <CircularProgress
                         size={14}
                         thickness={5}
-                        sx={{ color: "common.white" }}
+                        sx={{ color: rw.ink }}
                       />
                     ) : (
                       <ImageSearchRoundedIcon fontSize="small" />
@@ -731,7 +732,7 @@ export function GeneratorContent() {
                       <CircularProgress
                         size={14}
                         thickness={5}
-                        sx={{ color: "common.white" }}
+                        sx={{ color: rw.ink }}
                       />
                     ) : (
                       <AutoAwesomeRoundedIcon fontSize="small" />
@@ -803,7 +804,7 @@ function EmptyAnalysis({
         color: "text.secondary",
       }}
     >
-      <IconBadge tone="primary" size="lg" shape="circle">
+      <IconBadge tone="primary" size="lg">
         <ImageSearchRoundedIcon sx={{ fontSize: 28 }} />
       </IconBadge>
       <Stack spacing={0.75} sx={{ maxWidth: 440, alignItems: "center" }}>
@@ -831,7 +832,7 @@ function EmptyListing({
         color: "text.secondary",
       }}
     >
-      <IconBadge tone="violet" size="lg" shape="circle">
+      <IconBadge tone="violet" size="lg">
         <AutoAwesomeRoundedIcon sx={{ fontSize: 28 }} />
       </IconBadge>
       <Stack spacing={0.75} sx={{ maxWidth: 440, alignItems: "center" }}>

@@ -1,43 +1,219 @@
 "use client";
 
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
-import Link from "next/link";
+import { Box, Button, Stack, Typography } from "@mui/material";
+import NextLink from "next/link";
 
+import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { SectionEyebrow } from "@/components/landing/parts/SectionEyebrow";
+import { ToggleCta } from "@/components/landing/parts/ToggleCta";
+import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
-import { landingColors } from "../landingStyles";
-import { LandingSection } from "../parts/LandingSection";
-import { SectionHeading } from "./HowItWorksSection";
+import { fontStacks, rw } from "@/styles/theme";
 
+/**
+ * Section 9a — Sharp Rollway pricing comparison (Free vs Pro).
+ */
 export function PricingSection() {
   const { messages } = useLocale();
   const freeFeatures = Object.values(messages.plan.free);
   const proFeatures = Object.values(messages.plan.pro);
 
   return (
-    <LandingSection>
-      <SectionHeading eyebrow={messages.nav.plan} title={messages.plan.title} description={messages.plan.description} centered />
-      <Box sx={{ width: "100%", display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" }, gap: { xs: 3, md: 4, xl: 5 }, mt: { xs: 5, md: 8 } }}>
-        <PlanCard name={messages.plan.freeName} tagline={messages.plan.freeTagline} price={messages.plan.freePrice} cta={messages.plan.freeCta} features={freeFeatures} />
-        <PlanCard name={messages.plan.proName} tagline={messages.plan.proTagline} price={messages.plan.proPrice} cta={messages.plan.proCta} features={proFeatures} recommended={messages.plan.proRecommended} featured />
+    <FramedSection id="pricing" theme="light" borderTop>
+      <Stack spacing={1.5} sx={{ maxWidth: 680, mb: { xs: 4, md: 6 } }}>
+        <SectionEyebrow>{messages.nav.plan}</SectionEyebrow>
+        <WordReveal
+          text={messages.plan.title}
+          sx={{
+            fontSize: "clamp(30px, 3.2vw, 44px)",
+            color: rw.text,
+          }}
+        />
+        <Typography sx={{ color: rw.textSecondary, fontSize: "1rem", lineHeight: 1.55 }}>
+          {messages.plan.description}
+        </Typography>
+      </Stack>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+          gap: 2,
+        }}
+      >
+        <PlanCard
+          name={messages.plan.freeName}
+          tagline={messages.plan.freeTagline}
+          price={messages.plan.freePrice}
+          priceNote={messages.plan.monthlyLabel}
+          cta={messages.plan.freeCta}
+          href="/generator"
+          features={freeFeatures}
+        />
+        <PlanCard
+          name={messages.plan.proName}
+          tagline={messages.plan.proTagline}
+          price={messages.plan.proPrice}
+          priceNote={messages.plan.monthlyLabel}
+          cta={messages.plan.proCta}
+          href="/plan"
+          features={proFeatures}
+          recommended={messages.plan.proRecommended}
+          featured
+        />
       </Box>
-    </LandingSection>
+    </FramedSection>
   );
 }
 
-function PlanCard({ name, tagline, price, cta, features, recommended, featured = false }: { name: string; tagline: string; price: string; cta: string; features: string[]; recommended?: string; featured?: boolean }) {
+function PlanCard({
+  name,
+  tagline,
+  price,
+  priceNote,
+  cta,
+  href,
+  features,
+  recommended,
+  featured = false,
+}: {
+  name: string;
+  tagline: string;
+  price: string;
+  priceNote: string;
+  cta: string;
+  href: string;
+  features: string[];
+  recommended?: string;
+  featured?: boolean;
+}) {
   return (
-    <Stack spacing={3.5} sx={{ position: "relative", minHeight: { md: 540 }, p: { xs: 3.5, md: 5, xl: 6 }, borderRadius: 5, bgcolor: featured ? "rgba(160,120,255,0.08)" : landingColors.surface, border: `1px solid ${featured ? landingColors.primaryStrong : landingColors.border}`, boxShadow: featured ? "0 28px 70px -42px rgba(160,120,255,0.7)" : "none" }}>
-      {recommended ? <Chip label={recommended} size="small" sx={{ position: "absolute", top: 20, right: 20, bgcolor: landingColors.primaryStrong, color: "#17003D", fontWeight: 800 }} /> : null}
+    <Stack
+      spacing={3.5}
+      sx={{
+        position: "relative",
+        p: { xs: 3, sm: 4 },
+        borderRadius: 0,
+        bgcolor: featured ? rw.ink : rw.paper,
+        color: featured ? "#FFFFFF" : rw.text,
+        border: `1px solid ${featured ? rw.cyan : rw.hairline}`,
+      }}
+    >
+      {recommended ? (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            px: 1.25,
+            py: 0.5,
+            bgcolor: rw.cyan,
+            color: rw.ink,
+            fontFamily: fontStacks.mono,
+            fontSize: "0.625rem",
+            fontWeight: 600,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+          }}
+        >
+          {recommended}
+        </Box>
+      ) : null}
+
       <Box>
-        <Typography component="h3" sx={{ color: featured ? landingColors.primary : landingColors.text, fontSize: { xs: "1.35rem", md: "1.5rem" }, fontWeight: 720 }}>{name}</Typography>
-        <Typography sx={{ color: landingColors.textMuted, fontSize: { xs: "1rem", md: "1.125rem" }, mt: 0.75 }}>{tagline}</Typography>
+        <Typography
+          component="h3"
+          sx={{
+            fontFamily: fontStacks.mono,
+            fontSize: "0.875rem",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: featured ? rw.cyan : rw.cyanText,
+          }}
+        >
+          {name}
+        </Typography>
+        <Typography
+          sx={{
+            color: featured ? rw.onDarkSecondary : rw.textSecondary,
+            fontSize: "0.9375rem",
+            mt: 1,
+          }}
+        >
+          {tagline}
+        </Typography>
       </Box>
-      <Typography sx={{ color: landingColors.text, fontSize: { xs: "2.75rem", md: "3.25rem" }, fontWeight: 760, letterSpacing: "-0.04em" }}>{price}</Typography>
-      <Stack spacing={1.4} sx={{ flexGrow: 1 }}>
-        {features.map((feature) => <Stack key={feature} direction="row" spacing={1.4} sx={{ alignItems: "flex-start" }}><CheckRoundedIcon sx={{ color: featured ? landingColors.cyan : landingColors.primary, fontSize: 23, mt: 0.2 }} /><Typography sx={{ color: landingColors.textMuted, fontSize: { xs: "1rem", md: "1.0625rem" }, lineHeight: 1.55 }}>{feature}</Typography></Stack>)}
+
+      <Stack direction="row" spacing={1} sx={{ alignItems: "baseline" }}>
+        <Typography
+          sx={{
+            fontSize: { xs: "2.5rem", md: "3rem" },
+            fontWeight: 400,
+            letterSpacing: "-0.04em",
+            lineHeight: 1,
+          }}
+        >
+          {price}
+        </Typography>
+        <Typography
+          sx={{
+            fontFamily: fontStacks.mono,
+            fontSize: "0.75rem",
+            color: featured ? rw.onDarkMuted : rw.textMuted,
+          }}
+        >
+          / {priceNote}
+        </Typography>
       </Stack>
-      <Button component={Link} href="/plan" variant={featured ? "contained" : "outlined"} size="large" sx={{ py: 1.6, borderRadius: 3, fontSize: "1.0625rem", color: featured ? "#17003D" : landingColors.text, bgcolor: featured ? landingColors.primaryStrong : "transparent", borderColor: landingColors.borderStrong, "&:hover": { bgcolor: featured ? landingColors.primary : "rgba(208,188,255,0.08)", borderColor: landingColors.primary } }}>{cta}</Button>
+
+      <Stack spacing={1.25} sx={{ flexGrow: 1 }}>
+        {features.map((feature) => (
+          <Stack key={feature} direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+            <Box
+              aria-hidden
+              sx={{
+                width: 18,
+                height: 18,
+                bgcolor: featured ? rw.cyan : rw.canvas,
+                border: `1px solid ${featured ? rw.cyan : rw.hairline}`,
+                color: rw.ink,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <CheckRoundedIcon sx={{ fontSize: 13 }} />
+            </Box>
+            <Typography
+              sx={{
+                color: featured ? "rgba(255,255,255,0.86)" : rw.textSecondary,
+                fontSize: "0.9375rem",
+              }}
+            >
+              {feature}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+
+      {featured ? (
+        <ToggleCta href={href} size="lg" fullWidth>
+          {cta}
+        </ToggleCta>
+      ) : (
+        <Button
+          component={NextLink}
+          href={href}
+          variant="outlined"
+          size="large"
+          fullWidth
+          sx={{ minHeight: 52 }}
+        >
+          {cta}
+        </Button>
+      )}
     </Stack>
   );
 }

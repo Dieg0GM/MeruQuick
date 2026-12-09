@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { useRef, useState } from "react";
 
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import { compressImages, DEFAULT_COMPRESS_OPTIONS } from "@/lib/images/clientCompress";
 import {
@@ -126,30 +127,30 @@ export function ImageUploader({
         }}
         sx={{
           position: "relative",
-          border: 1.5,
+          border: 1,
           borderStyle: "dashed",
-          borderColor: dragOver ? "primary.main" : "divider",
-          borderRadius: 3,
-          bgcolor: dragOver ? "primary.50" : "background.default",
+          borderColor: dragOver ? rw.cyan : rw.hairlineStrong,
+          borderRadius: 0,
+          bgcolor: dragOver ? "#ECFBFF" : rw.canvas,
           transition: (theme) =>
             theme.transitions.create(["background-color", "border-color"], {
               duration: 150,
             }),
           cursor: canAdd ? "pointer" : "not-allowed",
           opacity: canAdd ? 1 : 0.6,
-          minHeight: { xs: 300, sm: 340 },
+          minHeight: { xs: 280, sm: 320 },
           px: { xs: 2.5, sm: 4 },
-          py: { xs: 5, sm: 7 },
+          py: { xs: 5, sm: 6.5 },
           textAlign: "center",
           "&:hover": canAdd
             ? {
-                borderColor: "primary.light",
-                bgcolor: "primary.50",
+                borderColor: rw.ink,
+                bgcolor: "#ECFBFF",
               }
             : undefined,
           "&:focus-visible": {
-            outline: "none",
-            boxShadow: (theme) => `0 0 0 3px ${theme.palette.primary.main}33`,
+            outline: `2px solid ${rw.cyan}`,
+            outlineOffset: 2,
           },
         }}
       >
@@ -160,22 +161,23 @@ export function ImageUploader({
           <Box
             aria-hidden
             sx={{
-              width: { xs: 56, sm: 64 },
-              height: { xs: 56, sm: 64 },
-              borderRadius: "16px",
-              bgcolor: "primary.50",
-              color: "primary.main",
+              width: { xs: 52, sm: 60 },
+              height: { xs: 52, sm: 60 },
+              borderRadius: 0,
+              bgcolor: "#ECFBFF",
+              color: rw.cyanText,
+              border: "1px solid #B5EEFC",
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <CloudUploadOutlinedIcon sx={{ fontSize: { xs: 30, sm: 34 } }} />
+            <CloudUploadOutlinedIcon sx={{ fontSize: { xs: 28, sm: 32 } }} />
           </Box>
           <Stack spacing={0.5} sx={{ alignItems: "center" }}>
             <Typography
               variant="body1"
-              sx={{ fontSize: { xs: "1.25rem", sm: "1.375rem" }, lineHeight: 1.3, fontWeight: 650, color: "text.primary" }}
+              sx={{ fontSize: { xs: "1.125rem", sm: "1.25rem" }, lineHeight: 1.3, fontWeight: 500, color: rw.text }}
             >
               {messages.generator.uploadHint}
             </Typography>
@@ -189,7 +191,7 @@ export function ImageUploader({
             color="primary"
             startIcon={<AddPhotoAlternateRoundedIcon />}
             disabled={!canAdd}
-            sx={{ minHeight: 48, px: 3, mt: 0.5, borderRadius: 2.5, fontSize: "1rem" }}
+            sx={{ minHeight: 46, px: 3, mt: 0.5, borderRadius: 0, fontFamily: fontStacks.mono, fontSize: "0.75rem" }}
           >
             {messages.generator.uploadCta}
           </Button>

@@ -21,8 +21,8 @@ describe("HeroDemoStepView", () => {
   it("renders the ready step with the success label", () => {
     const step = HERO_DEMO_SEQUENCE[7]!;
     render(<HeroDemoStepView step={step} />);
-    // "出品準備完了" appears twice in the ready view (overline + body).
-    // We just need to assert at least one match.
-    expect(screen.getAllByText("出品準備完了").length).toBeGreaterThan(0);
+    // The ready label may be decorated (e.g. "最適化済み・出品準備完了"),
+    // so match it as a substring. At least one match is enough.
+    expect(screen.getAllByText(/出品準備完了/).length).toBeGreaterThan(0);
   });
 });

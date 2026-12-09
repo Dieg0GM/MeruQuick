@@ -3,6 +3,7 @@
 import { Box, CircularProgress, Stack, Typography } from "@mui/material";
 
 import { useLocale } from "@/lib/i18n";
+import { fontStacks, rw } from "@/styles/theme";
 
 interface LoadingStateProps {
   label?: string;
@@ -11,8 +12,7 @@ interface LoadingStateProps {
 }
 
 /**
- * Inline loading indicator. Two sizes: default (28) for cards,
- * compact (20) for inline.
+ * Inline loading indicator.
  */
 export function LoadingState({ label, size = 28, testId }: LoadingStateProps) {
   const { messages } = useLocale();
@@ -33,10 +33,19 @@ export function LoadingState({ label, size = 28, testId }: LoadingStateProps) {
         <CircularProgress
           size={size}
           thickness={4}
-          sx={{ color: "primary.main" }}
+          sx={{ color: rw.cyanText }}
         />
       </Box>
-      <Typography variant="body2" color="text.secondary">
+      <Typography
+        variant="body2"
+        sx={{
+          fontFamily: fontStacks.mono,
+          fontSize: "0.75rem",
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          color: rw.textSecondary,
+        }}
+      >
         {label ?? messages.common.loading}
       </Typography>
     </Stack>

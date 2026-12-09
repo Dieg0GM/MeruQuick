@@ -1,23 +1,42 @@
+import { rw } from "@/styles/theme";
+
+/**
+ * Landing color tokens (Rollway direction). Names are kept stable so
+ * existing imports keep compiling; values now come from the theme.
+ * Dark keys describe the ink sections (hero, AI check, trust).
+ */
 export const landingColors = {
-  background: "#0B1326",
-  backgroundDeep: "#060E20",
-  surfaceLow: "#131B2E",
-  surface: "#171F33",
-  surfaceHigh: "#222A3D",
-  surfaceHighest: "#2D3449",
-  text: "#DAE2FD",
-  textMuted: "#CBC3D7",
-  primary: "#D0BCFF",
-  primaryStrong: "#A078FF",
-  cyan: "#4CD7F6",
+  background: rw.ink,
+  backgroundDeep: rw.inkDeep,
+  surfaceLow: "#0B111F",
+  surface: rw.inkRaised,
+  surfaceHigh: "#161E30",
+  surfaceHighest: "#1E273B",
+  text: rw.onDark,
+  textMuted: rw.onDarkSecondary,
+  primary: rw.cyan,
+  primaryStrong: rw.cyan,
+  cyan: rw.cyan,
   amber: "#FFB869",
-  border: "rgba(203, 195, 215, 0.14)",
-  borderStrong: "rgba(208, 188, 255, 0.3)",
+  border: rw.hairlineDark,
+  borderStrong: "rgba(31, 209, 249, 0.35)",
 } as const;
 
+/** Light framed-section tokens (Rollway canvas + white frame). */
+export const landingLight = {
+  canvas: rw.canvas,
+  paper: rw.paper,
+  text: rw.text,
+  textSecondary: rw.textSecondary,
+  textMuted: rw.textMuted,
+  hairline: rw.hairline,
+  node: rw.hairlineStrong,
+} as const;
+
+/** Inner content width: the Rollway 1240px frame. */
 export const landingInnerSx = {
   width: "100%",
-  maxWidth: 1680,
+  maxWidth: rw.frameMax,
   mx: "auto",
-  px: { xs: 2, sm: 3.5, md: 5, lg: 7, xl: 8 },
+  px: { xs: 2.5, sm: 6 },
 } as const;

@@ -21,6 +21,7 @@ import {
   TemplateStatusChips,
 } from "@/components/generator/DescriptionTemplateSelector";
 import { TemplateQuestionsForm } from "@/components/generator/TemplateQuestionsForm";
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 import { getMarketplaceProfile } from "@/lib/marketplaces/profiles";
 import type { TemplateId } from "@/lib/generator/descriptionTemplates";
@@ -200,12 +201,14 @@ export function ListingPreview({
               "& .MuiInputBase-root": {
                 minHeight: { xs: 280, sm: 400, md: 600 },
                 bgcolor: "background.paper",
+                borderRadius: 0,
               },
               "& .MuiOutlinedInput-notchedOutline": {
-                borderWidth: 2,
+                borderWidth: 1,
+                borderColor: rw.hairline,
               },
               "&:hover .MuiOutlinedInput-notchedOutline": {
-                borderColor: "primary.main",
+                borderColor: rw.ink,
               },
               "& .MuiInputBase-inputMultiline": {
                 fontSize: { xs: "0.9375rem", sm: "1rem" },
@@ -304,9 +307,13 @@ export function ListingPreview({
               key={`${kw}-${i}`}
               label={kw}
               size="small"
-              color="primary"
               variant="outlined"
-              sx={{ borderRadius: 1.5 }}
+              sx={{
+                borderRadius: 0,
+                bgcolor: rw.canvas,
+                borderColor: rw.hairline,
+                color: rw.text,
+              }}
               onDelete={
                 disabled || regeneratingTarget === "keywords"
                   ? undefined
@@ -346,8 +353,8 @@ function ActionGroup({ items }: { items: ReactNode[] }) {
       direction={{ xs: "column", sm: "row" }}
       sx={{
         border: 1,
-        borderColor: "divider",
-        borderRadius: 1.5,
+        borderColor: rw.hairline,
+        borderRadius: 0,
         overflow: "hidden",
         bgcolor: "background.paper",
         width: { xs: "100%", sm: "auto" },
@@ -405,7 +412,14 @@ function CounterChip({
       color={over ? "error" : near ? "warning" : "default"}
       icon={over ? <ErrorOutlineRoundedIcon /> : near ? <WarningAmberRoundedIcon /> : undefined}
       label={label}
-      sx={{ fontVariantNumeric: "tabular-nums", height: 28, "& .MuiChip-icon": { fontSize: 16 } }}
+      sx={{
+        borderRadius: 0,
+        fontFamily: fontStacks.mono,
+        fontSize: "0.75rem",
+        fontVariantNumeric: "tabular-nums",
+        height: 28,
+        "& .MuiChip-icon": { fontSize: 16 },
+      }}
     />
   );
 }
@@ -419,7 +433,7 @@ function Field({ title, used, max, counterLabel, actions, children }: FieldProps
       >
         <Typography
           variant="h4"
-          sx={{ color: "text.primary", fontSize: { xs: "1.25rem", md: "1.5rem" }, lineHeight: 1.3 }}
+          sx={{ color: rw.text, fontWeight: 500, fontSize: { xs: "1.125rem", md: "1.25rem" }, lineHeight: 1.3 }}
         >
           {title}
         </Typography>

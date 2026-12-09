@@ -1,105 +1,100 @@
 "use client";
 
-import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import { Box, Button, Stack, Typography } from "@mui/material";
-import Link from "next/link";
+import NextLink from "next/link";
 
+import { FramedSection } from "@/components/landing/parts/FramedSection";
+import { ToggleCta } from "@/components/landing/parts/ToggleCta";
+import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
+import { rw } from "@/styles/theme";
 
 /**
- * Final CTA at the bottom of the landing. Same composition as
- * H3.4 (gradient indigo→violet, white CTA), kept inside
- * `landing/sections` for self-containment.
+ * Section 10 — Bottom conversion CTA with radial dot-grid halo.
  */
 export function FinalCtaSection() {
   const { messages } = useLocale();
+
   return (
-    <Box
-      component="section"
-      sx={{
-        textAlign: "center",
-        py: { xs: 6, sm: 8 },
-        px: { xs: 3, sm: 6 },
-        borderRadius: { xs: 4, md: 6 },
-        background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)",
-        color: "common.white",
-        position: "relative",
-        overflow: "hidden",
-      }}
+    <FramedSection
+      theme="light"
+      borderTop
+      py={{ xs: 10, sm: 14 }}
+      innerSx={{ overflow: "hidden" }}
     >
+      {/* Subtle radial dot halo behind the headline */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
           inset: 0,
-          background:
-            "radial-gradient(60% 100% at 50% 0%, rgba(255,255,255,0.18) 0%, transparent 70%)",
+          backgroundImage: rw.dotGridInk,
+          backgroundSize: "10px 10px",
+          maskImage:
+            "radial-gradient(55% 60% at 50% 50%, rgba(0,0,0,0.45) 0%, transparent 100%)",
           pointerEvents: "none",
         }}
       />
+
       <Stack
-        spacing={2.5}
-        sx={{ position: "relative", maxWidth: 560, mx: "auto" }}
+        spacing={3}
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          alignItems: "center",
+          textAlign: "center",
+          maxWidth: 700,
+          mx: "auto",
+        }}
       >
-        <Typography
-          variant="overline"
+        <WordReveal
+          text={messages.rollway.bottomCtaTitle}
           sx={{
-            color: "common.white",
-            opacity: 0.85,
-            fontWeight: 700,
+            fontSize: "clamp(34px, 4.2vw, 56px)",
+            lineHeight: 1.04,
+            letterSpacing: "-0.03em",
+            color: rw.text,
+          }}
+        />
+        <Typography
+          sx={{
+            fontSize: { xs: "1rem", md: "1.0625rem" },
+            lineHeight: 1.58,
+            color: rw.textSecondary,
+            maxWidth: 540,
           }}
         >
-          {messages.home.finalCtaEyebrow}
+          {messages.rollway.bottomCtaSubtitle}
         </Typography>
-        <Typography
-          component="h2"
-          variant="h2"
-          sx={{
-            color: "common.white",
-            fontSize: { xs: "1.75rem", sm: "2.5rem" },
-          }}
-        >
-          {messages.home.finalCtaTitle}
-        </Typography>
-        <Typography
-          variant="body1"
-          sx={{
-            color: "common.white",
-            opacity: 0.85,
-            maxWidth: 480,
-            mx: "auto",
-          }}
-        >
-          {messages.home.finalCtaDescription}
-        </Typography>
+
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
           sx={{
-            alignItems: "center",
-            justifyContent: "center",
             pt: 1,
+            width: { xs: "100%", sm: "auto" },
+            justifyContent: "center",
           }}
         >
-          <Button
-            component={Link}
+          <ToggleCta
+            variant="ink"
             href="/generator"
-            variant="contained"
-            color="inherit"
-            size="large"
-            startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 18 }} />}
-            sx={{
-              bgcolor: "common.white",
-              color: "primary.main",
-              "&:hover": { bgcolor: "common.white", opacity: 0.92 },
-              minWidth: { sm: 220 },
-              width: { xs: "100%", sm: "auto" },
-            }}
+            size="lg"
+            sx={{ width: { xs: "100%", sm: "auto" } }}
           >
             {messages.landing.heroCtaPrimary}
+          </ToggleCta>
+          <Button
+            component={NextLink}
+            href="/plan"
+            variant="outlined"
+            size="large"
+            sx={{ minHeight: 52, width: { xs: "100%", sm: "auto" } }}
+          >
+            {messages.rollway.bottomCtaSecondary}
           </Button>
         </Stack>
       </Stack>
-    </Box>
+    </FramedSection>
   );
 }

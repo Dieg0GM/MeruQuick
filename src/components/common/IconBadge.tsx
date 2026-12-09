@@ -1,6 +1,8 @@
 import { Box, type SxProps, type Theme } from "@mui/material";
 import type { ReactNode } from "react";
 
+import { rw } from "@/styles/theme";
+
 export type Tone = "neutral" | "primary" | "success" | "warning" | "error" | "violet";
 
 interface IconBadgeProps {
@@ -12,33 +14,31 @@ interface IconBadgeProps {
 }
 
 const sizeMap = {
-  sm: { box: 28, icon: 16, radius: 8 },
-  md: { box: 40, icon: 20, radius: 10 },
-  lg: { box: 56, icon: 28, radius: 14 },
+  sm: { box: 28, icon: 16 },
+  md: { box: 40, icon: 20 },
+  lg: { box: 52, icon: 24 },
 } as const;
 
-const toneColors: Record<Tone, { bg: string; fg: string }> = {
-  neutral: { bg: "grey.100", fg: "grey.700" },
-  primary: { bg: "primary.50", fg: "primary.main" },
-  violet: { bg: "secondary.50" as string, fg: "secondary.main" },
-  success: { bg: "success.light", fg: "success.dark" },
-  warning: { bg: "warning.light", fg: "warning.dark" },
-  error: { bg: "error.light", fg: "error.dark" },
+const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = {
+  neutral: { bg: rw.canvas, fg: rw.textSecondary, border: rw.hairline },
+  primary: { bg: "#ECFBFF", fg: rw.cyanText, border: "#B5EEFC" },
+  violet: { bg: "#F4F2FF", fg: "#5B49C9", border: "#E7E2FF" },
+  success: { bg: "success.light", fg: "success.dark", border: "#A7F3D0" },
+  warning: { bg: "warning.light", fg: "warning.dark", border: "#FDE68A" },
+  error: { bg: "error.light", fg: "error.dark", border: "#FECACA" },
 };
 
 /**
- * Small icon container. Used everywhere a tiny visual cue is needed
- * (empty states, feature lists, nav bullets). Single visual primitive,
- * no mixing of icon styles.
+ * Sharp technical icon container (0px border-radius across all tones).
+ * Keeps `shape` prop for backward compatibility.
  */
 export function IconBadge({
   children,
   tone = "neutral",
   size = "md",
-  shape = "rounded",
   sx,
 }: IconBadgeProps) {
-  const { box, icon, radius } = sizeMap[size];
+  const { box, icon } = sizeMap[size];
   const colors = toneColors[tone];
   return (
     <Box
@@ -46,9 +46,11 @@ export function IconBadge({
       sx={{
         width: box,
         height: box,
-        borderRadius: shape === "circle" ? "50%" : `${radius}px`,
+        borderRadius: 0,
         bgcolor: colors.bg,
         color: colors.fg,
+        border: "1px solid",
+        borderColor: colors.border,
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",

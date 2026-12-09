@@ -18,6 +18,7 @@ import { IconBadge } from "@/components/common/IconBadge";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Section } from "@/components/common/Section";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { fontStacks, rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 
 export function AccountContent() {
@@ -88,8 +89,15 @@ export function AccountContent() {
                 </Typography>
                 <Chip
                   size="small"
-                  color="primary"
                   label={messages.account.planCurrentFree}
+                  sx={{
+                    borderRadius: 0,
+                    bgcolor: rw.cyan,
+                    color: rw.ink,
+                    fontFamily: fontStacks.mono,
+                    fontWeight: 600,
+                    letterSpacing: "0.06em",
+                  }}
                 />
               </Stack>
               <Typography
@@ -165,8 +173,7 @@ function ProfileRow({
       <Box sx={{ minWidth: { sm: 140 } }}>
         <Typography
           variant="overline"
-          color="text.secondary"
-          sx={{ fontWeight: 700 }}
+          sx={{ fontFamily: fontStacks.mono, color: rw.textMuted, fontWeight: 600 }}
         >
           {label}
         </Typography>

@@ -1,20 +1,27 @@
 "use client";
 
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import {
   AppBar,
   Box,
   Button,
+  Collapse,
   Container,
+  IconButton,
   Stack,
   Toolbar,
+  Typography,
 } from "@mui/material";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
-import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
 import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
+import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { useLocale } from "@/lib/i18n";
-import { landingColors } from "@/components/landing/landingStyles";
+import { fontStacks, rw } from "@/styles/theme";
 
 interface NavLink {
   href: string;
@@ -26,6 +33,23 @@ export function AppHeader() {
   const { messages } = useLocale();
   const pathname = usePathname();
   const isLanding = pathname === "/";
+
+  const [scrolled, setScrolled] = useState(false);
+  // Tie drawer visibility to the pathname it was opened on so navigating
+  // closes it automatically without a setState-in-effect call.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const menuOpen = openPath === pathname;
+
+  useEffect(() => {
+    if (!isLanding) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    const raf = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [isLanding]);
 
   const links: NavLink[] = [
     {
@@ -47,155 +71,346 @@ export function AppHeader() {
       href: "/account",
       label: messages.nav.account,
       match: (p) =>
-        Boolean(p?.startsWith("/account")) || Boolean(p?.startsWith("/login")) ||
+        Boolean(p?.startsWith("/account")) ||
+        Boolean(p?.startsWith("/login")) ||
         Boolean(p?.startsWith("/signup")),
     },
   ];
 
+  const landingAnchors = isLanding
+    ? [
+        { href: "#lifecycle", label: messages.home.workflowEyebrow },
+        { href: "#ai-check", label: "AI CHECK" },
+        { href: "#pricing", label: messages.nav.plan },
+      ]
+    : [];
+
+  const solidHeader = !isLanding || scrolled || menuOpen;
+
   return (
     <AppBar
-      position="sticky"
+      position={isLanding ? "fixed" : "sticky"}
       sx={{
-        bgcolor: isLanding ? "rgba(11, 19, 38, 0.9)" : "rgba(250, 250, 251, 0.92)",
-        borderBottom: 1,
-        borderColor: isLanding ? landingColors.border : "rgba(15, 18, 36, 0.08)",
-        backdropFilter: "saturate(180%) blur(18px)",
-        boxShadow: isLanding ? "0 8px 30px rgba(0, 0, 0, 0.2)" : "0 8px 30px rgba(15, 18, 36, 0.04)",
+        top: 0,
+        insetInline: 0,
+        zIndex: (theme) => theme.zIndex.appBar,
+        bgcolor: solidHeader ? "rgba(6, 10, 20, 0.92)" : "transparent",
+        borderBottom: "1px solid",
+        borderColor: solidHeader ? rw.hairlineDark : "transparent",
+        backdropFilter: solidHeader ? "blur(10px)" : "none",
+        boxShadow: "none",
+        transition: `background-color 240ms ${rw.easeCss}, border-color 240ms ${rw.easeCss}`,
       }}
     >
       <Container
         maxWidth={false}
-        sx={{ width: "100%", maxWidth: 1680, px: { xs: 2, sm: 3.5, md: 5, lg: 7, xl: 8 } }}
+        sx={{
+          width: "100%",
+          maxWidth: rw.frameMax,
+          px: { xs: 2, sm: 6 },
+        }}
       >
         <Toolbar
           disableGutters
-          sx={{ gap: { xs: 1, sm: 2, lg: 3 }, minHeight: { xs: 72, sm: 80, lg: 88 } }}
+          sx={{
+            gap: { xs: 1, sm: 2.5 },
+            minHeight: "64px !important",
+            height: 64,
+          }}
         >
           <Box
             component={NextLink}
             href="/"
             aria-label={`${messages.appName} home`}
-            sx={{ display: "inline-flex", minWidth: 0, textDecoration: "none", flexShrink: 0 }}
-          >
-            <Box sx={{ display: { xs: "inline-flex", sm: "none" } }}>
-              <MeruQuickLogo variant="icon" size={38} colorMode={isLanding ? "dark" : "light"} />
-            </Box>
-            <Box sx={{ display: { xs: "none", sm: "inline-flex" } }}>
-              <MeruQuickLogo variant="full" size={{ sm: 40, lg: 44 }} colorMode={isLanding ? "dark" : "light"} />
-            </Box>
-          </Box>
-          <Box sx={{ flexGrow: 1 }} />
-          <Stack
-            direction="row"
-            spacing={1}
             sx={{
-              display: { xs: "none", md: "flex" },
+              display: "inline-flex",
               alignItems: "center",
-              bgcolor: isLanding ? "rgba(255,255,255,0.035)" : "background.paper",
-              border: 1,
-              borderColor: isLanding ? landingColors.border : "divider",
-              borderRadius: 999,
-              p: 0.625,
-              boxShadow: "0 1px 2px rgba(15, 18, 36, 0.03)",
+              minWidth: 0,
+              textDecoration: "none",
+              flexShrink: 0,
+            }}
+          >
+            <MeruQuickLogo variant="full" size={30} colorMode="dark" />
+          </Box>
+
+          <Stack
+            component="nav"
+            aria-label="Main navigation"
+            direction="row"
+            spacing={0.5}
+            sx={{
+              display: { xs: "none", lg: "flex" },
+              alignItems: "center",
+              ml: 2,
             }}
           >
             {links.map((link) => (
-              <NavButton key={link.href} link={link} dark={isLanding} />
+              <NavButton
+                key={link.href}
+                href={link.href}
+                label={link.label}
+                active={link.match(pathname)}
+              />
+            ))}
+            {landingAnchors.map((anchor) => (
+              <NavButton
+                key={anchor.href}
+                href={anchor.href}
+                label={anchor.label}
+                active={false}
+              />
             ))}
           </Stack>
+
+          <Box sx={{ flexGrow: 1 }} />
+
           <Stack
             direction="row"
-            spacing={{ xs: 1, sm: 1.5, lg: 2 }}
+            spacing={1.5}
             sx={{
+              display: { xs: "none", lg: "flex" },
               alignItems: "center",
               flexShrink: 0,
-              minWidth: 0,
-              "& .MuiInputBase-root": {
-                minHeight: { xs: 44, sm: 44, lg: 46 },
-                fontSize: "0.9375rem",
-                ...(isLanding && {
-                  color: landingColors.text,
-                  bgcolor: "rgba(255,255,255,0.035)",
-                  "& fieldset": { borderColor: `${landingColors.borderStrong} !important` },
-                  "& .MuiSvgIcon-root": { color: landingColors.textMuted },
-                }),
-              },
             }}
           >
-            <LanguageSwitcher />
+            <LanguageSwitcher tone="dark" />
             <Button
               component={NextLink}
               href="/login"
-              variant="contained"
-              color="primary"
+              variant="text"
+              size="small"
               sx={{
-                display: { xs: "none", sm: "inline-flex" },
-                minHeight: { sm: 44, lg: 46 },
-                px: { sm: 2.25, lg: 2.5 },
-                borderRadius: 999,
-                fontSize: { sm: "0.9375rem", lg: "1rem" },
-                ...(isLanding && {
-                  bgcolor: landingColors.primaryStrong,
-                  color: "#17003D",
-                  "&:hover": { bgcolor: landingColors.primary },
-                }),
+                fontFamily: fontStacks.mono,
+                fontSize: "0.75rem",
+                letterSpacing: "0.08em",
+                color: "rgba(255, 255, 255, 0.78)",
+                px: 1.5,
+                minHeight: 38,
+                borderRadius: 0,
+                "&:hover": {
+                  color: "#FFFFFF",
+                  bgcolor: "rgba(255, 255, 255, 0.06)",
+                },
               }}
             >
               {messages.nav.login}
             </Button>
-            <Button
-              component={NextLink}
-              href="/signup"
-              variant="text"
-              color="primary"
-              sx={{
-                display: { xs: "inline-flex", sm: "none" },
-                minHeight: 42,
-                minWidth: 0,
-                px: 1.5,
-                borderRadius: 999,
-                fontSize: "0.875rem",
-                ...(isLanding && {
-                  color: landingColors.primary,
-                  "&:hover": { bgcolor: "rgba(208,188,255,0.08)" },
-                }),
-              }}
-            >
-              {messages.nav.signup}
-            </Button>
+            <ToggleCta href="/generator" size="sm">
+              {messages.landing.heroCtaPrimary}
+            </ToggleCta>
           </Stack>
+
+          <IconButton
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setOpenPath(menuOpen ? null : pathname)}
+            sx={{
+              display: { xs: "inline-flex", lg: "none" },
+              width: 48,
+              height: 48,
+              mr: -1,
+              borderRadius: 0,
+              color: "#FFFFFF",
+              border: "1px solid transparent",
+              "&:hover": {
+                bgcolor: "rgba(255, 255, 255, 0.06)",
+                borderColor: rw.hairlineDark,
+              },
+            }}
+          >
+            {menuOpen ? <CloseRoundedIcon /> : <MenuRoundedIcon />}
+          </IconButton>
         </Toolbar>
       </Container>
+
+      <Collapse in={menuOpen} unmountOnExit>
+        <Box
+          sx={{
+            display: { xs: "block", lg: "none" },
+            bgcolor: "rgba(6, 10, 20, 0.96)",
+            backdropFilter: "blur(12px)",
+            borderTop: `1px solid ${rw.hairlineDark}`,
+            px: { xs: 2, sm: 6 },
+            pb: 3,
+          }}
+        >
+          <Stack divider={<Box sx={{ borderBottom: `1px solid ${rw.hairlineDark}` }} />}>
+            {links.map((link, idx) => {
+              const isActive = link.match(pathname);
+              return (
+                <Box
+                  key={link.href}
+                  component={NextLink}
+                  href={link.href}
+                  onClick={() => setOpenPath(null)}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    py: 1.75,
+                    color: isActive ? rw.cyan : "#FFFFFF",
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.8125rem",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    textDecoration: "none",
+                  }}
+                >
+                  <span>{link.label}</span>
+                  <FiveSegmentIndicator activeCount={isActive ? 5 : (idx % 3) + 2} />
+                </Box>
+              );
+            })}
+            {landingAnchors.map((anchor, idx) => (
+              <Box
+                key={anchor.href}
+                component="a"
+                href={anchor.href}
+                onClick={() => setOpenPath(null)}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  py: 1.5,
+                  color: "rgba(255, 255, 255, 0.72)",
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.75rem",
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  textDecoration: "none",
+                }}
+              >
+                <span>{anchor.label}</span>
+                <FiveSegmentIndicator activeCount={idx + 2} />
+              </Box>
+            ))}
+          </Stack>
+
+          <Stack
+            direction="row"
+            spacing={1.5}
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              pt: 2.5,
+              pb: 2,
+            }}
+          >
+            <Typography
+              sx={{
+                fontFamily: fontStacks.mono,
+                fontSize: "0.6875rem",
+                letterSpacing: "0.1em",
+                textTransform: "uppercase",
+                color: rw.onDarkMuted,
+              }}
+            >
+              {messages.language.label}
+            </Typography>
+            <LanguageSwitcher tone="dark" />
+          </Stack>
+
+          <Stack spacing={1.25}>
+            <ToggleCta
+              href="/generator"
+              size="md"
+              fullWidth
+              onClick={() => setOpenPath(null)}
+            >
+              {messages.landing.heroCtaPrimary}
+            </ToggleCta>
+            <Button
+              component={NextLink}
+              href="/login"
+              variant="outlined"
+              fullWidth
+              onClick={() => setOpenPath(null)}
+              sx={{
+                minHeight: 44,
+                borderRadius: 0,
+                borderColor: rw.hairlineDark,
+                bgcolor: "transparent",
+                color: "#FFFFFF",
+                fontFamily: fontStacks.mono,
+                fontSize: "0.75rem",
+                letterSpacing: "0.08em",
+                "&:hover": {
+                  borderColor: rw.cyan,
+                  bgcolor: "rgba(31, 209, 249, 0.08)",
+                },
+              }}
+            >
+              {messages.nav.login}
+            </Button>
+          </Stack>
+        </Box>
+      </Collapse>
     </AppBar>
   );
 }
 
-function NavButton({ link, dark }: { link: NavLink; dark: boolean }) {
+function NavButton({
+  href,
+  label,
+  active,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+}) {
+  const isAnchor = href.startsWith("#");
   return (
     <Button
-      component={NextLink}
-      href={link.href}
+      component={isAnchor ? "a" : NextLink}
+      href={href}
       size="small"
-      color="primary"
       sx={{
-        borderRadius: 999,
-        minHeight: { md: 42, lg: 44 },
-        px: { md: 2.25, lg: 2.5 },
-        py: 0.875,
-        color: dark ? landingColors.textMuted : "text.secondary",
-        fontWeight: 600,
-        fontSize: { md: "0.9375rem", lg: "1rem" },
+        position: "relative",
+        borderRadius: 0,
+        minHeight: 38,
+        px: 1.5,
+        fontFamily: fontStacks.mono,
+        fontSize: "0.75rem",
+        fontWeight: 500,
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        color: active ? rw.cyan : "rgba(255, 255, 255, 0.75)",
+        bgcolor: "transparent",
         "&:hover": {
-          bgcolor: dark ? "rgba(208,188,255,0.08)" : "grey.50",
-          color: dark ? landingColors.primary : "text.primary",
+          bgcolor: "rgba(255, 255, 255, 0.06)",
+          color: "#FFFFFF",
         },
-        "&.active": {
-          color: "text.primary",
-          bgcolor: "grey.100",
-        },
+        ...(active && {
+          "&::after": {
+            content: '""',
+            position: "absolute",
+            left: 12,
+            right: 12,
+            bottom: 2,
+            height: "2px",
+            bgcolor: rw.cyan,
+          },
+        }),
       }}
     >
-      {link.label}
+      {label}
     </Button>
+  );
+}
+
+function FiveSegmentIndicator({ activeCount }: { activeCount: number }) {
+  return (
+    <Stack direction="row" spacing={0.375} aria-hidden>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Box
+          key={i}
+          sx={{
+            width: 8,
+            height: 4,
+            bgcolor: i < activeCount ? rw.cyan : "rgba(255, 255, 255, 0.14)",
+          }}
+        />
+      ))}
+    </Stack>
   );
 }

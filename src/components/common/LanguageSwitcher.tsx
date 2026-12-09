@@ -2,7 +2,12 @@
 
 import LanguageRoundedIcon from "@mui/icons-material/LanguageRounded";
 import { MenuItem, Select, type SelectChangeEvent } from "@mui/material";
-import { useEffect, type MouseEvent, type PointerEvent, type TouchEvent } from "react";
+import {
+  useEffect,
+  type MouseEvent,
+  type PointerEvent,
+  type TouchEvent,
+} from "react";
 
 import {
   describeDebugElement,
@@ -12,13 +17,19 @@ import {
 } from "@/lib/debug/mobileRuntimeDebug";
 import { LOCALE_LABELS, SUPPORTED_LOCALES, useLocale } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
+import { fontStacks, rw } from "@/styles/theme";
+
+interface LanguageSwitcherProps {
+  tone?: "light" | "dark";
+}
 
 /**
- * Compact locale switcher used in the header. Icon-only on small
- * screens, expanded label on larger breakpoints.
+ * Compact locale switcher used in the header and footer.
+ * Preserves MUI <Select> semantics for accessibility and tests.
  */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ tone = "light" }: LanguageSwitcherProps) {
   const { locale, setLocale } = useLocale();
+  const isDark = tone === "dark";
 
   useEffect(() => {
     if (!isMobileRuntimeDebugEnabled()) return;
@@ -99,35 +110,64 @@ export function LanguageSwitcher() {
       aria-label="Language"
       startAdornment={
         <LanguageRoundedIcon
-          fontSize="small"
-          sx={{ color: "text.secondary", mr: 0.5 }}
+          sx={{
+            fontSize: 16,
+            color: isDark ? rw.cyan : rw.textSecondary,
+            mr: 0.5,
+          }}
         />
       }
       sx={{
-        width: { xs: 108, sm: 132 },
-        minWidth: { xs: 108, sm: 132 },
-        minHeight: 44,
+        width: { xs: 108, sm: 124 },
+        minWidth: { xs: 108, sm: 124 },
+        minHeight: 36,
         flexShrink: 0,
-        fontSize: { xs: "0.875rem", sm: "0.9375rem" },
+        fontFamily: fontStacks.mono,
+        fontSize: "0.75rem",
         fontWeight: 500,
-        borderRadius: 999,
+        letterSpacing: "0.04em",
+        borderRadius: 0,
+        bgcolor: isDark ? "rgba(255, 255, 255, 0.04)" : rw.paper,
+        color: isDark ? "#FFFFFF" : rw.text,
         "& .MuiSelect-select": {
           minHeight: "unset !important",
-          py: 1,
+          py: 0.75,
           pl: 0.5,
-          pr: "28px !important",
+          pr: "26px !important",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           gap: 0.5,
+          fontSize: "0.75rem",
         },
-        "& fieldset": { border: "1px solid", borderColor: "divider" },
-        "&:hover fieldset": { borderColor: "grey.300" },
-        "&.Mui-focused fieldset": { borderColor: "primary.main" },
+        "& .MuiSvgIcon-root": {
+          color: isDark ? "rgba(255,255,255,0.65)" : rw.textSecondary,
+        },
+        "& fieldset": {
+          border: "1px solid",
+          borderColor: isDark ? "rgba(255, 255, 255, 0.16)" : rw.hairline,
+          borderRadius: 0,
+        },
+        "&:hover fieldset": {
+          borderColor: isDark ? rw.cyan : rw.text,
+        },
+        "&.Mui-focused fieldset": {
+          borderColor: rw.cyan,
+          borderWidth: 1,
+        },
       }}
     >
       {SUPPORTED_LOCALES.map((code) => (
-        <MenuItem key={code} value={code} dense>
+        <MenuItem
+          key={code}
+          value={code}
+          dense
+          sx={{
+            fontFamily: fontStacks.mono,
+            fontSize: "0.75rem",
+            letterSpacing: "0.03em",
+          }}
+        >
           {LOCALE_LABELS[code]}
         </MenuItem>
       ))}

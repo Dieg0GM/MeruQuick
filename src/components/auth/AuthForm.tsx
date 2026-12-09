@@ -6,6 +6,7 @@ import { Box, Button, Divider, Stack, TextField, Typography } from "@mui/materia
 import Link from "next/link";
 import { useState } from "react";
 
+import { IconBadge } from "@/components/common/IconBadge";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useLocale } from "@/lib/i18n";
@@ -43,27 +44,15 @@ export function AuthForm({ mode }: AuthFormProps) {
           sx={{
             border: 1,
             borderColor: "divider",
-            borderRadius: 3,
+            borderRadius: 0,
             bgcolor: "background.paper",
             p: { xs: 3, sm: 4 },
           }}
         >
           <Stack spacing={2.5} sx={{ alignItems: "center", textAlign: "center" }}>
-            <Box
-              aria-hidden
-              sx={{
-                width: 56,
-                height: 56,
-                borderRadius: "50%",
-                bgcolor: "primary.50",
-                color: "primary.main",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <MarkEmailReadOutlinedIcon sx={{ fontSize: 28 }} />
-            </Box>
+            <IconBadge tone="primary" size="lg">
+              <MarkEmailReadOutlinedIcon sx={{ fontSize: 26 }} />
+            </IconBadge>
             <Typography variant="body1" color="text.secondary">
               {isLogin
                 ? messages.auth.continueWithMagic
@@ -100,7 +89,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         sx={{
           border: 1,
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 0,
           bgcolor: "background.paper",
           p: { xs: 3, sm: 4 },
         }}

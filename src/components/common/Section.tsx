@@ -1,14 +1,15 @@
 import { Box, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
+import { fontStacks, rw } from "@/styles/theme";
+
 interface SectionProps {
   /**
-   * Small uppercase label rendered above the title. Used to group
-   * sections within a page (e.g. "Step 1", "Product").
+   * Small uppercase mono label rendered above the title.
    */
   eyebrow?: string;
   /**
-   * Section title. Rendered as <h2> by default; pass `as` to override.
+   * Section title. Rendered as <h2> by default.
    */
   title?: ReactNode;
   description?: ReactNode;
@@ -17,16 +18,7 @@ interface SectionProps {
    */
   actions?: ReactNode;
   children?: ReactNode;
-  /**
-   * Remove default top padding when the section is the first on a
-   * page and the container already provides spacing.
-   */
   flush?: boolean;
-  /**
-   * Padding level. `comfortable` (default) suits most surfaces;
-   * `compact` is for dense info rows; `spacious` is for hero-like
-   * blocks.
-   */
   density?: "compact" | "comfortable" | "spacious";
   scale?: "default" | "large";
   testId?: string;
@@ -34,8 +26,8 @@ interface SectionProps {
 
 const densityPadding = {
   compact: { xs: 2, sm: 2.5 },
-  comfortable: { xs: 3, sm: 4 },
-  spacious: { xs: 4, sm: 6 },
+  comfortable: { xs: 3, sm: 3.5 },
+  spacious: { xs: 3.5, sm: 5 },
 } as const;
 
 const densityGap = {
@@ -45,8 +37,7 @@ const densityGap = {
 } as const;
 
 /**
- * Standardized content surface. All pages compose their layout out
- * of these so the design system stays consistent.
+ * Standardized sharp hairline surface for app pages and the generator.
  */
 export function Section({
   eyebrow,
@@ -62,30 +53,31 @@ export function Section({
   const hasHeader = Boolean(eyebrow || title || description || actions);
   const large = scale === "large";
   const sectionPadding = large
-    ? { xs: 3.5, sm: 4, md: 4.5, lg: 5 }
+    ? { xs: 2.5, sm: 3.5, lg: 4 }
     : densityPadding[density];
-  const sectionGap = large ? { xs: 3, md: 3.5 } : densityGap[density];
+  const sectionGap = large ? { xs: 2.5, md: 3 } : densityGap[density];
 
   return (
     <Box
       data-testid={testId}
       sx={{
-        bgcolor: "background.paper",
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 3,
+        bgcolor: rw.paper,
+        border: `1px solid ${rw.hairline}`,
+        borderRadius: 0,
         boxShadow: "none",
         overflow: "hidden",
         position: "relative",
         ...(large && {
-          "& .MuiInputBase-root:not(.MuiInputBase-multiline)": { minHeight: { xs: 50, md: 52 } },
-          "& .MuiInputBase-input, & .MuiSelect-select": { fontSize: "1rem" },
-          "& .MuiInputLabel-root, & .MuiFormLabel-root": { fontSize: "1rem" },
-          "& .MuiFormHelperText-root": { fontSize: "0.875rem", lineHeight: 1.45, mx: 0.25 },
-          "& .MuiButton-root": { minHeight: 44, fontSize: "1rem", px: 2 },
+          "& .MuiInputBase-root:not(.MuiInputBase-multiline)": {
+            minHeight: { xs: 48, md: 50 },
+          },
+          "& .MuiInputBase-input, & .MuiSelect-select": { fontSize: "0.9375rem" },
+          "& .MuiInputLabel-root, & .MuiFormLabel-root": { fontSize: "0.9375rem" },
+          "& .MuiFormHelperText-root": { fontSize: "0.8125rem", lineHeight: 1.45, mx: 0 },
+          "& .MuiButton-root": { minHeight: 42 },
           "& .MuiButton-sizeLarge": { minHeight: 48, px: 2.5 },
-          "& .MuiIconButton-root": { minWidth: 40, minHeight: 40 },
-          "& .MuiChip-root": { minHeight: 30, fontSize: "0.875rem" },
+          "& .MuiIconButton-root": { minWidth: 38, minHeight: 38 },
+          "& .MuiChip-root": { minHeight: 28, fontSize: "0.8125rem" },
         }),
       }}
     >
@@ -98,7 +90,8 @@ export function Section({
             justifyContent: "space-between",
             px: sectionPadding,
             pt: flush ? 0 : sectionPadding,
-            pb: hasHeader && children ? 0 : sectionPadding,
+            pb: hasHeader && children ? 2 : sectionPadding,
+            borderBottom: hasHeader && children ? `1px solid ${rw.hairline}` : "none",
             gap: large ? 1.5 : 1,
           }}
         >
@@ -106,8 +99,14 @@ export function Section({
             {eyebrow ? (
               <Typography
                 variant="overline"
-                color="primary"
-                sx={large ? { fontSize: { xs: "0.8125rem", md: "0.875rem" }, lineHeight: 1.5 } : undefined}
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  color: rw.cyanText,
+                  fontWeight: 500,
+                  letterSpacing: "0.1em",
+                  fontSize: "0.6875rem",
+                  lineHeight: 1.4,
+                }}
               >
                 {eyebrow}
               </Typography>
@@ -117,8 +116,13 @@ export function Section({
                 component="h2"
                 variant="h3"
                 sx={{
-                  color: "text.primary",
-                  ...(large && { fontSize: { xs: "1.5rem", md: "1.75rem" }, lineHeight: 1.2 }),
+                  color: rw.text,
+                  fontWeight: 500,
+                  letterSpacing: "-0.015em",
+                  ...(large && {
+                    fontSize: { xs: "1.25rem", md: "1.5rem" },
+                    lineHeight: 1.2,
+                  }),
                 }}
               >
                 {title}
@@ -128,7 +132,7 @@ export function Section({
               <Typography
                 variant="body2"
                 color="text.secondary"
-                sx={large ? { fontSize: { xs: "0.9375rem", md: "1rem" }, lineHeight: 1.6 } : undefined}
+                sx={large ? { fontSize: "0.9375rem", lineHeight: 1.55 } : undefined}
               >
                 {description}
               </Typography>
