@@ -202,15 +202,17 @@ export function ImageUploader({
             {messages.generator.maxImagesHint}
           </Typography>
         </Stack>
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-          multiple
-          hidden
-          onChange={(e) => handleFiles(e.target.files)}
-        />
       </Box>
+
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => handleFiles(e.target.files)}
+        style={{ display: "none" }}
+      />
 
       {busy ? (
         <Typography sx={{ color: "text.secondary", fontSize: "1rem" }}>
