@@ -1,0 +1,110 @@
+@layer base, mui;
+
+@layer base {
+  html {
+    height: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv11", "ss01", "ss03";
+    background-color: #F4F7FB;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+/* Keyboard focus: cyan ring, sharp corners (Rollway). */
+:focus-visible {
+  outline: 2px solid #1FD1F9;
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+/* Anchor targets clear the fixed header. */
+[id] {
+  scroll-margin-top: 80px;
+}
+
+/* Integrations hub: packets travel from each spoke to the centre. */
+@keyframes mq-spoke {
+  0% {
+    left: var(--x);
+    top: var(--y);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+  }
+}
+
+@keyframes mq-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mq-scan {
+  0% {
+    top: 8%;
+  }
+  50% {
+    top: 88%;
+  }
+  100% {
+    top: 8%;
+  }
+}
+
+/* Reduce motion: respect user preference. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

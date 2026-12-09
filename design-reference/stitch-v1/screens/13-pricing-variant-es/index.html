@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./styles.css">
+<script src="./tailwind.config.js"></script>
+</head>
+<body class="bg-background text-on-background font-body-md">
+<!-- TopNavBar (Shared Component Execution) -->
+<header class="bg-background/80 backdrop-blur-xl border-b border-surface-variant/10 docked full-width top-0 sticky z-50 shadow-[0_0_24px_rgba(208,188,255,0.1)]">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-16">
+<div class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</div>
+<nav class="hidden md:flex items-center gap-lg">
+<a class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">AI Generator</a>
+<a class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Drafts</a>
+<a class="font-label-md text-label-md text-primary font-bold border-b-2 border-primary pb-1 transition-colors duration-200" href="#">Pricing</a>
+<a class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Settings</a>
+</nav>
+<div class="flex items-center gap-md">
+<button class="font-label-md text-label-md text-on-surface-variant font-medium hover:text-primary transition-colors duration-200">Login</button>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-md py-sm rounded-lg font-bold hover:brightness-110 active:scale-95 transition-all">Create Listing</button>
+</div>
+</div>
+</header>
+<main class="relative">
+<!-- Background Shader Ambient Effect -->
+<div class="absolute inset-0 -z-10 h-[600px] w-full overflow-hidden">
+
+</div>
+<!-- Hero Section -->
+<section class="max-w-container-max mx-auto px-gutter pt-xl pb-lg text-center">
+<h1 class="font-display-lg text-display-lg text-white mb-md">Simplicidad en cada plan.</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-xl">
+                Elige el plan que mejor se adapte a tu ritmo de trabajo. Desde proyectos personales hasta soluciones empresariales de alta velocidad impulsadas por IA.
+            </p>
+<!-- Toggle Mensual/Anual -->
+<div class="flex items-center justify-center gap-md mb-xl" id="pricing-controller">
+<span class="font-label-md text-label-md text-on-surface">Mensual</span>
+<button class="relative w-14 h-8 bg-surface-container-high rounded-full p-1 transition-colors duration-300" id="billing-toggle">
+<div class="w-6 h-6 bg-primary rounded-full transition-transform duration-300 transform translate-x-0" id="toggle-circle"></div>
+</button>
+<span class="font-label-md text-label-md text-on-surface">Anual</span>
+<span class="bg-secondary-container/20 text-secondary px-sm py-xs rounded-full font-label-sm text-label-sm font-bold">-20% Off</span>
+</div>
+</section>
+<!-- Pricing Cards -->
+<section class="max-w-container-max mx-auto px-gutter grid grid-cols-1 md:grid-cols-2 gap-xl mb-24">
+<!-- Plan Free -->
+<div class="glass-card p-xl rounded-xl flex flex-col items-start relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-lg opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-[120px]">eco</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Free</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-lg">Ideal para explorar y probar nuestras herramientas de IA.</p>
+<div class="mb-xl flex items-baseline">
+<span class="font-display-lg text-display-lg text-white">$0</span>
+<span class="font-body-md text-body-md text-on-surface-variant ml-xs">/mes</span>
+</div>
+<ul class="space-y-md mb-xl w-full">
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-md">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Hasta 3 listings activos</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-md">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">Soporte por comunidad</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary text-md">check_circle</span>
+<span class="font-body-md text-body-md text-on-surface">IA básica generación de texto</span>
+</li>
+<li class="flex items-center gap-sm opacity-40">
+<span class="material-symbols-outlined text-md">cancel</span>
+<span class="font-body-md text-body-md text-on-surface">Personalización avanzada</span>
+</li>
+</ul>
+<button class="w-full py-md rounded-lg font-bold border border-outline-variant text-on-surface hover:bg-surface-variant transition-colors mt-auto">Comenzar gratis</button>
+</div>
+<!-- Plan Pro -->
+<div class="glass-card p-xl rounded-xl flex flex-col items-start relative overflow-hidden ring-2 ring-primary glow-primary">
+<div class="absolute top-0 right-0 bg-primary text-on-primary font-label-sm text-label-sm px-md py-xs rounded-bl-xl font-bold">RECOMENDADO</div>
+<h3 class="font-headline-md text-headline-md text-white mb-xs">Pro</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-lg">Para profesionales que necesitan potencia y velocidad total.</p>
+<div class="mb-xl flex items-baseline h-[56px]">
+<span class="font-display-lg text-display-lg text-white" id="pro-price">$29</span>
+<span class="font-body-md text-body-md text-on-surface-variant ml-xs" id="pro-period">/mes</span>
+</div>
+<ul class="space-y-md mb-xl w-full">
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-md">verified</span>
+<span class="font-body-md text-body-md text-on-surface font-semibold">Listings ilimitados</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-md">verified</span>
+<span class="font-body-md text-body-md text-on-surface">Soporte prioritario 24/7</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-md">verified</span>
+<span class="font-body-md text-body-md text-on-surface">IA multimodal (Texto e Imágenes)</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-md">verified</span>
+<span class="font-body-md text-body-md text-on-surface">Personalización de marca avanzada</span>
+</li>
+<li class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary text-md">verified</span>
+<span class="font-body-md text-body-md text-on-surface">Acceso a API exclusiva</span>
+</li>
+</ul>
+<button class="w-full py-md rounded-lg font-bold bg-primary text-on-primary hover:brightness-110 active:scale-[0.98] transition-all mt-auto">Proへアップグレード</button>
+</div>
+</section>
+<!-- Detailed Comparison Table -->
+<section class="max-w-container-max mx-auto px-gutter mb-24 overflow-x-auto">
+<h2 class="font-headline-lg text-headline-lg text-white text-center mb-xl">Comparativa detallada</h2>
+<div class="glass-card rounded-xl overflow-hidden min-w-[600px]">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-high/50 border-b border-surface-variant/20">
+<th class="p-lg font-label-md text-label-md text-on-surface-variant">Característica</th>
+<th class="p-lg font-label-md text-label-md text-on-surface text-center">Free</th>
+<th class="p-lg font-label-md text-label-md text-primary text-center">Pro</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md">
+<tr class="border-b border-surface-variant/10 hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Listings permitidos</td>
+<td class="p-lg text-center text-on-surface-variant">3 por mes</td>
+<td class="p-lg text-center text-on-surface font-bold">Ilimitados</td>
+</tr>
+<tr class="border-b border-surface-variant/10 hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Capacidad de IA</td>
+<td class="p-lg text-center text-on-surface-variant">Básica</td>
+<td class="p-lg text-center text-on-surface font-bold">Avanzada &amp; Multimodal</td>
+</tr>
+<tr class="border-b border-surface-variant/10 hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Tiempo de respuesta soporte</td>
+<td class="p-lg text-center text-on-surface-variant">48-72 horas</td>
+<td class="p-lg text-center text-on-surface font-bold">&lt; 1 hora</td>
+</tr>
+<tr class="border-b border-surface-variant/10 hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Personalización</td>
+<td class="p-lg text-center text-on-surface-variant">Nula</td>
+<td class="p-lg text-center text-on-surface font-bold">Marca propia (White-label)</td>
+</tr>
+<tr class="border-b border-surface-variant/10 hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Exportación de datos</td>
+<td class="p-lg text-center text-on-surface-variant">Solo CSV</td>
+<td class="p-lg text-center text-on-surface font-bold">Todos los formatos + API</td>
+</tr>
+<tr class="hover:bg-surface-container/30 transition-colors">
+<td class="p-lg text-on-surface font-medium">Colaboradores</td>
+<td class="p-lg text-center text-on-surface-variant">1 usuario</td>
+<td class="p-lg text-center text-on-surface font-bold">Hasta 10 usuarios</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Final CTA / Bento Hybrid -->
+<section class="max-w-container-max mx-auto px-gutter mb-24">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg h-auto md:h-80">
+<div class="md:col-span-2 glass-card rounded-xl p-xl flex flex-col justify-center relative overflow-hidden">
+
+<div class="relative z-10">
+<h2 class="font-headline-lg text-headline-lg text-white mb-md">¿Listo para escalar tu productividad?</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-xl max-w-md">Únete a más de 10,000 profesionales que ya están usando MeruQuick para optimizar sus flujos de trabajo.</p>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-xl py-md rounded-lg font-bold hover:shadow-[0_0_24px_rgba(208,188,255,0.4)] transition-all">Proへアップグレード</button>
+</div>
+</div>
+<div class="glass-card rounded-xl p-xl flex flex-col items-center justify-center text-center">
+<div class="w-16 h-16 rounded-full bg-secondary-container/20 flex items-center justify-center mb-md">
+<span class="material-symbols-outlined text-secondary-fixed-dim text-4xl">rocket_launch</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-white mb-xs">Despegue rápido</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instalación en menos de 2 minutos sin configuración compleja.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer (Shared Component Execution) -->
+<footer class="bg-surface-container-lowest border-t border-surface-variant/5">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-lg px-gutter py-xl max-w-container-max mx-auto">
+<div>
+<div class="font-headline-sm text-headline-sm font-bold text-primary mb-md">MeruQuick</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Impulsando la inteligencia artificial cotidiana.</p>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-white mb-md">Product</h5>
+<ul class="space-y-sm">
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Features</a></li>
+<li><a class="font-body-sm text-body-sm text-primary hover:text-secondary-fixed transition-colors" href="#">Pricing</a></li>
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Drafts</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-white mb-md">Support</h5>
+<ul class="space-y-sm">
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Guide</a></li>
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Help Center</a></li>
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Contact</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-white mb-md">Legal</h5>
+<ul class="space-y-sm">
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Terms of Service</a></li>
+<li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Cookie Policy</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-container-max mx-auto px-gutter py-lg border-t border-surface-variant/5 text-center font-body-sm text-body-sm text-on-surface-variant/60">
+            © 2024 MeruQuick. Powered by AI.
+        </div>
+</footer>
+<script src="./interactions.js"></script>
+</body></html>

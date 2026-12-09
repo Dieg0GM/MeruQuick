@@ -1,0 +1,26 @@
+body {
+            background-color: #020617; /* Base level from Style Guidance */
+            color: #dae2fd;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .ai-glow {
+            box-shadow: 0 0 24px rgba(208, 188, 255, 0.15);
+        }
+        .plan-card-active {
+            border: 1px solid #d0bcff;
+            background: linear-gradient(145deg, rgba(208, 188, 255, 0.1) 0%, rgba(15, 23, 42, 0.8) 100%);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, transparent, rgba(76, 215, 246, 0.1), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }

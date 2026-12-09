@@ -1,0 +1,30 @@
+body {
+            background-color: #0b1326;
+            color: #dae2fd;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .glass-header {
+            background: rgba(11, 19, 38, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .snap-x-mandatory {
+            scroll-snap-type: x mandatory;
+        }
+        .snap-center {
+            scroll-snap-align: center;
+        }
+        .ai-pulse {
+            animation: ai-glow 2s infinite alternate;
+        }
+        @keyframes ai-glow {
+            from { box-shadow: 0 0 10px rgba(208, 188, 255, 0.1); }
+            to { box-shadow: 0 0 25px rgba(208, 188, 255, 0.3); }
+        }

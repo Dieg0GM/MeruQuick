@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MeruQuick - Configuración de Cuenta</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="./tailwind.config.js"></script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="custom-scrollbar overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-surface-variant/10 shadow-[0_0_24px_rgba(208,188,255,0.1)]">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-16">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</span>
+</div>
+<div class="hidden md:flex items-center gap-lg">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">AI Generator</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Drafts</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Pricing</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Settings</a>
+</div>
+<div class="flex items-center gap-md">
+<button class="bg-primary text-on-primary px-md py-sm rounded-lg font-label-md text-label-md font-bold active:scale-95 transition-all">
+                    Create Listing
+                </button>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A sophisticated professional headshot of a creative technologist in a dark studio setting. The lighting is low-key with a subtle purple rim light that highlights their silhouette, matching the obsidian and electric purple brand aesthetic. The background is a soft-focus digital workspace, conveying high-end efficiency and a visionary persona." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBu0jFIsczI97kd4aM6L3VFvVwqbW29f1dsXBAGlyXYV-K54jwzgkaqMsREMEQbdWhpSI4vd42b6BEzjJvGCsrW5KFL5M_taDOM1HWIFNDCf5R-X3AXl2WIk-7AKXcqu2RncJ6mUf17EXhi6goeLTve-c8IDAepgY533_W2a1dcCGk4hB21lhYnNB04m79S31WuFac4LfGOra2M2Ohazren9JF1rms424MHeFIKBujLnvY2wM3ZGoR-QA"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="pt-32 pb-xl px-gutter max-w-container-max mx-auto min-h-screen">
+<header class="mb-xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Configuración de Cuenta</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Gestiona tus preferencias y monitorea el uso de tu cuenta.</p>
+</header>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+<!-- Left Column: Navigation/Profile Info -->
+<div class="md:col-span-4 space-y-lg">
+<!-- Profile Card -->
+<div class="glass-card rounded-xl p-lg glow-primary">
+<div class="flex flex-col items-center text-center">
+<div class="relative w-24 h-24 mb-md">
+<img class="w-24 h-24 rounded-full border-2 border-primary object-cover" data-alt="A close-up portrait of a user profile picture, featuring a stylish person in tech-wear, set against a dark atmospheric background with glowing cyan and purple abstract data streams. The lighting is cinematic, reflecting off the subject's face to create a premium, futuristic look consistent with a high-performance AI utility brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE10PZHrj0P4ezyMNYKw3W856IQ4BYgPeN0W0tGjR2HTq0Q-3TCpGH0fqKgZh9MokwXE2M2RPK5e8AzQMrdb53m-jov-UCGq7J4jaeuyIUMrTFhV53r56ttEJW4NNALL4lIFzzG88DYzr2u5OLfPP3kbWToPP06rHdn1NY-YgDRwEcvZEzLs54EycLIZ0oVr63Vf-08LpaX00g1Y2bJLXT-cP2Xd7_cZGdvtbdW45b3KfEG_7uLNlCbg"/>
+<button class="absolute bottom-0 right-0 bg-secondary-container text-on-secondary-container p-xs rounded-full shadow-lg">
+<span class="material-symbols-outlined text-sm">edit</span>
+</button>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Alex Rivera</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md">alex.rivera@meruquick.ai</p>
+<span class="bg-primary/10 text-primary px-sm py-xs rounded-full font-label-sm text-label-sm font-bold border border-primary/20 uppercase tracking-wider">Plan Pro</span>
+</div>
+<div class="mt-xl pt-lg border-t border-surface-variant/10">
+<div class="flex justify-between mb-sm">
+<span class="font-label-md text-label-md text-on-surface-variant">Uso mensual</span>
+<span class="font-label-md text-label-md text-primary font-bold">1,240 / 5,000</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-primary to-secondary w-[24.8%] relative">
+<div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+</div>
+</div>
+<p class="mt-xs font-label-sm text-label-sm text-on-surface-variant/60">Se reinicia en 12 días</p>
+</div>
+</div>
+<!-- Secondary Nav (Contextual) -->
+<div class="glass-card rounded-xl overflow-hidden">
+<button class="w-full flex items-center gap-md p-md bg-primary-container text-on-primary-container font-medium border-l-4 border-primary">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Perfil de usuario</span>
+</button>
+<button class="w-full flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/30 transition-colors">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-md text-label-md">Facturación</span>
+</button>
+<button class="w-full flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/30 transition-colors">
+<span class="material-symbols-outlined">security</span>
+<span class="font-label-md text-label-md">Seguridad</span>
+</button>
+</div>
+<button class="w-full flex items-center justify-center gap-sm p-md text-error hover:bg-error/10 border border-error/20 rounded-xl transition-all font-bold">
+<span class="material-symbols-outlined">logout</span>
+                    Cerrar sesión
+                </button>
+</div>
+<!-- Right Column: Settings Content -->
+<div class="md:col-span-8 space-y-lg">
+<!-- Language Selection -->
+<section class="glass-card rounded-xl p-lg">
+<div class="flex items-center gap-md mb-lg">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container/20 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined">language</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Idioma de Interfaz</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Personaliza el idioma del generador y la plataforma.</p>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-md">
+<button class="flex flex-col items-center p-md rounded-lg border border-surface-variant/20 hover:border-primary/50 transition-all bg-surface-container-low group">
+<span class="font-display-lg text-on-surface opacity-50 group-hover:opacity-100 transition-opacity">EN</span>
+<span class="font-label-md text-label-md text-on-surface-variant">English</span>
+</button>
+<button class="flex flex-col items-center p-md rounded-lg border border-surface-variant/20 hover:border-primary/50 transition-all bg-surface-container-low group">
+<span class="font-display-lg text-on-surface opacity-50 group-hover:opacity-100 transition-opacity">ES</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Español</span>
+</button>
+<button class="flex flex-col items-center p-md rounded-lg border-2 border-primary bg-primary/5 shadow-[0_0_12px_rgba(208,188,255,0.2)]">
+<span class="font-display-lg text-primary">JP</span>
+<span class="font-label-md text-label-md text-primary font-bold">日本語 (Japonés)</span>
+</button>
+</div>
+</section>
+<!-- Marketplace Preferences -->
+<section class="glass-card rounded-xl p-lg">
+<div class="flex items-center gap-md mb-lg">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">shopping_cart</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Marketplace Marketplace</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Optimiza las descripciones para plataformas específicas.</p>
+</div>
+</div>
+<div class="space-y-md">
+<div class="flex items-center justify-between p-md bg-surface-container-low rounded-lg border border-surface-variant/10">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">store</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Amazon JP</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-md bg-surface-container-low rounded-lg border border-surface-variant/10">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">local_mall</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Rakuten</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<div class="flex items-center justify-between p-md bg-surface-container-low rounded-lg border border-surface-variant/10">
+<div class="flex items-center gap-md">
+<div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-sm">shopping_bag</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Mercari JP</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Save Action -->
+<div class="flex justify-end gap-md">
+<button class="px-lg py-sm rounded-lg text-on-surface-variant font-bold hover:text-on-surface transition-colors">Descartar</button>
+<button class="px-lg py-sm rounded-lg bg-primary text-on-primary font-bold shadow-lg hover:shadow-primary/20 transition-all transform active:scale-95">Guardar cambios</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-surface-variant/5">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-lg px-gutter py-xl max-w-container-max mx-auto">
+<div class="col-span-2 md:col-span-1">
+<span class="font-headline-sm text-headline-sm font-bold text-primary mb-md block">MeruQuick</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs">Elevando el comercio electrónico a través de inteligencia artificial generativa de alta precisión.</p>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-primary font-bold mb-md">Product</h4>
+<div class="flex flex-col gap-sm text-on-surface-variant font-body-sm text-body-sm">
+<a class="hover:text-secondary-fixed transition-colors" href="#">Features</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Pricing</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Drafts</a>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-primary font-bold mb-md">Support</h4>
+<div class="flex flex-col gap-sm text-on-surface-variant font-body-sm text-body-sm">
+<a class="hover:text-secondary-fixed transition-colors" href="#">Guide</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Help Center</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Contact</a>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-primary font-bold mb-md">Legal</h4>
+<div class="flex flex-col gap-sm text-on-surface-variant font-body-sm text-body-sm">
+<a class="hover:text-secondary-fixed transition-colors" href="#">Privacy Policy</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Terms of Service</a>
+<a class="hover:text-secondary-fixed transition-colors" href="#">Cookie Policy</a>
+</div>
+</div>
+</div>
+<div class="px-gutter py-md border-t border-surface-variant/5 text-center">
+<p class="font-label-sm text-label-sm text-on-surface-variant opacity-50">© 2024 MeruQuick. Powered by AI.</p>
+</div>
+</footer>
+<script src="./interactions.js"></script>
+</body></html>
