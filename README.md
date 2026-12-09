@@ -13,6 +13,7 @@ AI-assisted listing creation for the Japanese resale market.
 ![MUI](https://img.shields.io/badge/MUI-007FFF?logo=mui&logoColor=white)
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-Active%20development-0891B2)
+![Tests](https://img.shields.io/badge/Tests-191%20reported-0e7490)
 
 [Product](#product) · [Architecture](#system-architecture) · [AI pipeline](#ai-pipeline) · [Engineering](#engineering-decisions) · [Quality](#quality-and-release) · [Roadmap](#roadmap)
 
@@ -20,7 +21,7 @@ AI-assisted listing creation for the Japanese resale market.
 
 ![MeruQuick product concept: photo input, structured AI analysis and listing draft](docs/assets/product-overview.svg)
 
-> **Portfolio status:** SaaS application in active development. This documentation presents the previously documented architecture and the current redesign goals. The source code is not yet published in this repository. Illustrations are conceptual, not screenshots of the running application. Live inference, final tests, billing and deployment have not been independently verified.
+> **Portfolio status:** SaaS application in active development. This documentation presents the previously documented architecture and the current redesign goals. The source code is not yet published in this repository. Illustrations are conceptual, not screenshots of the running application. The development assistant reports a suite of 191 tests; the latest results, live inference, billing and deployment have not been independently verified.
 
 ## Product
 
@@ -241,7 +242,7 @@ flowchart LR
     S --> D
 ```
 
-The redesign is intended to preserve existing generator behavior and translations while improving responsive layout, typography, contrast, interface mockups and motion. No final visual similarity score is claimed.
+The local redesign branch is `redesign/rollway`; publication to `main` is pending. The redesign is intended to preserve existing generator behavior and translations while improving responsive layout, typography, contrast, interface mockups and motion. No final visual similarity score is claimed.
 
 ## Data and security
 
@@ -263,7 +264,7 @@ This diagram is a security design objective, not evidence that all controls are 
 
 | Verification area | Status |
 |---|---|
-| Schema and domain tests | Previously documented coverage; current results pending |
+| Automated test suite | 191 tests reported by the development assistant; execution results pending source verification |
 | Generator and draft workflows | Current regression results pending |
 | TypeScript and lint | Latest redesign checks pending |
 | Responsive desktop and mobile | Visual validation pending |
@@ -271,7 +272,22 @@ This diagram is a security design objective, not evidence that all controls are 
 | Clean installation | Pending source publication |
 | CI/CD and production deployment | Not verified |
 
-Planned release checks (verify against the actual package scripts):
+### Local development
+
+Once the application source is published, use the following development workflow (commands supplied by the development assistant):
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:3000. The generator is available at `/generator`.
+
+The supplied architecture includes a `MockProvider` fallback for exploring the interface without paid AI credentials. Verify the actual fallback configuration before deploying a public demo; simulated output must be identified as such. Live AI integration requires the relevant provider credentials. Supabase-dependent flows may require additional setup.
+
+### Release checks
+
+The development assistant reports a suite of 191 tests. Planned final checks (verify against the actual package scripts):
 
 ```bash
 pnpm typecheck
@@ -279,7 +295,11 @@ pnpm test
 pnpm lint
 ```
 
-Routine automated tests should use mock providers and avoid unintended paid inference. Exact installation commands, environment variable names and dependency versions will be documented from the published source.
+Routine automated tests should use mock providers and avoid unintended paid inference. Exact environment variables, dependency versions and clean installation results will be confirmed from the published source.
+
+### Optional hosted demo
+
+Vercel is a candidate deployment target for the Next.js application. A future demo can use the verified mock provider without exposing private AI keys. No hosted URL has been published yet. Keep real provider credentials in server-side environment settings and configure appropriate abuse controls before enabling paid inference.
 
 ## Roadmap
 
@@ -300,7 +320,7 @@ flowchart LR
 | Core generator, draft features, marketplace profiles | Previously documented |
 | AI provider abstraction and multilingual UI | Previously documented |
 | SaaS landing and responsive application shell | Active redesign |
-| Final regression checks and actual screenshots | Pending |
+| Final regression checks and actual screenshots | Pending; capture the redesigned panoramic Hero and /generator on desktop and mobile |
 | Source release and reproducible setup | Pending |
 | Secure hosting and deployment automation | Pending |
 | Subscription billing and production usage controls | Planned / unverified |
