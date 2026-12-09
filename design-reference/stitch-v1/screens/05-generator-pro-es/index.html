@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MeruQuick | Generador de Publicaciones con IA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="./tailwind.config.js"></script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-xl border-b border-surface-variant/10 shadow-[0_0_24px_rgba(208,188,255,0.1)] h-16">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-full">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</span>
+<nav class="hidden md:flex items-center gap-lg ml-xl">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">AI Generator</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Drafts</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Pricing</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<button class="px-md py-sm rounded-full bg-primary text-on-primary font-label-md text-label-md font-bold hover:opacity-90 active:scale-95 transition-all">Create Listing</button>
+<div class="w-10 h-10 rounded-full border border-primary/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional user profile photo of a modern entrepreneur, soft studio lighting with a neutral gray background, captured in a clean minimalist portrait style with high-end digital photography quality, integrating the brand's sophisticated obsidian and luminous purple aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHrp-Jv6Qw_ziBoq0v_mhG8130i2TKkIJB26MY8vjUeI7ppp4O7GmQGL0Nc_WBAps8cpP1QYkrNDdlezdP2yZ8gI1pLEoBPbmmfR8CerW8aJ4aVTLl5fYln1Fu2S-GpXd-s0pw1UHLNTEG3viQSeqGkOuQt0ishcwV5A3MxU0DCvcCncBMwV2Cj-R0s8Ld0U5W1vTE7wRMhwOJMFuTP4IMUzXCTV8hDXCGPJvlH_R57ixivnAK3dHuGA"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-xl px-gutter max-w-container-max mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-lg h-full">
+<!-- Left Column: Input & AI Analysis (Col 8) -->
+<div class="lg:col-span-8 space-y-lg">
+<!-- AI Generator Title -->
+<div class="flex items-center justify-between">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">IA Generator Pro</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Genera listados optimizados en segundos.</p>
+</div>
+<div class="flex gap-sm">
+<button class="p-sm bg-surface-container rounded-lg border border-outline-variant hover:bg-surface-container-high transition-colors group">
+<span class="material-symbols-outlined text-primary">refresh</span>
+</button>
+<button class="p-sm bg-surface-container rounded-lg border border-outline-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-primary">history</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<!-- Image Upload Area -->
+<div class="bg-surface-container-low border border-dashed border-outline-variant rounded-xl p-xl flex flex-col items-center justify-center text-center group cursor-pointer hover:border-primary/50 transition-all relative overflow-hidden">
+<div class="absolute inset-0 shimmer opacity-10"></div>
+<div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-3xl">add_a_photo</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mb-xs">Cargar imágenes del producto</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Arrastra o haz clic para subir (Máx. 10)</p>
+</div>
+<!-- AI Analysis Real-time Card -->
+<div class="bg-surface-container-low border border-surface-variant/20 rounded-xl p-lg relative overflow-hidden">
+<div class="flex items-center gap-sm mb-md">
+<span class="material-symbols-outlined text-secondary animate-pulse" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="font-label-md text-label-md text-secondary">Análisis en tiempo real</span>
+</div>
+<div class="space-y-md">
+<div class="flex items-center justify-between p-sm bg-surface-container-high rounded-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">visibility</span>
+<span class="font-body-sm text-body-sm">Visibilidad estimada</span>
+</div>
+<span class="text-tertiary font-bold font-label-md">Alta (85%)</span>
+</div>
+<div class="flex items-center justify-between p-sm bg-surface-container-high rounded-lg">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">trending_up</span>
+<span class="font-body-sm text-body-sm">Demanda del mercado</span>
+</div>
+<span class="text-secondary font-bold font-label-md">Creciendo</span>
+</div>
+<div class="p-sm bg-primary/5 rounded-lg border border-primary/20">
+<p class="text-xs text-primary mb-1 uppercase tracking-wider font-bold">IA Suggestion</p>
+<p class="text-sm italic">"Añade 'Cancelación de ruido' para aumentar un 15% las conversiones."</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Form Fields -->
+<div class="bg-surface-container rounded-xl p-lg space-y-lg">
+<div class="space-y-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Título de la publicación (Optimizado SEO)</label>
+<input class="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg px-md py-sm text-on-surface font-body-md" type="text" value="ワイヤレスイヤホン 高音質 Bluetooth対応"/>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Precio sugerido</label>
+<div class="relative">
+<span class="absolute left-md top-1/2 -translate-y-1/2 text-on-surface-variant">¥</span>
+<input class="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg pl-8 pr-md py-sm text-on-surface font-body-md" type="text" value="3,980"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Condición</label>
+<select class="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg px-md py-sm text-on-surface font-body-md">
+<option>新品、未使用</option>
+<option>未使用に近い</option>
+<option>目立った傷や汚れなし</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Descripción del producto</label>
+<textarea class="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-lg px-md py-sm text-on-surface font-body-md" rows="6">最新のBluetooth 5.3搭載。圧倒的な臨場感とクリアな高音質を実現しました。
+軽量設計で長時間使用しても疲れにくく、通勤やワークアウトに最適です。
+
+【主な特徴】
+・ノイズキャンセリング機能
+・防水・防滴仕様
+・最大24時間連続再生
+・自動ペアリング対応</textarea>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-surface-variant/20">
+<div class="flex gap-sm">
+<button class="px-lg py-sm rounded-lg bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">content_copy</span>
+<span class="font-label-md">コピー</span>
+</button>
+<button class="px-lg py-sm rounded-lg bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-variant transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">refresh</span>
+<span class="font-label-md">再生成</span>
+</button>
+</div>
+<div class="flex gap-sm">
+<button class="px-lg py-sm rounded-lg bg-transparent border border-primary text-primary hover:bg-primary/5 transition-colors font-label-md">下書き保存</button>
+<button class="px-xl py-sm rounded-lg bg-primary text-on-primary font-bold shadow-[0_4px_12px_rgba(208,188,255,0.4)] hover:shadow-lg transition-all active:scale-95">公開する</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Live Preview (Col 4) -->
+<div class="lg:col-span-4">
+<div class="sticky top-24 space-y-md">
+<h3 class="font-label-md text-label-md text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm">visibility</span>
+                        Vista previa (Estilo Mercari)
+                    </h3>
+<div class="bg-white text-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200">
+<!-- Mercari Post Preview -->
+<div class="aspect-square relative group">
+<img class="w-full h-full object-cover" data-alt="Close-up commercial product shot of sleek, high-tech black wireless earbuds resting in their charging case, illuminated by vibrant cyan and purple futuristic LED light accents, deep obsidian background, hyper-realistic 8k textures, capturing a premium electronics brand aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAp-ecUQ4iw9j2pVzBE5TPm3XB4jRS-9_O4zojjhdggowLN1JyYlPF5JIgycWRKVTHx_Y_u2B3GP8s3B3U-2lE9azL9tvnUgvCmNMiwukC44uv8-BHOPdEaFcWvua6q5TOtX0KjyTfXC9M2kik6JbbbHv0-_kX72IcqExthHlhc6v6xNY6Z79ERzmIzY5qtU1Sx0FqwZWegPnAaw6kpQ-X1EZ57pwIFv7R37yWHTvmSJacl5xUE-zo5VQ"/>
+<div class="absolute bottom-4 left-0 bg-black/60 backdrop-blur-sm text-white px-md py-xs rounded-r-full font-bold">
+                                ¥ 3,980
+                            </div>
+<div class="absolute top-4 left-4 mercari-badge">
+                                SALE
+                            </div>
+</div>
+<div class="p-md space-y-md">
+<div>
+<h4 class="font-bold text-lg leading-tight mb-xs">ワイヤレスイヤホン 高音質 Bluetooth対応</h4>
+<div class="flex items-center gap-md text-xs text-gray-500">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">favorite</span> 24</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">chat_bubble</span> 3</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">schedule</span> 1分前</span>
+</div>
+</div>
+<div class="border-t border-gray-100 pt-md">
+<p class="text-xs font-bold text-gray-400 mb-xs">商品の説明</p>
+<p class="text-sm line-clamp-3 text-gray-700">最新のBluetooth 5.3搭載。圧倒的な臨場感とクリアな高音質を実現しました。軽量設計で...</p>
+<button class="text-blue-500 text-xs font-bold mt-sm">すべて表示する</button>
+</div>
+<div class="grid grid-cols-2 gap-sm border-t border-gray-100 pt-md">
+<div class="bg-gray-50 p-sm rounded-lg">
+<p class="text-[10px] text-gray-400">カテゴリー</p>
+<p class="text-xs font-medium">オーディオ機器</p>
+</div>
+<div class="bg-gray-50 p-sm rounded-lg">
+<p class="text-[10px] text-gray-400">商品の状態</p>
+<p class="text-xs font-medium">新品、未使用</p>
+</div>
+</div>
+</div>
+</div>
+<!-- AI Confidence Meter -->
+<div class="bg-surface-container-high rounded-xl p-md border border-surface-variant/30">
+<div class="flex items-center justify-between mb-sm">
+<span class="text-xs font-label-md text-on-surface-variant">Confianza de la IA</span>
+<span class="text-xs font-bold text-secondary">98%</span>
+</div>
+<div class="h-1.5 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 98%"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant mt-sm">Esta publicación cumple con todos los parámetros de éxito de MeruQuick.</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-surface-variant/5 mt-xl">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-lg px-gutter py-xl max-w-container-max mx-auto">
+<div class="col-span-2 md:col-span-1">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">MeruQuick</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-md">Potenciando tu negocio con inteligencia artificial de vanguardia.</p>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-primary mb-md">Product</h5>
+<nav class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Features</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Pricing</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Drafts</a>
+</nav>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-primary mb-md">Support</h5>
+<nav class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Help Center</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Guide</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Contact</a>
+</nav>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-primary mb-md">Legal</h5>
+<nav class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Privacy Policy</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-fixed transition-colors duration-200" href="#">Terms of Service</a>
+</nav>
+</div>
+</div>
+<div class="max-w-container-max mx-auto px-gutter py-md border-t border-surface-variant/5 flex justify-between items-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2024 MeruQuick. Powered by AI.</p>
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">public</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer transition-colors">brand_awareness</span>
+</div>
+</div>
+</footer>
+<script src="./interactions.js"></script>
+</body></html>

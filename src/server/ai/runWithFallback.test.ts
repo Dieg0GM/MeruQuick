@@ -188,8 +188,20 @@ describe("runWithFallbackOrThrow", () => {
       if (!(err instanceof FallbackExhaustedError)) return;
       expect(err.decision.attempted).toBe("fallback");
       expect(err.decision.reason).toBe("server_error");
+      expect(err.decision.primaryErrorMessage).toBe(
+        "HTTP 500: primary server error",
+      );
+      expect((err.primaryError as Error).message).toBe(
+        "HTTP 500: primary server error",
+      );
+      expect((err.fallbackError as Error).message).toBe(
+        "HTTP 502: fallback also broken",
+      );
+      expect(err.decision.primary.provider).toBe("gemini");
+      expect(err.decision.fallback?.provider).toBe("openrouter");
       expect(err.message).toContain("primary");
       expect(err.message).toContain("fallback");
+      expect(err.message).not.toContain("see logs");
     }
   });
 });

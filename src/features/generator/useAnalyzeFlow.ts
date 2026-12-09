@@ -23,6 +23,13 @@ export interface UseAnalyzeFlowResult {
   reset: () => void;
 }
 
+function friendlyAnalyzeError(code: string): string | null {
+  if (code === "AI_RATE_LIMIT") return "errorAnalyzeRateLimit";
+  if (code === "AI_SERVICE_UNAVAILABLE") return "errorAnalyzeServiceUnavailable";
+  if (code === "AI_BOTH_FAILED") return "errorAnalyzeUnavailable";
+  return null;
+}
+
 export function useAnalyzeFlow(): UseAnalyzeFlowResult {
   const [status, setStatus] = useState<Status>("idle");
   const [data, setData] = useState<AnalyzeResult | null>(null);
@@ -50,12 +57,14 @@ export function useAnalyzeFlow(): UseAnalyzeFlowResult {
         setStatus("success");
         return result;
       } catch (err) {
-        const message =
-          err instanceof ApiError
-            ? err.message
-            : err instanceof Error
-              ? err.message
-              : "Unknown error";
+        let message: string;
+        if (err instanceof ApiError) {
+          message = friendlyAnalyzeError(err.code) ?? err.message;
+        } else if (err instanceof Error) {
+          message = err.message;
+        } else {
+          message = "Unknown error";
+        }
         setError(message);
         setStatus("error");
         return null;

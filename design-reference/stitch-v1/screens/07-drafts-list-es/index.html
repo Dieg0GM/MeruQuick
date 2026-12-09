@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Borradores - MeruQuick</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="./tailwind.config.js"></script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="font-body-md text-body-md antialiased pb-20">
+<!-- Top Navigation Bar (Shared Component Anchor) -->
+<header class="bg-background/80 backdrop-blur-xl docked full-width top-0 sticky z-50 shadow-[0_0_24px_rgba(208,188,255,0.1)] border-b border-surface-variant/10">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-16">
+<div class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</div>
+<div class="flex items-center gap-md">
+<button class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-primary/20">
+<img class="w-full h-full object-cover" data-alt="A sophisticated user profile portrait of a modern digital artist in a professional setting. The lighting is moody and cinematic with deep shadows and soft electric purple highlights reflecting off high-tech equipment in the background. The aesthetic is clean, minimalist, and high-fidelity, matching the obsidian and purple brand identity of an elite AI utility tool." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgwildX21222BzF-dXrLlvpdlL7-jE9d88-__JXreJedOsOSQkJm6XvV6Iu5dytfYOyIRjaRw951OWxPRhZSYkXeLemNJeiwziNiNs8weg86qjWJr_cE4fgM8YEfkVpZRlF0n-OcO21AgnXT1EFSNxKSXFTPAiPpRgBZf9dz1KJOxKwTmM1_noipHsNFH0EoDaVWAN0HyxoqbPfR-CCYNK_42mo4ue12yeN2vvOtZHLKIZ0xReATPfag"/>
+</div>
+</div>
+</div>
+</header>
+<main class="px-gutter py-md space-y-lg max-w-container-max mx-auto">
+<!-- Search & Filter Section -->
+<section class="space-y-md">
+<div class="flex flex-col gap-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Borradores</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Gestiona tus publicaciones pendientes generadas por IA.</p>
+</div>
+<!-- Simplified Search Bar -->
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary rounded-xl py-3 pl-12 pr-4 text-on-surface placeholder:text-outline transition-all" placeholder="Buscar en borradores..." type="text"/>
+</div>
+<!-- Quick Filters (Scrollable) -->
+<div class="flex gap-sm overflow-x-auto pb-2 scrollbar-hide -mx-gutter px-gutter">
+<button class="bg-primary text-on-primary font-label-md text-label-md px-md py-2 rounded-full whitespace-nowrap active:scale-95 duration-100">
+                    Todos
+                </button>
+<button class="bg-surface-container-high text-on-surface-variant font-label-md text-label-md px-md py-2 rounded-full whitespace-nowrap border border-outline-variant/30 active:scale-95 duration-100">
+                    Electrónica
+                </button>
+<button class="bg-surface-container-high text-on-surface-variant font-label-md text-label-md px-md py-2 rounded-full whitespace-nowrap border border-outline-variant/30 active:scale-95 duration-100">
+                    Inmuebles
+                </button>
+<button class="bg-surface-container-high text-on-surface-variant font-label-md text-label-md px-md py-2 rounded-full whitespace-nowrap border border-outline-variant/30 active:scale-95 duration-100">
+                    Vehículos
+                </button>
+<button class="bg-surface-container-high text-on-surface-variant font-label-md text-label-md px-md py-2 rounded-full whitespace-nowrap border border-outline-variant/30 active:scale-95 duration-100">
+                    Otros
+                </button>
+</div>
+</section>
+<!-- Vertical Drafts List -->
+<div class="space-y-md">
+<!-- Draft Card 1 -->
+<article class="glass-panel rounded-xl overflow-hidden flex items-center p-md gap-md ai-glow group relative">
+<div class="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A sleek, professional photograph of a premium smartphone resting on a minimalist carbon fiber surface. The lighting is dramatic and technical, with a secondary cyan glow highlighting the polished edges of the device. The background is a deep obsidian void that emphasizes the product's high-performance engineering and futuristic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUNU7oJdfTTPO4ZWLsSQKu3-Gl472i5-aOi-ZZaZQWHBafhErG17ruVCRbx0b2X2MbMx30lHn6pUslCORhi0EmjGaLqptnJD6zZ7dkHLLvHQo0RosI8q7nrd209LIMUCA-sS0iWBrCoO4XoYerkRhJMIEj4zRxBLzxNjK2ytbeeJ6bWIwku9U7rFAw4vrPivdHm7ammwtbqEc5YcUorPsk_0U2FQuUuYnowLTaomv4S94N6vQ1OZUXCA"/>
+</div>
+<div class="flex-1 min-w-0 py-1">
+<div class="flex justify-between items-start">
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim uppercase tracking-wider">Electrónica</span>
+<span class="font-label-sm text-label-sm text-outline">Hace 2h</span>
+</div>
+<h3 class="font-headline-md text-[18px] text-on-surface truncate mt-1">iPhone 15 Pro - Estado Impecable</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-1">IA sugiere: "Oportunidad única en color titanio..."</p>
+<div class="flex gap-md mt-2">
+<button class="text-primary font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">edit</span> Editar
+                        </button>
+<button class="text-on-surface-variant font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">share</span> Publicar
+                        </button>
+</div>
+</div>
+<!-- Shimmer Effect on hover -->
+<div class="absolute inset-0 shimmer-bg opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity"></div>
+</article>
+<!-- Draft Card 2 -->
+<article class="glass-panel rounded-xl overflow-hidden flex items-center p-md gap-md relative">
+<div class="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A high-end cinematic interior shot of a minimalist loft apartment with large floor-to-ceiling windows. The time is twilight, and the room is filled with a soft blue ambient light, contrasted by a warm, luminous orange glow from a designer floor lamp. The style is architectural and clean, conveying premium real estate value and sophisticated urban living." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcDk0dxCLHhWGhRW7HUvjtPhyL0uGFyZPF1tU26QdM0g5fnAp2PvU_h928PkUKNawOjz7Odx2UnyRtGZbOr3v2uIiaqdgeIGxCoK3ACj5HLxEMUWGFFqESfc3p2scJ_x8DK3pgYjU6eKXgs9EZY0FCdvRTjAzG-HP0T8tVX-lnrY06ArKNSYqMYYipd9RKifwb8LEePqxKdJdfYR0ahq4p9zuZdCz_vO9rVT-GSgCjdPi25H_zNmyyng"/>
+</div>
+<div class="flex-1 min-w-0 py-1">
+<div class="flex justify-between items-start">
+<span class="font-label-sm text-label-sm text-tertiary-fixed-dim uppercase tracking-wider">Inmuebles</span>
+<span class="font-label-sm text-label-sm text-outline">Ayer</span>
+</div>
+<h3 class="font-headline-md text-[18px] text-on-surface truncate mt-1">Loft Moderno Centro Histórico</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-1">Optimizando descripción con SEO local...</p>
+<div class="flex gap-md mt-2">
+<button class="text-primary font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">edit</span> Editar
+                        </button>
+<button class="text-on-surface-variant font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">share</span> Publicar
+                        </button>
+</div>
+</div>
+</article>
+<!-- Draft Card 3 (AI Processing State) -->
+<article class="glass-panel rounded-xl overflow-hidden flex items-center p-md gap-md border-primary/20 bg-primary/5">
+<div class="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-container relative">
+<div class="absolute inset-0 shimmer-bg"></div>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary animate-pulse">auto_awesome</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Generando...</span>
+<div class="flex gap-xs">
+<div class="w-1 h-1 bg-primary rounded-full animate-bounce"></div>
+<div class="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:0.2s]"></div>
+<div class="w-1 h-1 bg-primary rounded-full animate-bounce [animation-delay:0.4s]"></div>
+</div>
+</div>
+<div class="h-5 bg-surface-variant/50 rounded w-3/4 mt-2 shimmer-bg"></div>
+<div class="h-4 bg-surface-variant/30 rounded w-full mt-2 shimmer-bg"></div>
+</div>
+</article>
+<!-- Draft Card 4 -->
+<article class="glass-panel rounded-xl overflow-hidden flex items-center p-md gap-md relative">
+<div class="w-24 h-24 rounded-lg overflow-hidden shrink-0 bg-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A macro studio shot of a high-performance electric mountain bike's gear system and frame. The image is rendered with incredible detail, showing the texture of the matte black finish and the precision-machined metal components. Electric purple light trails simulate speed and energy, emphasizing the technical excellence and visionary design of the product." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCj4kcpFjMms6-OlgZuZRq_hYzG7R9NLa4MoaltfhyPo0U1GuwBUDh4qne53ZjaWisXwVchzzWPwwL0ed4P2dQDqwKhJN1IBnvAZWWDEH4md8dCnROgDeQNQDpuQE2q_1L2lt3wcbU9t7eaNeh6VbM3cJH97A6qTM-Ri2z_5a9ioOifwN6zTgjlG9ic2Qs_IG3o5BVPQwj7WVUWNi9q89VwH5ZwroK1BFbrFUNDXrxGA7YaKDFlE_k27g"/>
+</div>
+<div class="flex-1 min-w-0 py-1">
+<div class="flex justify-between items-start">
+<span class="font-label-sm text-label-sm text-secondary-fixed-dim uppercase tracking-wider">Deportes</span>
+<span class="font-label-sm text-label-sm text-outline">3 días</span>
+</div>
+<h3 class="font-headline-md text-[18px] text-on-surface truncate mt-1">E-Bike Pro Trekker 2024</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-1">Pendiente de revisión de especificaciones.</p>
+<div class="flex gap-md mt-2">
+<button class="text-primary font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">edit</span> Editar
+                        </button>
+<button class="text-on-surface-variant font-label-md text-label-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">share</span> Publicar
+                        </button>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State Logic / Load More -->
+<button class="w-full py-4 rounded-xl border border-dashed border-outline-variant text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant/10 transition-colors">
+            Cargar borradores anteriores
+        </button>
+</main>
+<!-- Floating Action Button (FAB) - Suppression Logic applied: Only on Dashboard/Home. 
+         But since this is the "Drafts" control center, a "New Listing" FAB is highly relevant. -->
+<button class="fixed bottom-24 right-6 w-14 h-14 bg-primary-container text-on-primary-container rounded-2xl shadow-xl flex items-center justify-center active:scale-95 transition-transform z-40 border border-primary/20">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+<!-- Bottom Navigation Bar (Contextual) -->
+<nav class="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-xl border-t border-surface-variant/5 h-20 px-gutter flex items-center justify-between z-50 md:hidden">
+<div class="flex-1 flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-label-sm text-[10px]">IA Generator</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1 text-primary font-bold">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
+<span class="font-label-sm text-[10px]">Drafts</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-sm text-[10px]">Pricing</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-sm text-[10px]">Settings</span>
+</div>
+</nav>
+<!-- Micro-interaction Script -->
+<script src="./interactions.js"></script>
+</body></html>

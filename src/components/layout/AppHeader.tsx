@@ -7,14 +7,14 @@ import {
   Container,
   Stack,
   Toolbar,
-  Typography,
-  useScrollTrigger,
 } from "@mui/material";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 
 import { LanguageSwitcher } from "@/components/common/LanguageSwitcher";
+import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
 import { useLocale } from "@/lib/i18n";
-import { designTokens } from "@/styles/theme";
+import { landingColors } from "@/components/landing/landingStyles";
 
 interface NavLink {
   href: string;
@@ -22,26 +22,10 @@ interface NavLink {
   match: (pathname: string | null) => boolean;
 }
 
-/**
- * H3.5-B2. Header with two visual modes:
- *  - **transparent** (default, at the top of the page, while
- *    the dark hero is behind it): no background, white text and
- *    white nav pill, glassmorphic on hover.
- *  - **glass** (after the user scrolls past 24px): dark glass
- *    background (`rgba(11,16,38,0.72)`) with blur, a subtle
- *    bottom border, and the same white text.
- *
- * On inner pages (where the hero is not present), the header
- * still starts transparent and switches to glass on scroll.
- * The visual is consistent because the body background is
- * already `night.950` (see `globals.css`).
- */
 export function AppHeader() {
   const { messages } = useLocale();
-  const scrolled = useScrollTrigger({
-    disableHysteresis: true,
-    threshold: 24,
-  });
+  const pathname = usePathname();
+  const isLanding = pathname === "/";
 
   const links: NavLink[] = [
     {
@@ -71,51 +55,72 @@ export function AppHeader() {
   return (
     <AppBar
       position="sticky"
-      elevation={0}
       sx={{
-        // Glass on scroll, transparent at the top.
-        bgcolor: scrolled ? designTokens.surface.scrim : "transparent",
-        backdropFilter: scrolled ? "saturate(180%) blur(16px)" : "none",
-        borderBottom: scrolled ? 1 : 0,
-        borderColor: designTokens.surface.border,
-        transition: `background-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, backdrop-filter ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, border-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}`,
+        bgcolor: isLanding ? "rgba(11, 19, 38, 0.9)" : "rgba(250, 250, 251, 0.92)",
+        borderBottom: 1,
+        borderColor: isLanding ? landingColors.border : "rgba(15, 18, 36, 0.08)",
+        backdropFilter: "saturate(180%) blur(18px)",
+        boxShadow: isLanding ? "0 8px 30px rgba(0, 0, 0, 0.2)" : "0 8px 30px rgba(15, 18, 36, 0.04)",
       }}
     >
-      <Container maxWidth={false} sx={{ px: { xs: 2, sm: 3, md: 5 } }}>
+      <Container
+        maxWidth={false}
+        sx={{ width: "100%", maxWidth: 1680, px: { xs: 2, sm: 3.5, md: 5, lg: 7, xl: 8 } }}
+      >
         <Toolbar
           disableGutters
-          sx={{
-            gap: { xs: 1, sm: 2 },
-            minHeight: { xs: 56, md: 64 },
-            maxWidth: 1700,
-            mx: "auto",
-            width: "100%",
-          }}
+          sx={{ gap: { xs: 1, sm: 2, lg: 3 }, minHeight: { xs: 72, sm: 80, lg: 88 } }}
         >
-          <BrandMark />
+          <Box
+            component={NextLink}
+            href="/"
+            aria-label={`${messages.appName} home`}
+            sx={{ display: "inline-flex", minWidth: 0, textDecoration: "none", flexShrink: 0 }}
+          >
+            <Box sx={{ display: { xs: "inline-flex", sm: "none" } }}>
+              <MeruQuickLogo variant="icon" size={38} colorMode={isLanding ? "dark" : "light"} />
+            </Box>
+            <Box sx={{ display: { xs: "none", sm: "inline-flex" } }}>
+              <MeruQuickLogo variant="full" size={{ sm: 40, lg: 44 }} colorMode={isLanding ? "dark" : "light"} />
+            </Box>
+          </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Stack
             direction="row"
-            spacing={0.5}
+            spacing={1}
             sx={{
               display: { xs: "none", md: "flex" },
               alignItems: "center",
-              bgcolor: scrolled ? "transparent" : "rgba(255, 255, 255, 0.06)",
+              bgcolor: isLanding ? "rgba(255,255,255,0.035)" : "background.paper",
               border: 1,
-              borderColor: scrolled ? "transparent" : "rgba(255, 255, 255, 0.12)",
+              borderColor: isLanding ? landingColors.border : "divider",
               borderRadius: 999,
-              p: 0.5,
-              transition: `background-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}, border-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}`,
+              p: 0.625,
+              boxShadow: "0 1px 2px rgba(15, 18, 36, 0.03)",
             }}
           >
             {links.map((link) => (
-              <NavButton key={link.href} link={link} />
+              <NavButton key={link.href} link={link} dark={isLanding} />
             ))}
           </Stack>
           <Stack
             direction="row"
-            spacing={1}
-            sx={{ alignItems: "center", flexShrink: 0 }}
+            spacing={{ xs: 1, sm: 1.5, lg: 2 }}
+            sx={{
+              alignItems: "center",
+              flexShrink: 0,
+              minWidth: 0,
+              "& .MuiInputBase-root": {
+                minHeight: { xs: 44, sm: 44, lg: 46 },
+                fontSize: "0.9375rem",
+                ...(isLanding && {
+                  color: landingColors.text,
+                  bgcolor: "rgba(255,255,255,0.035)",
+                  "& fieldset": { borderColor: `${landingColors.borderStrong} !important` },
+                  "& .MuiSvgIcon-root": { color: landingColors.textMuted },
+                }),
+              },
+            }}
           >
             <LanguageSwitcher />
             <Button
@@ -123,10 +128,17 @@ export function AppHeader() {
               href="/login"
               variant="contained"
               color="primary"
-              size="small"
               sx={{
                 display: { xs: "none", sm: "inline-flex" },
-                fontWeight: 600,
+                minHeight: { sm: 44, lg: 46 },
+                px: { sm: 2.25, lg: 2.5 },
+                borderRadius: 999,
+                fontSize: { sm: "0.9375rem", lg: "1rem" },
+                ...(isLanding && {
+                  bgcolor: landingColors.primaryStrong,
+                  color: "#17003D",
+                  "&:hover": { bgcolor: landingColors.primary },
+                }),
               }}
             >
               {messages.nav.login}
@@ -135,16 +147,18 @@ export function AppHeader() {
               component={NextLink}
               href="/signup"
               variant="text"
-              size="small"
+              color="primary"
               sx={{
                 display: { xs: "inline-flex", sm: "none" },
+                minHeight: 42,
                 minWidth: 0,
-                px: 1.25,
-                color: "common.white",
-                "&:hover": {
-                  bgcolor: "rgba(255, 255, 255, 0.08)",
-                  color: "common.white",
-                },
+                px: 1.5,
+                borderRadius: 999,
+                fontSize: "0.875rem",
+                ...(isLanding && {
+                  color: landingColors.primary,
+                  "&:hover": { bgcolor: "rgba(208,188,255,0.08)" },
+                }),
               }}
             >
               {messages.nav.signup}
@@ -156,79 +170,28 @@ export function AppHeader() {
   );
 }
 
-function BrandMark() {
-  const { messages } = useLocale();
-  return (
-    <Stack
-      component={NextLink}
-      href="/"
-      direction="row"
-      spacing={1}
-      aria-label={`${messages.appName}`}
-      sx={{
-        alignItems: "center",
-        textDecoration: "none",
-        color: "common.white",
-        flexShrink: 0,
-        py: 0.5,
-      }}
-    >
-      <Box
-        aria-hidden
-        sx={{
-          width: 28,
-          height: 28,
-          borderRadius: "8px",
-          background: (theme) =>
-            `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.main} 100%)`,
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "common.white",
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: "-0.02em",
-          boxShadow: (theme) =>
-            `0 4px 12px ${theme.palette.primary.main}55`,
-        }}
-      >
-        M
-      </Box>
-      <Typography
-        component="span"
-        sx={{
-          fontSize: "0.95rem",
-          fontWeight: 700,
-          letterSpacing: "-0.01em",
-          color: "common.white",
-          display: { xs: "none", sm: "inline" },
-        }}
-      >
-        {messages.appName}
-      </Typography>
-    </Stack>
-  );
-}
-
-function NavButton({ link }: { link: NavLink }) {
+function NavButton({ link, dark }: { link: NavLink; dark: boolean }) {
   return (
     <Button
       component={NextLink}
       href={link.href}
       size="small"
+      color="primary"
       sx={{
         borderRadius: 999,
-        px: 1.5,
-        color: "rgba(255, 255, 255, 0.82)",
-        fontWeight: 500,
-        textTransform: "none",
+        minHeight: { md: 42, lg: 44 },
+        px: { md: 2.25, lg: 2.5 },
+        py: 0.875,
+        color: dark ? landingColors.textMuted : "text.secondary",
+        fontWeight: 600,
+        fontSize: { md: "0.9375rem", lg: "1rem" },
         "&:hover": {
-          bgcolor: "rgba(255, 255, 255, 0.08)",
-          color: "common.white",
+          bgcolor: dark ? "rgba(208,188,255,0.08)" : "grey.50",
+          color: dark ? landingColors.primary : "text.primary",
         },
         "&.active": {
-          color: "common.white",
-          bgcolor: "rgba(255, 255, 255, 0.10)",
+          color: "text.primary",
+          bgcolor: "grey.100",
         },
       }}
     >

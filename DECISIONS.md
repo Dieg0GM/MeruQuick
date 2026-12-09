@@ -1169,3 +1169,74 @@
   propuesta original de la IA.
 - **Estado:** 🟡 Pendiente de aprobación humana para arrancar
   H3.5-B. No se ha programado nada de B / C / D todavía.
+
+---
+
+## D-048 · El producto activo pertenece a la pestaña; el draft persistente requiere acción explícita
+
+- **Fecha:** 2026-08-03.
+- **Contexto:** El autoguardado del generador utilizaba
+  `localStorage["meruquick.generator.draft"]`. Como `localStorage`
+  se comparte por origen, una pestaña o ventana nueva restauraba el
+  producto anterior, incluyendo analysis y listing. Además, el
+  autoguardado y “guardar borrador” escribían la misma clave.
+- **Decisión:**
+  - El trabajo activo usa
+    `sessionStorage["meruquick.generator.activeDraft"]` con
+    `PersistedDraft` v1 y debounce de 400 ms.
+  - Un refresh de la misma pestaña restaura la sesión; una pestaña
+    nueva normal empieza limpia; las imágenes siguen en memoria.
+  - `localStorage["meruquick.generator.draft"]` se conserva como
+    snapshot heredado/persistente. No se carga automáticamente y se
+    ofrece una acción explícita de restauración que copia el valor a
+    la sesión sin borrar el original.
+  - `新しい商品を作成` limpia únicamente el producto y la sesión
+    activa. Conserva locale, preferencias y draft persistente.
+  - Añadir o eliminar imágenes invalida analysis/listing/errores;
+    reordenar las mismas imágenes no lo hace. Al iniciar análisis se
+    repite la invalidación para que un fallo nunca reviva el producto
+    anterior.
+- **Motivo:** El producto visible debe corresponder siempre al
+  conjunto actual de imágenes y cada pestaña necesita un espacio de
+  trabajo aislado, sin perder la recuperación explícita de datos
+  antiguos.
+- **Trade-offs:** No existe todavía una colección de múltiples
+  drafts y las imágenes no sobreviven al refresh. Duplicar pestaña
+  puede copiar inicialmente `sessionStorage` según el navegador,
+  aunque las sesiones divergen después.
+- **Validación:** Tests focalizados de persistencia y
+  `GeneratorContent`; lint y typecheck verdes.
+
+---
+
+## D-049 · Los fallos dobles de IA conservan ambos errores y un raw diagnóstico sanitizado
+
+- **Fecha:** 2026-08-03.
+- **Contexto:** Un análisis de fotografías de un reloj Seiko agotó
+  Gemini y OpenRouter. El wrapper reemplazó el error primario por
+  `"(see logs)"`; los providers convertían
+  `ParseAndValidateError` en `Error`, perdiendo stage, issues y paths
+  de Zod. Solo sobrevivía la longitud del raw, por lo que no fue
+  posible reconstruir el campo defectuoso.
+- **Decisión:**
+  - `runWithFallback` captura el fallo del fallback antes de que
+    escape y crea `FallbackExhaustedError` con `primaryError` y
+    `fallbackError` reales, providers/modelos, latencias,
+    `primaryErrorMessage` y reason final.
+  - `ParseAndValidateError` conserva `stage`, `context`, issues
+    `{path,message}`, `rawLength` y `rawPreview`.
+  - Gemini y OpenRouter propagan el error tipado y registran una
+    línea JSON `[ai-parse-error]` con provider, operation, stage,
+    context, issues, rawLength y rawPreview.
+  - `rawPreview` se limita a 1.000 caracteres y redacta API keys,
+    Authorization/Bearer, tokens, secrets, data URLs y secuencias
+    base64 largas. El raw completo no se muestra al usuario.
+  - `analyzeResultSchema` permanece estricto. No se normalizan aún
+    enums, strings/arrays, nulls ni confidences.
+- **Motivo:** Primero hay que capturar un fixture real y el path
+  exacto antes de decidir cualquier normalización. La observabilidad
+  no debe rebajar el contrato ni exponer secretos.
+- **Validación:** Tests para doble fallo, cinco clases de mismatch
+  Zod y sanitización; 43/43 tests focalizados, lint sin errores y
+  typecheck sin errores. Cero llamadas reales de IA durante la
+  corrección.

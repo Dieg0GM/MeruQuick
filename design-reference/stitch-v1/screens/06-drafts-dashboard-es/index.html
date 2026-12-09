@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Borradores | MeruQuick</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./styles.css">
+<script src="./tailwind.config.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="bg-background/80 backdrop-blur-xl docked full-width top-0 sticky z-50 shadow-[0_0_24px_rgba(208,188,255,0.1)] border-b border-surface-variant/10">
+<div class="flex justify-between items-center w-full px-gutter max-w-container-max mx-auto h-16">
+<div class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</div>
+<div class="hidden md:flex items-center gap-lg">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">AI Generator</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-label-md text-label-md" href="#">Drafts</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Pricing</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 font-label-md text-label-md" href="#">Settings</a>
+</div>
+<div class="flex items-center gap-md">
+<button class="hidden md:block px-md py-sm bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg hover:brightness-110 active:scale-95 transition-all duration-100">
+                    Create Listing
+                </button>
+<div class="w-8 h-8 rounded-full bg-surface-variant overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a user, looking towards the camera with a friendly expression. The lighting is soft and studio-quality, with a subtle purple backlight that aligns with the AI-driven tech aesthetic of MeruQuick. The background is a clean, dark obsidian tone that emphasizes the crisp detail of the person's features." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZhnkNYV_zorcaj98Y8PLRo8Q4aeE4KOGSdN5G8YDcYfU3TT4eiRHQWrlFH27nsBh6WDdf_LM_7i6qQYu_ylMCLcfjHnhYKKztwz7MqC4s4AD9kLEon0zGIetmR9EOY3DD1amlNnayHTf_e8ppmE2vsTsks_VZomteRq6OzNnt2T1nI-RKrcU1MF83iJPJcTtnATzc-3cdyMY4Lxl8egesP0TGhcPyc5LTfpk3u4EvzPw2b5YzvFKdMA"/>
+</div>
+</div>
+</div>
+</nav>
+<main class="flex-grow px-gutter py-xl max-w-container-max mx-auto w-full">
+<!-- Header & Stats -->
+<header class="mb-xl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-background mb-sm">Panel de Borradores</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Gestiona y perfecciona tus anuncios generados por IA antes de publicarlos.</p>
+</div>
+<div class="flex gap-md">
+<div class="glass-card px-md py-sm rounded-xl flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">draft</span>
+<div>
+<p class="text-xs text-on-surface-variant uppercase tracking-wider font-bold">Total</p>
+<p class="font-headline-md text-headline-md text-primary">12</p>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Filters & Search -->
+<section class="mb-lg flex flex-col md:flex-row gap-md items-center">
+<div class="relative w-full md:max-w-md group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-surface-container rounded-xl border border-outline-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-on-surface transition-all" placeholder="Buscar en borradores..." type="text"/>
+</div>
+<div class="flex items-center gap-sm overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+<button class="flex items-center gap-xs px-md py-2 bg-primary text-on-primary rounded-full font-label-md text-label-md whitespace-nowrap">
+                    Todos
+                </button>
+<button class="flex items-center gap-xs px-md py-2 bg-surface-container-high text-on-surface-variant hover:bg-surface-variant rounded-full font-label-md text-label-md transition-colors whitespace-nowrap">
+                    Inmuebles
+                </button>
+<button class="flex items-center gap-xs px-md py-2 bg-surface-container-high text-on-surface-variant hover:bg-surface-variant rounded-full font-label-md text-label-md transition-colors whitespace-nowrap">
+                    Vehículos
+                </button>
+<button class="flex items-center gap-xs px-md py-2 bg-surface-container-high text-on-surface-variant hover:bg-surface-variant rounded-full font-label-md text-label-md transition-colors whitespace-nowrap">
+                    Electrónica
+                </button>
+<div class="h-6 w-[1px] bg-outline-variant mx-xs"></div>
+<button class="flex items-center gap-xs px-md py-2 bg-surface-container-high text-on-surface-variant hover:bg-surface-variant rounded-full font-label-md text-label-md transition-colors whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+                    Filtros
+                </button>
+</div>
+</section>
+<!-- Grid Container -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-lg" id="drafts-grid">
+<!-- Draft Card 1 -->
+<div class="glass-card rounded-xl overflow-hidden group hover:ai-glow transition-all duration-300 flex flex-col border-t-2 border-t-transparent hover:border-t-primary">
+<div class="relative h-48 w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A sleek, modern minimalist apartment interior with floor-to-ceiling windows showing a futuristic city skyline at dusk. The interior lighting is warm, contrasting with the cool blue and purple tones of the exterior. The furniture is high-end and contemporary, reflecting a premium lifestyle aesthetic consistent with MeruQuick's branding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhBJ29Qf7YzOcDE-1oAq8n_XFfmza9jCvIeFtXwVzolquVNyWsNOfEhKOtcQG3j4KEh4ij9cRhSVa5as1_wm4dK7kTbpOyWe23bJiS897bEfmsNLpYD6Mj_MLYaRNMRNNuctTTRXCaMiy-wZOH9R_m5RejssV4c42B3jRSIDQ3HKE7nwOOTKkRLR7kcJu_l7p_B3ZjLYBU-2XVGWvxviJZSpTX9bcCIuM1t2iuo8_2doEy4dqN2JDEtQ"/>
+<div class="absolute top-3 left-3 px-2 py-1 bg-background/60 backdrop-blur-md rounded-lg text-[10px] font-bold text-primary uppercase">Inmuebles</div>
+<button class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center bg-background/60 backdrop-blur-md rounded-full text-on-surface hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<h3 class="font-headline-md text-[18px] text-on-surface mb-xs line-clamp-1">Penthouse Moderno - Vista Sur</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md line-clamp-2">Propiedad de lujo con acabados de mármol y sistema de domótica avanzado...</p>
+<div class="mt-auto pt-md flex items-center justify-between border-t border-outline-variant/30">
+<span class="text-primary font-bold text-lg">$450,000</span>
+<span class="text-[12px] text-on-surface-variant">Hace 2 horas</span>
+</div>
+<button class="mt-md w-full py-2 bg-surface-variant text-primary font-label-md text-label-md rounded-lg border border-primary/20 hover:bg-primary hover:text-on-primary transition-all">
+                        Continuar Editando
+                    </button>
+</div>
+</div>
+<!-- Draft Card 2 -->
+<div class="glass-card rounded-xl overflow-hidden group hover:ai-glow transition-all duration-300 flex flex-col border-t-2 border-t-transparent hover:border-t-primary">
+<div class="relative h-48 w-full overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A high-performance electric sports car in a metallic obsidian finish, parked inside a brightly lit, high-tech garage with neon purple accents. The lighting highlights the aerodynamic curves of the vehicle, creating a sense of speed and luxury. The environment is clean and professional, matching the sophisticated tone of the MeruQuick platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRz_N44TIKQnfQc-n5R_5ddXEBOApthgDowF-uk1tXuPpCL69SCljce1t_c-Ioexny5b1NYIj5iagn4wY2TkToUqZ9IURjOgXhQtL-2IfmLkikxhgCPYUIMKVwcEPnpIPfZ_p5ni_U7hWXZ1MJR3NNKAI5harIOAFWQmkFI6yKLGD9ovv14mU4dUuVc7cNEjBjdkGGlUfiJh8Pnyx_wDi8-2yE9BGUjrwWwb7dS49AVyNTCMd9wq8Fvg"/>
+<div class="absolute top-3 left-3 px-2 py-1 bg-background/60 backdrop-blur-md rounded-lg text-[10px] font-bold text-primary uppercase">Vehículos</div>
+<button class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center bg-background/60 backdrop-blur-md rounded-full text-on-surface hover:text-error transition-colors">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+</button>
+</div>
+<div class="p-md flex flex-col flex-grow">
+<h3 class="font-headline-md text-[18px] text-on-surface mb-xs line-clamp-1">Tesla Model S Plaid 2024</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-md line-clamp-2">Seminuevo, único dueño. Incluye paquete de conducción autónoma...</p>
+<div class="mt-auto pt-md flex items-center justify-between border-t border-outline-variant/30">
+<span class="text-primary font-bold text-lg">$89,900</span>
+<span class="text-[12px] text-on-surface-variant">Ayer</span>
+</div>
+<button class="mt-md w-full py-2 bg-surface-variant text-primary font-label-md text-label-md rounded-lg border border-primary/20 hover:bg-primary hover:text-on-primary transition-all">
+                        Continuar Editando
+                    </button>
+</div>
+</div>
+<!-- Loading State Placeholder -->
+<div class="glass-card rounded-xl overflow-hidden flex flex-col border border-outline-variant/20 animate-pulse">
+<div class="h-48 w-full shimmer"></div>
+<div class="p-md flex flex-col gap-sm">
+<div class="h-6 w-3/4 shimmer rounded"></div>
+<div class="h-4 w-full shimmer rounded"></div>
+<div class="h-4 w-2/3 shimmer rounded"></div>
+<div class="mt-md pt-md border-t border-outline-variant/30 flex justify-between">
+<div class="h-6 w-1/4 shimmer rounded"></div>
+<div class="h-4 w-1/4 shimmer rounded"></div>
+</div>
+</div>
+</div>
+<!-- Empty State Concept (Hidden by default, triggered by JS) -->
+<div class="hidden col-span-full py-xl flex flex-col items-center justify-center text-center" id="empty-state">
+<div class="w-24 h-24 bg-surface-container-high rounded-full flex items-center justify-center mb-lg">
+<span class="material-symbols-outlined text-[48px] text-on-surface-variant">folder_off</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-sm">Sin borradores guardados</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-sm mb-lg">No tienes ninguna publicación pendiente. ¡Crea tu primer anuncio optimizado con nuestra IA!</p>
+<button class="px-xl py-3 bg-primary text-on-primary rounded-xl font-bold hover:brightness-110 active:scale-95 transition-all">
+                    Generar Nuevo Anuncio
+                </button>
+</div>
+</div>
+<!-- Pagination Simulation -->
+<div class="mt-xl flex justify-center items-center gap-sm">
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg bg-primary text-on-primary font-bold">1</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors">2</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors">3</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-surface-variant/5 mt-xl">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-lg px-gutter py-xl max-w-container-max mx-auto">
+<div class="col-span-2 md:col-span-1">
+<div class="font-headline-sm text-headline-sm font-bold text-primary mb-md">MeruQuick</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant pr-lg">Potenciando tus ventas con la inteligencia artificial más avanzada del mercado.</p>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold mb-md uppercase tracking-widest">Producto</h4>
+<div class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Funcionalidades</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Precios</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Borradores</a>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold mb-md uppercase tracking-widest">Soporte</h4>
+<div class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Centro de Ayuda</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Guías</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Contacto</a>
+</div>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface font-bold mb-md uppercase tracking-widest">Legal</h4>
+<div class="flex flex-col gap-sm">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacidad</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Términos</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Cookies</a>
+</div>
+</div>
+</div>
+<div class="max-w-container-max mx-auto px-gutter py-md border-t border-outline-variant/10 flex justify-between items-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2024 MeruQuick. Powered by AI.</p>
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">language</span>
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">share</span>
+</div>
+</div>
+</footer>
+<script src="./interactions.js"></script>
+</body></html>

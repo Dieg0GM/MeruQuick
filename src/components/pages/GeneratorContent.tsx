@@ -7,11 +7,16 @@ import {
   Box,
   Button,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ErrorState } from "@/components/common/ErrorState";
 import { IconBadge } from "@/components/common/IconBadge";
@@ -23,6 +28,8 @@ import { ImageGallery } from "@/components/generator/ImageGallery";
 import { ImageUploader, type UploadedImage } from "@/components/generator/ImageUploader";
 import { LanguageSelector, type OutputLanguage } from "@/components/generator/LanguageSelector";
 import { ListingPreview } from "@/components/generator/ListingPreview";
+import { buildDescription, type TemplateId } from "@/lib/generator/descriptionTemplates";
+import { getUserPlan } from "@/lib/generator/userPlan";
 import { readFileAsDataUrl } from "@/lib/images/readAsDataUrl";
 import { MarketplaceProfileSelector } from "@/components/generator/MarketplaceProfileSelector";
 import { ProductForm } from "@/components/generator/ProductForm";
@@ -33,13 +40,16 @@ import { useAnalyzeFlow } from "@/features/generator/useAnalyzeFlow";
 import { useGenerateFlow } from "@/features/generator/useGenerateFlow";
 import { useRegenerateFlow } from "@/features/generator/useRegenerateFlow";
 import {
-  clearDraft,
+  clearActiveDraft,
+  readActiveDraft,
   readDraft,
+  writeActiveDraft,
   writeDraft,
   type PersistedDraft,
 } from "@/lib/draft/persistence";
 import { useLocale } from "@/lib/i18n";
-import { isMarketplaceProfileId } from "@/lib/marketplaces/profiles";
+import { getByDotKey } from "@/lib/i18n/dotKey";
+import { getMarketplaceProfile, isMarketplaceProfileId } from "@/lib/marketplaces/profiles";
 import type { AnalyzeResult } from "@/schemas/ai-analysis";
 import type {
   ListingResult,
@@ -51,6 +61,21 @@ const DEFAULT_STYLE: Style = "standard";
 const DEFAULT_LANGUAGE: OutputLanguage = "ja";
 const DEFAULT_MARKETPLACE = "generic";
 
+const TEMPLATE_FREE_SESSION_KEY = "meruquick.template.free.used";
+
+function withConditionDetail(
+  analysis: AnalyzeResult,
+  conditionDetail: string | undefined,
+) {
+  return {
+    ...analysis,
+    detectedProduct: {
+      ...analysis.detectedProduct,
+      conditionDetail,
+    },
+  };
+}
+
 function buildDraftSnapshot(args: {
   formData: ProductFormData;
   analysis: AnalyzeResult | null;
@@ -58,6 +83,8 @@ function buildDraftSnapshot(args: {
   style: Style;
   language: string;
   marketplaceProfile: string;
+  selectedTemplateId?: string;
+  templateAnswers?: Record<string, string>;
 }): PersistedDraft {
   return {
     version: 1,
@@ -68,7 +95,17 @@ function buildDraftSnapshot(args: {
     language: args.language,
     marketplaceProfile: args.marketplaceProfile,
     updatedAt: new Date().toISOString(),
+    selectedTemplateId: args.selectedTemplateId,
+    templateAnswers: args.templateAnswers,
   };
+}
+
+function hasMeaningfulWork(
+  formData: ProductFormData,
+  analysis: AnalyzeResult | null,
+  listing: ListingResult | null,
+): boolean {
+  return Object.keys(formData).length > 0 || analysis !== null || listing !== null;
 }
 
 export function GeneratorContent() {
@@ -77,18 +114,14 @@ export function GeneratorContent() {
   const generateFlow = useGenerateFlow();
   const regenerateFlow = useRegenerateFlow();
 
-  // ---- Image list (in-memory only, not persisted) ----
   const [images, setImages] = useState<UploadedImage[]>([]);
-  // Release blob URLs when images are removed/unmounted.
   useEffect(() => {
     return () => {
       for (const img of images) URL.revokeObjectURL(img.previewUrl);
     };
-    // We only want to revoke on unmount, not on every change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ---- Persisted draft state ----
   const [formData, setFormData] = useState<ProductFormData>({});
   const [analysis, setAnalysis] = useState<AnalyzeResult | null>(null);
   const [listing, setListing] = useState<ListingResult | null>(null);
@@ -101,14 +134,26 @@ export function GeneratorContent() {
     "title" | "description" | "keywords" | null
   >(null);
   const [snackOpen, setSnackOpen] = useState(false);
+  const [formResetVersion, setFormResetVersion] = useState(0);
+  const [hasLegacyDraft, setHasLegacyDraft] = useState(false);
+  const skipNextActivePersistRef = useRef(false);
 
-  // ---- Restore from localStorage on mount ----
+  const [selectedTemplateId, setSelectedTemplateId] = useState<TemplateId | null>(null);
+  const [templateAnswers, setTemplateAnswers] = useState<Record<string, string>>({});
+  const [templatePreview, setTemplatePreview] = useState<string | null>(null);
+  const [templateFreeUsed, setTemplateFreeUsed] = useState<boolean>(false);
+  const [templateConfirmOpen, setTemplateConfirmOpen] = useState(false);
+
+  const userPlan = useMemo(() => getUserPlan(), []);
+
+  const canUseTemplate = userPlan === "standard" || !templateFreeUsed;
+
   useEffect(() => {
-    const draft = readDraft();
-    if (!draft) return;
-    // Standard localStorage-restore pattern. Each setState is
-    // necessary; the rule is overzealous for one-time hydration.
+    const draft = readActiveDraft();
     /* eslint-disable react-hooks/set-state-in-effect */
+    setHasLegacyDraft(readDraft() !== null);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    if (!draft) return;
     setFormData(draft.formData);
     setAnalysis(draft.analysis);
     setListing(draft.listing);
@@ -119,38 +164,167 @@ export function GeneratorContent() {
         ? draft.marketplaceProfile
         : DEFAULT_MARKETPLACE,
     );
+    if (draft.selectedTemplateId) {
+      setSelectedTemplateId(draft.selectedTemplateId as TemplateId);
+    }
+    if (draft.templateAnswers) {
+      setTemplateAnswers(draft.templateAnswers);
+    }
+    setFormResetVersion((version) => version + 1);
+  }, []);
+
+  useEffect(() => {
+    const handle = window.setTimeout(() => {
+      if (skipNextActivePersistRef.current) {
+        skipNextActivePersistRef.current = false;
+        clearActiveDraft();
+        return;
+      }
+      const snapshot = buildDraftSnapshot({
+        formData,
+        analysis,
+        listing,
+        style,
+        language,
+        marketplaceProfile,
+        selectedTemplateId: selectedTemplateId ?? undefined,
+        templateAnswers,
+      });
+      writeActiveDraft(snapshot);
+    }, 400);
+    return () => window.clearTimeout(handle);
+  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, formResetVersion]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stored = localStorage.getItem(TEMPLATE_FREE_SESSION_KEY);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (stored === "1") setTemplateFreeUsed(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  // ---- Auto-persist on any state change (debounced) ----
-  useEffect(() => {
-    const handle = window.setTimeout(() => {
-      writeDraft(
-        buildDraftSnapshot({
-          formData,
-          analysis,
-          listing,
-          style,
-          language,
-          marketplaceProfile,
-        }),
-      );
-    }, 400);
-    return () => window.clearTimeout(handle);
-  }, [formData, analysis, listing, style, language, marketplaceProfile]);
+  const updateTemplatePreview = useCallback(
+    (templateId: TemplateId, answers: Record<string, string>, product: AnalyzeResult["detectedProduct"], fd: ProductFormData) => {
+      const profile = getMarketplaceProfile(marketplaceProfile);
+      const preview = buildDescription(templateId, {
+        product,
+        formData: fd,
+        answers,
+        profile,
+      });
+      setTemplatePreview(preview);
+    },
+    [marketplaceProfile],
+  );
 
-  // ---- Image handlers ----
+  // Recalculate template preview when relevant state changes after restoring from draft
+  useEffect(() => {
+    if (selectedTemplateId && analysis) {
+      /* eslint-disable react-hooks/set-state-in-effect */
+      updateTemplatePreview(selectedTemplateId, templateAnswers, analysis.detectedProduct, formData);
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
+  }, [selectedTemplateId, templateAnswers, analysis, formData, updateTemplatePreview]);
+
+  const applyTemplate = useCallback(
+    (generatedDescription: string) => {
+      if (!listing) return;
+      setListing({
+        ...listing,
+        description: generatedDescription,
+      } as ListingResult);
+      setSelectedTemplateId(null);
+      setTemplateAnswers({});
+      setTemplatePreview(null);
+      if (userPlan === "free" && !templateFreeUsed) {
+        setTemplateFreeUsed(true);
+        if (typeof window !== "undefined") {
+          localStorage.setItem(TEMPLATE_FREE_SESSION_KEY, "1");
+        }
+      }
+      setTemplateConfirmOpen(false);
+    },
+    [listing, userPlan, templateFreeUsed],
+  );
+
+  const handleTemplateChange = useCallback(
+    (id: TemplateId | null) => {
+      setSelectedTemplateId(id);
+      setTemplateAnswers({});
+      setTemplatePreview(null);
+      if (id && analysis) {
+        updateTemplatePreview(id, {}, analysis.detectedProduct, formData);
+      }
+    },
+    [analysis, formData, updateTemplatePreview],
+  );
+
+  const handleTemplateAnswerChange = useCallback(
+    (questionId: string, value: string) => {
+      const next = { ...templateAnswers, [questionId]: value };
+      setTemplateAnswers(next);
+      if (selectedTemplateId && analysis) {
+        updateTemplatePreview(selectedTemplateId, next, analysis.detectedProduct, formData);
+      }
+    },
+    [templateAnswers, selectedTemplateId, analysis, formData, updateTemplatePreview],
+  );
+
+  const handleApplyTemplate = useCallback(() => {
+    if (!selectedTemplateId || !listing || !analysis) return;
+    if (!canUseTemplate) return;
+
+    const profile = getMarketplaceProfile(marketplaceProfile);
+    const generated = templatePreview ?? buildDescription(selectedTemplateId, {
+      product: analysis.detectedProduct,
+      formData,
+      answers: templateAnswers,
+      profile,
+    });
+
+    const edited = listing.description.trim().length > 0;
+
+    if (edited) {
+      setTemplateConfirmOpen(true);
+      return;
+    }
+
+    applyTemplate(generated);
+  }, [selectedTemplateId, listing, analysis, canUseTemplate, templatePreview, formData, templateAnswers, marketplaceProfile, applyTemplate]);
+
+  const handleTemplateConfirmYes = useCallback(() => {
+    if (!selectedTemplateId || !listing || !analysis) return;
+    const profile = getMarketplaceProfile(marketplaceProfile);
+    const generated = templatePreview ?? buildDescription(selectedTemplateId, {
+      product: analysis.detectedProduct,
+      formData,
+      answers: templateAnswers,
+      profile,
+    });
+    applyTemplate(generated);
+  }, [selectedTemplateId, listing, analysis, templatePreview, formData, templateAnswers, marketplaceProfile, applyTemplate]);
+
   const handleAddImages = useCallback((next: UploadedImage[]) => {
+    setAnalysis(null);
+    setListing(null);
+    analyzeFlow.reset();
+    generateFlow.reset();
+    regenerateFlow.reset();
     setImages((prev) => [...prev, ...next]);
-  }, []);
+  }, [analyzeFlow, generateFlow, regenerateFlow]);
 
   const handleRemoveImage = useCallback((id: string) => {
+    setAnalysis(null);
+    setListing(null);
+    analyzeFlow.reset();
+    generateFlow.reset();
+    regenerateFlow.reset();
     setImages((prev) => {
       const target = prev.find((i) => i.id === id);
       if (target) URL.revokeObjectURL(target.previewUrl);
       return prev.filter((i) => i.id !== id);
     });
-  }, []);
+  }, [analyzeFlow, generateFlow, regenerateFlow]);
 
   const handleMoveImage = useCallback(
     (id: string, direction: "up" | "down") => {
@@ -170,14 +344,13 @@ export function GeneratorContent() {
     [],
   );
 
-  // ---- Analyze ----
   const handleAnalyze = useCallback(async () => {
     if (images.length === 0) return;
-    // Fase 3 (no Supabase): the server cannot read blob: URLs
-    // because they are scoped to the browser that created them.
-    // Convert each File to a data: URL so the server's
-    // loadImage can resolve it. Replaced in Fase 4 by a direct
-    // upload to Storage (D-023, D-031).
+    setAnalysis(null);
+    setListing(null);
+    analyzeFlow.reset();
+    generateFlow.reset();
+    regenerateFlow.reset();
     const storagePaths = await Promise.all(
       images.map((i) => readFileAsDataUrl(i.file)),
     );
@@ -190,27 +363,25 @@ export function GeneratorContent() {
       setAnalysis(result);
       setListing(null);
     }
-  }, [analyzeFlow, images, formData, marketplaceProfile]);
+  }, [analyzeFlow, generateFlow, images, formData, marketplaceProfile, regenerateFlow]);
 
-  // ---- Generate ----
   const handleGenerate = useCallback(async () => {
     if (!analysis) return;
     const result = await generateFlow.run({
-      analysis,
+      analysis: withConditionDetail(analysis, formData.conditionDetail),
       style,
       language,
       marketplaceProfile,
     });
     if (result) setListing(result);
-  }, [analysis, generateFlow, style, language, marketplaceProfile]);
+  }, [analysis, formData.conditionDetail, generateFlow, style, language, marketplaceProfile]);
 
-  // ---- Regenerate ----
   const handleRegenerate = useCallback(
     async (target: "title" | "description" | "keywords" | "all") => {
       if (!analysis || !listing) return;
       setRegenTarget(target === "all" ? null : target);
       const result = await regenerateFlow.run({
-        analysis,
+        analysis: withConditionDetail(analysis, formData.conditionDetail),
         currentListing: listing,
         target,
         style,
@@ -220,13 +391,17 @@ export function GeneratorContent() {
       if (result) setListing(result);
       setRegenTarget(null);
     },
-    [analysis, listing, regenerateFlow, style, language, marketplaceProfile],
+    [analysis, formData.conditionDetail, listing, regenerateFlow, style, language, marketplaceProfile],
   );
 
-  // ---- Clear all ----
-  const handleClear = useCallback(() => {
-    if (typeof window !== "undefined") {
-      const ok = window.confirm(messages.generator.confirmClear);
+  const handleNewProduct = useCallback(() => {
+    if (
+      typeof window !== "undefined" &&
+      (images.length > 0 || hasMeaningfulWork(formData, analysis, listing))
+    ) {
+      const ok = window.confirm(
+        `${messages.generator.confirmNewProduct}\n${messages.generator.newProductIrreversible}`,
+      );
       if (!ok) return;
     }
     for (const img of images) URL.revokeObjectURL(img.previewUrl);
@@ -234,13 +409,46 @@ export function GeneratorContent() {
     setFormData({});
     setAnalysis(null);
     setListing(null);
-    setStyle(DEFAULT_STYLE);
-    setLanguage(DEFAULT_LANGUAGE);
-    setMarketplaceProfile(DEFAULT_MARKETPLACE);
-    clearDraft();
-  }, [images, messages.generator.confirmClear]);
+    setSelectedTemplateId(null);
+    setTemplateAnswers({});
+    setTemplatePreview(null);
+    analyzeFlow.reset();
+    generateFlow.reset();
+    regenerateFlow.reset();
+    skipNextActivePersistRef.current = true;
+    setFormResetVersion((version) => version + 1);
+    clearActiveDraft();
+  }, [analysis, analyzeFlow, formData, generateFlow, images, listing, messages.generator.confirmNewProduct, messages.generator.newProductIrreversible, regenerateFlow]);
 
-  // ---- Save draft (manual trigger) ----
+  const handleRestoreLegacyDraft = useCallback(() => {
+    const draft = readDraft();
+    if (!draft) {
+      setHasLegacyDraft(false);
+      return;
+    }
+    setFormData(draft.formData);
+    setAnalysis(draft.analysis);
+    setListing(draft.listing);
+    setStyle(draft.style);
+    setLanguage(draft.language);
+    setMarketplaceProfile(
+      isMarketplaceProfileId(draft.marketplaceProfile)
+        ? draft.marketplaceProfile
+        : DEFAULT_MARKETPLACE,
+    );
+    if (draft.selectedTemplateId) {
+      setSelectedTemplateId(draft.selectedTemplateId as TemplateId);
+    }
+    if (draft.templateAnswers) {
+      setTemplateAnswers(draft.templateAnswers);
+    }
+    analyzeFlow.reset();
+    generateFlow.reset();
+    regenerateFlow.reset();
+    setFormResetVersion((version) => version + 1);
+    writeActiveDraft(draft);
+  }, [analyzeFlow, generateFlow, regenerateFlow]);
+
   const handleSaveDraft = useCallback(() => {
     writeDraft(
       buildDraftSnapshot({
@@ -250,10 +458,12 @@ export function GeneratorContent() {
         style,
         language,
         marketplaceProfile,
+        selectedTemplateId: selectedTemplateId ?? undefined,
+        templateAnswers,
       }),
     );
     setSnackOpen(true);
-  }, [formData, analysis, listing, style, language, marketplaceProfile]);
+  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers]);
 
   const analyzing = analyzeFlow.status === "loading";
   const generating = generateFlow.status === "loading";
@@ -270,43 +480,58 @@ export function GeneratorContent() {
   );
 
   return (
-    <PageContainer maxWidth="lg">
+    <PageContainer size="wide">
       <PageHeader
+        scale="large"
         eyebrow={messages.generator.pageEyebrow}
         title={messages.nav.generator}
         description={messages.generator.pageDescription}
         actions={
-          <Button
-            variant="outlined"
-            color="primary"
-            size="small"
-            onClick={handleClear}
-            disabled={analyzing || generating}
-          >
-            {messages.generator.clearAll}
-          </Button>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+            {hasLegacyDraft ? (
+              <Button
+                variant="text"
+                color="primary"
+                size="small"
+                onClick={handleRestoreLegacyDraft}
+                disabled={analyzing || generating}
+              >
+                {messages.generator.restoreLegacyDraft}
+              </Button>
+            ) : null}
+            <Button
+              variant="outlined"
+              color="primary"
+              size="small"
+              onClick={handleNewProduct}
+              disabled={analyzing || generating}
+            >
+              {messages.generator.newProduct}
+            </Button>
+          </Stack>
         }
       />
 
       <Box
         sx={{
           display: "grid",
-          gap: 3,
-          gridTemplateColumns: { xs: "1fr", md: "minmax(0, 5fr) minmax(0, 7fr)" },
+          gap: { xs: 3, lg: 4 },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 0.9fr) minmax(0, 1.1fr)" },
         }}
       >
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={{ minWidth: 0 }}>
           <Section
+            scale="large"
             eyebrow={messages.generator.imagesEyebrow}
             title={messages.generator.imagesTitle}
             description={messages.generator.imagesDescription}
             actions={
-              <IconBadge tone="primary" size="sm" shape="rounded">
-                <PhotoLibraryRoundedIcon sx={{ fontSize: 16 }} />
+              <IconBadge tone="primary" size="md" shape="rounded">
+                <PhotoLibraryRoundedIcon sx={{ fontSize: 20 }} />
               </IconBadge>
             }
           >
-            <Stack spacing={2.5}>
+            <Stack spacing={3}>
               <ImageUploader
                 images={images}
                 onAdd={handleAddImages}
@@ -349,7 +574,9 @@ export function GeneratorContent() {
               {analyzeFlow.error ? (
                 <ErrorState
                   message={
-                    analyzeFlow.error || messages.generator.errorAnalyze
+                    (getByDotKey(messages.generator, analyzeFlow.error) as string | undefined)
+                    ?? analyzeFlow.error
+                    ?? messages.generator.errorAnalyze
                   }
                   onRetry={handleAnalyze}
                 />
@@ -358,6 +585,7 @@ export function GeneratorContent() {
           </Section>
 
           <Section
+            scale="large"
             eyebrow={messages.generator.formEyebrow}
             title={messages.generator.formTitle}
             description={messages.generator.formDescription}
@@ -366,19 +594,22 @@ export function GeneratorContent() {
               defaultValues={formData}
               onChange={setFormData}
               disabled={analyzing || generating}
+              analysis={analysis}
+              resetVersion={formResetVersion}
             />
           </Section>
         </Stack>
 
-        <Stack spacing={3}>
+        <Stack spacing={3} sx={{ minWidth: 0 }}>
           <Section
+            scale="large"
             eyebrow={messages.generator.detectedEyebrow}
             title={messages.generator.detectedTitle}
             description={messages.generator.detectedDescription}
             actions={
               analysis ? (
-                <IconBadge tone="success" size="sm">
-                  <ImageSearchRoundedIcon sx={{ fontSize: 14 }} />
+                <IconBadge tone="success" size="md">
+                  <ImageSearchRoundedIcon sx={{ fontSize: 20 }} />
                 </IconBadge>
               ) : null
             }
@@ -389,7 +620,7 @@ export function GeneratorContent() {
                 size={28}
               />
             ) : analysis ? (
-              <Stack spacing={2.5}>
+              <Stack spacing={3}>
                 <DetectedProductEditor
                   value={analysis.detectedProduct}
                   onChange={(next) =>
@@ -405,6 +636,7 @@ export function GeneratorContent() {
           </Section>
 
           <Section
+            scale="large"
             eyebrow={messages.generator.listingEyebrow}
             title={messages.generator.listingTitle}
             description={messages.generator.listingDescription}
@@ -428,7 +660,7 @@ export function GeneratorContent() {
               </Stack>
             }
           >
-            <Stack spacing={2.5}>
+            <Stack spacing={3}>
               {generating ? (
                 <LoadingState
                   label={messages.generator.generating}
@@ -442,6 +674,13 @@ export function GeneratorContent() {
                   onRegenerateDescription={() => handleRegenerate("description")}
                   onRegenerateKeywords={() => handleRegenerate("keywords")}
                   regeneratingTarget={regenerating ? regenTarget : null}
+                  selectedTemplateId={selectedTemplateId}
+                  templateAnswers={templateAnswers}
+                  templatePreview={templatePreview}
+                  onTemplateChange={handleTemplateChange}
+                  onTemplateAnswerChange={handleTemplateAnswerChange}
+                  onApplyTemplate={handleApplyTemplate}
+                  templateDisabled={!canUseTemplate}
                 />
               ) : (
                 <EmptyListing messages={messages} />
@@ -510,6 +749,34 @@ export function GeneratorContent() {
         </Stack>
       </Box>
 
+      <Dialog
+        open={templateConfirmOpen}
+        onClose={() => setTemplateConfirmOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          {messages.generator.templateConfirmReplace}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            {messages.generator.templateConfirmReplaceBody}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTemplateConfirmOpen(false)}>
+            {messages.generator.templateConfirmNo}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleTemplateConfirmYes}
+          >
+            {messages.generator.templateConfirmYes}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
       <Snackbar
         open={snackOpen}
         autoHideDuration={2400}
@@ -537,9 +804,9 @@ function EmptyAnalysis({
       }}
     >
       <IconBadge tone="primary" size="lg" shape="circle">
-        <ImageSearchRoundedIcon sx={{ fontSize: 22 }} />
+        <ImageSearchRoundedIcon sx={{ fontSize: 28 }} />
       </IconBadge>
-      <Stack spacing={0.5} sx={{ maxWidth: 360, alignItems: "center" }}>
+      <Stack spacing={0.75} sx={{ maxWidth: 440, alignItems: "center" }}>
         <Typography variant="body1" sx={{ fontWeight: 600, color: "text.primary" }}>
           {messages.generator.noAnalysisYet}
         </Typography>
@@ -565,9 +832,9 @@ function EmptyListing({
       }}
     >
       <IconBadge tone="violet" size="lg" shape="circle">
-        <AutoAwesomeRoundedIcon sx={{ fontSize: 22 }} />
+        <AutoAwesomeRoundedIcon sx={{ fontSize: 28 }} />
       </IconBadge>
-      <Stack spacing={0.5} sx={{ maxWidth: 360, alignItems: "center" }}>
+      <Stack spacing={0.75} sx={{ maxWidth: 440, alignItems: "center" }}>
         <Typography variant="body1" sx={{ fontWeight: 600, color: "text.primary" }}>
           {messages.generator.noListingYet}
         </Typography>

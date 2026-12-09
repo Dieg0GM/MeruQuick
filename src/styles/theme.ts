@@ -530,7 +530,7 @@ export const theme = createTheme({
         // H3.5-B2. Dark glass background to harmonize with the
         // dark landing. The MobileNav paints over this with a
         // backdropFilter and a border-top from `surface.border`.
-        root: { height: 64, backgroundColor: "rgba(11, 16, 38, 0.72)" },
+        root: { height: 64, backgroundColor: palette.gray[0] },
       },
     },
     MuiBottomNavigationAction: {

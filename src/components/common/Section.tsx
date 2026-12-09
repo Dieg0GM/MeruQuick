@@ -28,6 +28,7 @@ interface SectionProps {
    * blocks.
    */
   density?: "compact" | "comfortable" | "spacious";
+  scale?: "default" | "large";
   testId?: string;
 }
 
@@ -55,9 +56,15 @@ export function Section({
   children,
   flush,
   density = "comfortable",
+  scale = "default",
   testId,
 }: SectionProps) {
   const hasHeader = Boolean(eyebrow || title || description || actions);
+  const large = scale === "large";
+  const sectionPadding = large
+    ? { xs: 3.5, sm: 4, md: 4.5, lg: 5 }
+    : densityPadding[density];
+  const sectionGap = large ? { xs: 3, md: 3.5 } : densityGap[density];
 
   return (
     <Box
@@ -70,6 +77,16 @@ export function Section({
         boxShadow: "none",
         overflow: "hidden",
         position: "relative",
+        ...(large && {
+          "& .MuiInputBase-root:not(.MuiInputBase-multiline)": { minHeight: { xs: 50, md: 52 } },
+          "& .MuiInputBase-input, & .MuiSelect-select": { fontSize: "1rem" },
+          "& .MuiInputLabel-root, & .MuiFormLabel-root": { fontSize: "1rem" },
+          "& .MuiFormHelperText-root": { fontSize: "0.875rem", lineHeight: 1.45, mx: 0.25 },
+          "& .MuiButton-root": { minHeight: 44, fontSize: "1rem", px: 2 },
+          "& .MuiButton-sizeLarge": { minHeight: 48, px: 2.5 },
+          "& .MuiIconButton-root": { minWidth: 40, minHeight: 40 },
+          "& .MuiChip-root": { minHeight: 30, fontSize: "0.875rem" },
+        }),
       }}
     >
       {hasHeader ? (
@@ -79,15 +96,19 @@ export function Section({
           sx={{
             alignItems: { xs: "flex-start", sm: "center" },
             justifyContent: "space-between",
-            px: densityPadding[density],
-            pt: flush ? 0 : densityPadding[density],
-            pb: hasHeader && children ? 0 : densityPadding[density],
-            gap: 1,
+            px: sectionPadding,
+            pt: flush ? 0 : sectionPadding,
+            pb: hasHeader && children ? 0 : sectionPadding,
+            gap: large ? 1.5 : 1,
           }}
         >
           <Stack spacing={0.5} sx={{ flexGrow: 1, minWidth: 0 }}>
             {eyebrow ? (
-              <Typography variant="overline" color="primary">
+              <Typography
+                variant="overline"
+                color="primary"
+                sx={large ? { fontSize: { xs: "0.8125rem", md: "0.875rem" }, lineHeight: 1.5 } : undefined}
+              >
                 {eyebrow}
               </Typography>
             ) : null}
@@ -95,13 +116,20 @@ export function Section({
               <Typography
                 component="h2"
                 variant="h3"
-                sx={{ color: "text.primary" }}
+                sx={{
+                  color: "text.primary",
+                  ...(large && { fontSize: { xs: "1.5rem", md: "1.75rem" }, lineHeight: 1.2 }),
+                }}
               >
                 {title}
               </Typography>
             ) : null}
             {description ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={large ? { fontSize: { xs: "0.9375rem", md: "1rem" }, lineHeight: 1.6 } : undefined}
+              >
                 {description}
               </Typography>
             ) : null}
@@ -123,9 +151,9 @@ export function Section({
       ) : null}
       <Box
         sx={{
-          px: densityPadding[density],
-          pt: hasHeader ? densityGap[density] : flush ? 0 : densityPadding[density],
-          pb: flush ? 0 : densityPadding[density],
+          px: sectionPadding,
+          pt: hasHeader ? sectionGap : flush ? 0 : sectionPadding,
+          pb: flush ? 0 : sectionPadding,
         }}
       >
         {children}

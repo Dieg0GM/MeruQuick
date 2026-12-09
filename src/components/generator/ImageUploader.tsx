@@ -137,8 +137,9 @@ export function ImageUploader({
             }),
           cursor: canAdd ? "pointer" : "not-allowed",
           opacity: canAdd ? 1 : 0.6,
-          px: { xs: 2, sm: 3 },
-          py: { xs: 4, sm: 5 },
+          minHeight: { xs: 300, sm: 340 },
+          px: { xs: 2.5, sm: 4 },
+          py: { xs: 5, sm: 7 },
           textAlign: "center",
           "&:hover": canAdd
             ? {
@@ -153,15 +154,15 @@ export function ImageUploader({
         }}
       >
         <Stack
-          spacing={1.5}
+          spacing={2}
           sx={{ alignItems: "center", justifyContent: "center" }}
         >
           <Box
             aria-hidden
             sx={{
-              width: 48,
-              height: 48,
-              borderRadius: "12px",
+              width: { xs: 56, sm: 64 },
+              height: { xs: 56, sm: 64 },
+              borderRadius: "16px",
               bgcolor: "primary.50",
               color: "primary.main",
               display: "inline-flex",
@@ -169,16 +170,16 @@ export function ImageUploader({
               justifyContent: "center",
             }}
           >
-            <CloudUploadOutlinedIcon sx={{ fontSize: 24 }} />
+            <CloudUploadOutlinedIcon sx={{ fontSize: { xs: 30, sm: 34 } }} />
           </Box>
-          <Stack spacing={0.25} sx={{ alignItems: "center" }}>
+          <Stack spacing={0.5} sx={{ alignItems: "center" }}>
             <Typography
               variant="body1"
-              sx={{ fontWeight: 600, color: "text.primary" }}
+              sx={{ fontSize: { xs: "1.25rem", sm: "1.375rem" }, lineHeight: 1.3, fontWeight: 650, color: "text.primary" }}
             >
               {messages.generator.uploadHint}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography sx={{ color: "text.secondary", fontSize: { xs: "0.9375rem", sm: "1rem" }, lineHeight: 1.55 }}>
               {messages.generator.uploadDragDrop}
             </Typography>
           </Stack>
@@ -186,17 +187,15 @@ export function ImageUploader({
             component="span"
             variant="contained"
             color="primary"
-            size="small"
             startIcon={<AddPhotoAlternateRoundedIcon />}
             disabled={!canAdd}
-            sx={{ mt: 0.5 }}
+            sx={{ minHeight: 48, px: 3, mt: 0.5, borderRadius: 2.5, fontSize: "1rem" }}
           >
             {messages.generator.uploadCta}
           </Button>
           <Typography
-            variant="caption"
             color="text.secondary"
-            sx={{ mt: 0.5 }}
+            sx={{ mt: 0.5, fontSize: "0.875rem", lineHeight: 1.5 }}
           >
             {messages.generator.maxImagesHint}
           </Typography>
@@ -212,7 +211,7 @@ export function ImageUploader({
       </Box>
 
       {busy ? (
-        <Typography variant="body2" color="text.secondary">
+        <Typography sx={{ color: "text.secondary", fontSize: "1rem" }}>
           {messages.common.loading}
         </Typography>
       ) : null}

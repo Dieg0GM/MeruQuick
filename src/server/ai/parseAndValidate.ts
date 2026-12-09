@@ -44,18 +44,24 @@ export class ParseAndValidateError extends Error {
   readonly issues: Array<{ path: string; message: string }>;
   readonly context: string;
   readonly stage: "parse" | "validate" | "repair";
+  readonly rawLength: number;
+  readonly rawPreview: string;
 
   constructor(args: {
     message: string;
     stage: "parse" | "validate" | "repair";
     context: string;
     issues?: Array<{ path: string; message: string }>;
+    rawLength?: number;
+    rawPreview?: string;
   }) {
     super(args.message);
     this.name = "ParseAndValidateError";
     this.issues = args.issues ?? [];
     this.context = args.context;
     this.stage = args.stage;
+    this.rawLength = args.rawLength ?? 0;
+    this.rawPreview = args.rawPreview ?? "";
   }
 }
 
@@ -64,6 +70,7 @@ export async function parseAndValidate<T>(
   options: ParseAndValidateOptions<T>,
 ): Promise<T> {
   const ctx = options.context ?? "parseAndValidate";
+  const diagnostics = buildRawDiagnostics(raw);
 
   const parsed = await coerceToJson(raw, ctx);
   const first = options.schema.safeParse(parsed);
@@ -76,6 +83,7 @@ export async function parseAndValidate<T>(
       stage: "validate",
       context: ctx,
       issues: flattenIssues(first.error),
+      ...diagnostics,
     });
   }
 
@@ -89,6 +97,7 @@ export async function parseAndValidate<T>(
       }`,
       stage: "repair",
       context: ctx,
+      ...diagnostics,
     });
   }
   const reparsed = await coerceToJson(repaired, ctx);
@@ -101,6 +110,7 @@ export async function parseAndValidate<T>(
     stage: "validate",
     context: ctx,
     issues: flattenIssues(second.error),
+    ...buildRawDiagnostics(repaired),
   });
 }
 
@@ -108,11 +118,13 @@ async function coerceToJson(
   raw: unknown,
   ctx: string,
 ): Promise<unknown> {
+  const diagnostics = buildRawDiagnostics(raw);
   if (raw === null || raw === undefined) {
     throw new ParseAndValidateError({
       message: `[${ctx}] AI returned empty response.`,
       stage: "parse",
       context: ctx,
+      ...diagnostics,
     });
   }
   if (typeof raw === "object") {
@@ -123,6 +135,7 @@ async function coerceToJson(
       message: `[${ctx}] AI returned non-string, non-object: ${typeof raw}.`,
       stage: "parse",
       context: ctx,
+      ...diagnostics,
     });
   }
   // Try strict JSON first.
@@ -137,6 +150,7 @@ async function coerceToJson(
       message: `[${ctx}] AI response was not valid JSON.`,
       stage: "parse",
       context: ctx,
+      ...diagnostics,
     });
   }
   try {
@@ -148,8 +162,44 @@ async function coerceToJson(
       }.`,
       stage: "parse",
       context: ctx,
+      ...diagnostics,
     });
   }
+}
+
+export function buildRawDiagnostics(raw: unknown): {
+  rawLength: number;
+  rawPreview: string;
+} {
+  let text: string;
+  if (typeof raw === "string") {
+    text = raw;
+  } else {
+    try {
+      text = JSON.stringify(raw) ?? String(raw);
+    } catch {
+      text = String(raw);
+    }
+  }
+  return {
+    rawLength: text.length,
+    rawPreview: sanitizeRawPreview(text),
+  };
+}
+
+export function sanitizeRawPreview(raw: string): string {
+  const sanitized = raw
+    .replace(
+      /data:[^;,\s]+;base64,[a-z0-9+/=]+/gi,
+      "[base64 omitted]",
+    )
+    .replace(/[a-z0-9+/=]{200,}/gi, "[base64 omitted]")
+    .replace(
+      /("?(?:api[_-]?key|authorization|access[_-]?token|token|secret)"?\s*[:=]\s*")([^"]+)(")/gi,
+      "$1[redacted]$3",
+    )
+    .replace(/\bBearer\s+[a-z0-9._~+/-]+=*/gi, "Bearer [redacted]");
+  return sanitized.slice(0, 1_000);
 }
 
 function extractFirstJsonObject(input: string): string | undefined {

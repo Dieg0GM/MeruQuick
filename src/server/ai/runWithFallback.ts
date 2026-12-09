@@ -205,7 +205,39 @@ export async function runWithFallback<T>(
 
   // Fall back.
   const fallbackStart = Date.now();
-  const fallbackResult = await options.callFallback();
+  let fallbackResult: ProviderCallResult<T>;
+  try {
+    fallbackResult = await options.callFallback();
+  } catch (fallbackError) {
+    const decision: FallbackDecision = {
+      attempted: "fallback",
+      reason: classifyError(fallbackError),
+      primaryErrorMessage:
+        primaryError instanceof Error
+          ? primaryError.message
+          : primaryError === undefined
+            ? "forced (AI_FORCE_PRIMARY_FAIL=1)"
+            : String(primaryError),
+      primary: {
+        provider: options.primary.name,
+        model: options.primary.model,
+        latencyMs: primaryLatencyMs,
+      },
+      fallback: {
+        provider: fallback.name,
+        model: fallback.model,
+        latencyMs: Date.now() - fallbackStart,
+      },
+      tokens: { primaryIn: 0, primaryOut: 0, fallbackIn: 0, fallbackOut: 0 },
+      costJpy: 0,
+    };
+    logTransition({ stage: options.stage, decision });
+    throw new FallbackExhaustedError({
+      primaryError,
+      fallbackError,
+      decision,
+    });
+  }
   const decision: FallbackDecision = {
     attempted: "fallback",
     reason,
@@ -250,12 +282,13 @@ export async function runWithFallbackOrThrow<T>(
     return await runWithFallback(options);
   } catch (fallbackErr) {
     if (fallbackErr instanceof FallbackExhaustedError) throw fallbackErr;
-    // Primary failed AND fallback threw something that wasn't
-    // already wrapped. Wrap it.
+    // Defensive wrapper for unexpected errors outside the normal
+    // primary/fallback execution path.
     const decision: FallbackDecision = {
       attempted: "fallback",
       reason: classifyError(fallbackErr),
-      primaryErrorMessage: "(primary threw, see primaryError in FallbackExhaustedError)",
+      primaryErrorMessage:
+        fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr),
       primary: { provider: options.primary.name, model: options.primary.model, latencyMs: 0 },
       fallback: options.fallback
         ? { provider: options.fallback.name, model: options.fallback.model, latencyMs: 0 }
@@ -264,7 +297,7 @@ export async function runWithFallbackOrThrow<T>(
       costJpy: 0,
     };
     throw new FallbackExhaustedError({
-      primaryError: "(see logs)",
+      primaryError: fallbackErr,
       fallbackError: fallbackErr,
       decision,
     });

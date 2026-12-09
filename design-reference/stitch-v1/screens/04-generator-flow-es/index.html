@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MeruQuick | Generador de Publicaciones IA</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="./tailwind.config.js"></script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="overflow-x-hidden">
+<!-- Top Navigation Anchor (Manual suppression check: Task-focused sub-page) -->
+<!-- The prompt implies a focused tool journey, so we keep TopNavBar but simplified for mobile context -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-surface-variant/10 shadow-[0_0_24px_rgba(208,188,255,0.1)]">
+<div class="flex justify-between items-center w-full px-gutter h-16 max-w-container-max mx-auto">
+<div class="font-headline-md text-headline-md font-bold text-primary">MeruQuick</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-md text-label-md text-on-surface-variant">Paso <span id="current-step-num">1</span>/3</span>
+<button class="material-symbols-outlined text-primary ml-2">close</button>
+</div>
+</div>
+</nav>
+<main class="pt-20 pb-32 px-gutter min-h-screen flex flex-col max-w-md mx-auto">
+<!-- Step 1: Upload Content -->
+<section class="step-transition active-step flex flex-col gap-lg" id="step-1">
+<header class="text-center">
+<h1 class="font-headline-lg text-headline-lg mb-sm">Empezar Creación</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Sube una imagen o video para que la IA genere tu publicación perfecta.</p>
+</header>
+<div class="relative w-full aspect-square glass-card rounded-xl border-2 border-dashed border-outline-variant flex flex-col items-center justify-center gap-md cursor-pointer hover:border-primary transition-colors group" id="upload-zone">
+<div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-primary text-4xl">cloud_upload</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Toca para subir contenido</span>
+<input accept="image/*,video/*" class="hidden" id="file-input" type="file"/>
+</div>
+<div class="flex flex-col gap-md">
+<p class="font-label-md text-label-md text-center uppercase tracking-wider text-outline">O selecciona un estilo</p>
+<div class="grid grid-cols-3 gap-sm">
+<button class="glass-card p-md rounded-lg flex flex-col items-center gap-sm hover:border-primary">
+<span class="material-symbols-outlined text-secondary">trending_up</span>
+<span class="text-xs font-label-sm">Viral</span>
+</button>
+<button class="glass-card p-md rounded-lg flex flex-col items-center gap-sm hover:border-primary">
+<span class="material-symbols-outlined text-tertiary">palette</span>
+<span class="text-xs font-label-sm">Estético</span>
+</button>
+<button class="glass-card p-md rounded-lg flex flex-col items-center gap-sm hover:border-primary">
+<span class="material-symbols-outlined text-secondary-fixed-dim">work</span>
+<span class="text-xs font-label-sm">Profesional</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Step 2: AI Generation & Editing -->
+<section class="step-transition hidden-step flex flex-col gap-lg" id="step-2">
+<header>
+<h2 class="font-headline-md text-headline-md">Optimizando con IA</h2>
+<div class="ai-shimmer h-1 w-24 rounded-full mt-2"></div>
+</header>
+<!-- Image Preview & Prompting -->
+<div class="relative w-full aspect-video glass-card rounded-xl overflow-hidden">
+<img class="w-full h-full object-cover opacity-70" data-alt="A professional flat-lay photograph of a designer's workspace featuring a modern laptop, a sleek smartphone, and a minimalist notebook on a deep obsidian desk. The scene is illuminated by atmospheric neon purple lighting that reflects off the metallic surfaces, creating a high-tech AI aesthetic. The mood is creative, efficient, and forward-thinking, perfectly aligned with a professional AI tool interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwlBmXxT1ONLrwOVgADwIPtF1o6uEl2LakqLeaogrkkLoBm4dS4ShpTxT13Ck9H3m08984DEsh6KX4NaKcY3a7X6DEzhEhTRIYrL6TWQLfkYf9oDlosH03jsQw0MCODTo4MAq9Kxsp6h2wOzktZyvRZ5ZImd6x-Vr9O74aS0MFFsLOz-RWzEBDPN5HakuYHYgEHJVtOG4V3FavG2i5a5n3g4iua6vqB8CXcVa_pdMOO8_fT7hqpxnlEQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+<div class="absolute bottom-4 left-4 right-4">
+<span class="inline-block px-sm py-1 bg-primary text-on-primary rounded font-label-sm text-label-sm mb-2">IA ACTIVA</span>
+<p class="font-body-sm text-body-sm text-white line-clamp-2">"Generando descripción optimizada para Instagram..."</p>
+</div>
+</div>
+<div class="flex flex-col gap-md">
+<label class="font-label-md text-label-md text-primary">Texto de la Publicación</label>
+<textarea class="w-full bg-surface-container-high border-outline-variant rounded-xl p-md text-on-surface font-body-md focus:ring-2 focus:ring-primary focus:border-transparent" rows="4">¡Transforma tus ideas en realidad con MeruQuick! 🚀 Nuestra IA te ayuda a crear contenido profesional en segundos. #AI #Diseño #Futuro</textarea>
+<div class="flex gap-sm">
+<button class="flex-1 glass-card py-md flex items-center justify-center gap-sm rounded-xl text-primary font-label-md">
+<span class="material-symbols-outlined text-sm">refresh</span> Regenerar
+                    </button>
+<button class="flex-1 glass-card py-md flex items-center justify-center gap-sm rounded-xl text-secondary font-label-md">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">magic_button</span> Mejorar tono
+                    </button>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<p class="font-label-md text-label-md">Hashtags Recomendados</p>
+<div class="flex flex-wrap gap-xs">
+<span class="px-sm py-1 bg-surface-variant/50 border border-outline-variant rounded text-xs">#TechInnovation</span>
+<span class="px-sm py-1 bg-surface-variant/50 border border-outline-variant rounded text-xs">#CreatorEconomy</span>
+<span class="px-sm py-1 bg-surface-variant/50 border border-outline-variant rounded text-xs">#AIContent</span>
+</div>
+</div>
+</section>
+<!-- Step 3: Final Preview & Actions -->
+<section class="step-transition hidden-step flex flex-col gap-lg" id="step-3">
+<header>
+<h2 class="font-headline-md text-headline-md text-center">Vista Previa Final</h2>
+</header>
+<div class="max-w-[320px] mx-auto w-full glass-card rounded-2xl overflow-hidden shadow-2xl border border-primary/20">
+<div class="p-md flex items-center gap-sm border-b border-surface-variant/10">
+<div class="w-8 h-8 rounded-full bg-primary/20"></div>
+<span class="font-label-md text-label-md font-bold">meru_quick</span>
+</div>
+<div class="aspect-square">
+<img class="w-full h-full object-cover" data-alt="A vibrant and dynamic digital social media post preview showcasing a sophisticated AI interface. The graphic features glowing blue and purple gradients with abstract neural network patterns in the background. The central focal point is a stylized 3D icon of a lightning bolt signifying speed and efficiency. The lighting is dramatic and cinematic, emphasizing a premium and futuristic brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS-cLe0KqaSD0m3vLUSnQydXeiZjiRFzhIOu8ay4J7w6Agvt-ym8FfahtEahKTenSCnLtylfx-d_mSCk2tD3V2leWWsJZk9AhUG87yi1Dcsv9CfP7YZIJGn2m5uHzEqhe5jQiCpSDtheQRQvgPDEu3RM7qi8ovfcWBcxWd_sDskEMTrRtohAWD7kmnXTfeNxQvAIGUiUzaCvW9hm9crJOw1jI58_OeeF7vBDd0cwbdPbX9nCg9izqGlg"/>
+</div>
+<div class="p-md flex flex-col gap-sm">
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-surface">favorite</span>
+<span class="material-symbols-outlined text-on-surface">chat_bubble</span>
+<span class="material-symbols-outlined text-on-surface">send</span>
+</div>
+<p class="font-body-sm text-body-sm">
+<span class="font-bold">meru_quick</span> ¡Transforma tus ideas en realidad con MeruQuick! 🚀 Nuestra IA te ayuda a crear contenido profesional en segundos.
+                    </p>
+<span class="text-[10px] text-outline-variant uppercase">HACE 2 SEGUNDOS</span>
+</div>
+</div>
+<div class="space-y-md mt-lg">
+<div class="grid grid-cols-2 gap-md">
+<button class="flex flex-col items-center gap-sm p-md glass-card rounded-xl">
+<span class="material-symbols-outlined text-secondary">download</span>
+<span class="text-xs font-label-md">Descargar</span>
+</button>
+<button class="flex flex-col items-center gap-sm p-md glass-card rounded-xl">
+<span class="material-symbols-outlined text-tertiary">share</span>
+<span class="text-xs font-label-md">Compartir</span>
+</button>
+</div>
+<button class="w-full bg-primary text-on-primary py-lg rounded-xl font-headline-md flex items-center justify-center gap-md active:scale-95 transition-transform">
+<span class="material-symbols-outlined">rocket_launch</span>
+                    Publicar Ahora
+                </button>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom Controls -->
+<footer class="fixed bottom-0 left-0 right-0 p-gutter bg-background/90 backdrop-blur-md z-40 border-t border-surface-variant/10">
+<div class="max-w-md mx-auto flex gap-md">
+<button class="flex-1 py-md border border-outline-variant rounded-xl font-label-md text-on-surface-variant opacity-0 pointer-events-none transition-all" id="prev-btn">
+                Atrás
+            </button>
+<button class="flex-[2] py-md bg-primary text-on-primary rounded-xl font-label-md flex items-center justify-center gap-sm shadow-[0_8px_16px_rgba(208,188,255,0.25)] active:scale-95 transition-all" id="next-btn">
+                Continuar
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</footer>
+<script src="./interactions.js"></script>
+</body></html>

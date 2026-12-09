@@ -1,5 +1,30 @@
 # MeruQuick — Resumen de la sesión
 
+## Cierre 2026-08-03 — Step 2 y robustez operativa
+
+- Completado autocomplete `freeSolo`/múltiple, chips serializados,
+  sugerencias seguras, `conditionDetail` y su paso a generación.
+- Corregido el producto anterior visible después de un análisis
+  fallido: imágenes nuevas invalidan análisis, listing, sugerencias
+  y errores anteriores sin borrar campos manuales.
+- Draft activo migrado a
+  `sessionStorage["meruquick.generator.activeDraft"]`; la clave
+  `localStorage["meruquick.generator.draft"]` queda heredada y solo
+  se restaura explícitamente.
+- Añadida acción responsive `新しい商品を作成`.
+- El fallback conserva errores reales de Gemini y OpenRouter.
+  Los errores Zod mantienen paths/mensajes y generan logs con raw
+  sanitizado y limitado a 1.000 caracteres.
+- Validación final: 4 archivos focalizados, 43 tests verdes; lint
+  0 errores (4 warnings preexistentes en referencias); typecheck
+  verde; `git diff --check` verde.
+- Cero llamadas reales a Gemini/OpenRouter y cero build/E2E/
+  benchmarks durante las correcciones.
+- Próximo trabajo, no iniciado: plantillas de descripción,
+  prueba única Free / acceso completo Standard, Step 3 más amplio,
+  edición mejorada de title/description/keywords y reutilización de
+  datos analizados para ahorrar tokens.
+
 > Resumen ejecutivo de la sesión de trabajo sobre MeruQuick
 > (MVP SaaS de listings para marketplaces japoneses). Generado
 > al cierre, sin iniciar la Fase 3.

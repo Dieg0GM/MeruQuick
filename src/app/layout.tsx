@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { CssBaseline, ThemeProvider } from "@mui/material";
+import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 
+import { MobileRuntimeDebug } from "@/components/debug/MobileRuntimeDebug";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SessionBootstrap } from "@/features/auth/SessionBootstrap";
@@ -62,8 +64,16 @@ export default function RootLayout({
             <LocaleProvider initialLocale={DEFAULT_LOCALE}>
               <SessionBootstrap />
               <AppHeader />
-              <main>{children}</main>
+              <Box
+                component="main"
+                sx={{ pb: { xs: "calc(72px + env(safe-area-inset-bottom))", md: 0 } }}
+              >
+                {children}
+              </Box>
               <MobileNav />
+              <Suspense fallback={null}>
+                <MobileRuntimeDebug />
+              </Suspense>
             </LocaleProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>

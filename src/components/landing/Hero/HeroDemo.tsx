@@ -1,178 +1,163 @@
 "use client";
 
-import { Box, Stack } from "@mui/material";
-import { AnimatePresence, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import { Box, Chip, Stack, Typography } from "@mui/material";
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import type { PointerEvent } from "react";
 
-import { designTokens } from "@/styles/theme";
-import { HERO_DEMO_SEQUENCE } from "@/lib/landing/heroDemoScript";
-
+import { landingColors } from "../landingStyles";
 import { HeroDemoStepView } from "./HeroDemoStep";
+import { useHeroDemoSequence } from "./useHeroDemoSequence";
 
-/**
- * Cycling demo panel for the dark hero. Renders the 8 hard-coded
- * steps in `HERO_DEMO_SEQUENCE` and loops back to step 1 after
- * step 8. Each step is a small, self-contained card; the
- * transition is a quick fade + slight vertical slide.
- *
- * The component is decorative (`aria-hidden`). The parent renders
- * an equivalent text-only summary for assistive tech.
- *
- * Behavior:
- *  - When `prefers-reduced-motion: reduce` is set, the panel
- *    freezes on the first step and the cycle is disabled.
- *  - The cycle is a single setTimeout chain so a long task in
- *    another component does not desync the steps.
- */
 export function HeroDemo() {
-  const reduce = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  const sequence = useHeroDemoSequence();
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 110, damping: 22, mass: 0.7 });
+  const smoothY = useSpring(pointerY, { stiffness: 110, damping: 22, mass: 0.7 });
+  const rotateY = useTransform(smoothX, [-1, 1], [-2.2, 2.2]);
+  const rotateX = useTransform(smoothY, [-1, 1], [2, -2]);
+  const shiftX = useTransform(smoothX, [-1, 1], [-4, 4]);
+  const shiftY = useTransform(smoothY, [-1, 1], [-3, 3]);
 
-  useEffect(() => {
-    // The reduce flag can flip after mount; resetting the index
-    // and (re)scheduling the cycle is a one-shot effect, not a
-    // cascading render. Same pattern used in LocaleProvider.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (reduce) {
-      setIndex(0);
-      return () => undefined;
-    }
-    const total = HERO_DEMO_SEQUENCE.length;
-    const handle = window.setTimeout(() => {
-      setIndex((prev) => (prev + 1) % total);
-    }, designTokens.motion.durationCycle);
-    return () => {
-      window.clearTimeout(handle);
-    };
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, [index, reduce]);
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!sequence.isDesktopMotion || sequence.prefersReducedMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 2);
+    pointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 2);
+  };
 
-  const current = HERO_DEMO_SEQUENCE[index] ?? HERO_DEMO_SEQUENCE[0];
+  const resetPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
 
   return (
-    <Stack
-      spacing={1.5}
-      sx={{
-        position: "relative",
+    <motion.div
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+      style={{
         width: "100%",
-        maxWidth: "100%",
-        p: { xs: 2, sm: 2.5 },
-        borderRadius: `${designTokens.radiusPanel}px`,
-        bgcolor: "background.paper",
-        boxShadow: "0 8px 24px -12px rgba(15, 18, 36, 0.12)",
-        border: 1,
-        borderColor: "divider",
-        minHeight: { xs: 240, sm: 280 },
-        overflow: "hidden",
+        maxWidth: 720,
+        marginInline: "auto",
+        minWidth: 0,
+        rotateX,
+        rotateY,
+        x: shiftX,
+        y: shiftY,
+        transformPerspective: 1200,
+        transformStyle: "preserve-3d",
       }}
     >
-      <DemoHeader />
       <Box
+        aria-label="MeruQuickの商品画像分析から出品準備完了までのデモ"
+        sx={{ position: "relative", width: "100%", minWidth: 0 }}
+      >
+      <Box
+        aria-hidden
+        sx={{
+          position: "absolute",
+          inset: "-9% -10%",
+          borderRadius: "44%",
+          background:
+            "linear-gradient(135deg, rgba(160,120,255,0.28), rgba(76,215,246,0.12))",
+          filter: "blur(62px)",
+          opacity: 0.75,
+          pointerEvents: "none",
+        }}
+      />
+      <motion.div
+        aria-hidden
+        style={{
+          position: "absolute",
+          width: 220,
+          height: 220,
+          right: "5%",
+          top: "12%",
+          x: shiftX,
+          y: shiftY,
+          borderRadius: "50%",
+          background: "rgba(76,215,246,0.1)",
+          filter: "blur(46px)",
+          opacity: sequence.isDesktopMotion && !sequence.prefersReducedMotion ? 1 : 0,
+          pointerEvents: "none",
+        }}
+      />
+      <Stack
         sx={{
           position: "relative",
-          width: "100%",
-          minWidth: 0,
-          minHeight: { xs: 168, sm: 200 },
+          minHeight: { xs: 620, sm: 660, lg: 690 },
+          overflow: "hidden",
+          borderRadius: { xs: 4, sm: 5 },
+          bgcolor: "rgba(13, 21, 40, 0.96)",
+          border: `1px solid ${landingColors.borderStrong}`,
+          boxShadow:
+            "0 42px 110px -38px rgba(0,0,0,0.9), inset 0 1px rgba(255,255,255,0.07)",
         }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <StepView key={current?.id} step={current} />
-        </AnimatePresence>
-      </Box>
-      <DemoStepper index={index} />
-    </Stack>
-  );
-}
-
-// Local wrapper to keep the typing tight (the step type comes
-// from the readonly tuple; HeroDemoStepView expects a non-null
-// HeroDemoStep).
-function StepView({
-  step,
-}: {
-  step: (typeof HERO_DEMO_SEQUENCE)[number] | undefined;
-}) {
-  if (!step) return null;
-  return <HeroDemoStepView step={step} />;
-}
-
-function DemoHeader() {
-  return (
-    <Stack
-      direction="row"
-      spacing={0.75}
-      sx={{ alignItems: "center" }}
-    >
-      <Box
-        aria-hidden
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: "50%",
-          bgcolor: "error.500",
-          boxShadow: "0 0 0 2px rgba(239,68,68,0.18)",
-        }}
-      />
-      <Box
-        aria-hidden
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: "50%",
-          bgcolor: "warning.500",
-          boxShadow: "0 0 0 2px rgba(245,158,11,0.18)",
-        }}
-      />
-      <Box
-        aria-hidden
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: "50%",
-          bgcolor: "success.500",
-          boxShadow: "0 0 0 2px rgba(16,185,129,0.18)",
-        }}
-      />
-      <Box sx={{ flexGrow: 1 }} />
-      <Box
-        aria-hidden
-        sx={{
-          fontSize: 11,
-          color: "text.secondary",
-          letterSpacing: "0.04em",
-          fontWeight: 600,
-        }}
-      >
-        MeruQuick
-      </Box>
-    </Stack>
-  );
-}
-
-function DemoStepper({ index }: { index: number }) {
-  const total = HERO_DEMO_SEQUENCE.length;
-  return (
-    <Stack
-      direction="row"
-      spacing={0.5}
-      sx={{ alignItems: "center" }}
-    >
-      {Array.from({ length: total }).map((_, i) => {
-        const active = i === index;
-        return (
-          <Box
-            key={i}
-            aria-hidden
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            minHeight: 58,
+            px: { xs: 2, sm: 2.75 },
+            alignItems: "center",
+            borderBottom: `1px solid ${landingColors.border}`,
+            bgcolor: "rgba(255,255,255,0.018)",
+          }}
+        >
+          {[landingColors.amber, landingColors.primaryStrong, landingColors.cyan].map(
+            (color) => (
+              <Box
+                key={color}
+                aria-hidden
+                sx={{ width: 9, height: 9, borderRadius: "50%", bgcolor: color }}
+              />
+            ),
+          )}
+          <Typography
             sx={{
-              flex: 1,
-              height: 3,
-              borderRadius: 999,
-              bgcolor: active ? "primary.main" : "grey.200",
-              transition: `background-color ${designTokens.motion.durationBase}ms ${designTokens.motion.easingStandard}`,
+              pl: 0.5,
+              color: landingColors.textMuted,
+              fontSize: { xs: "0.78rem", sm: "0.875rem" },
+              fontWeight: 650,
+              letterSpacing: "0.04em",
             }}
-          />
-        );
-      })}
-    </Stack>
+          >
+            MERUQUICK STUDIO
+          </Typography>
+          <Box sx={{ flexGrow: 1 }} />
+          <motion.div
+            animate={sequence.isDesktopMotion && !sequence.prefersReducedMotion ? { opacity: [0.82, 1, 0.82], scale: [1, 1.018, 1] } : { opacity: 1, scale: 1 }}
+            transition={sequence.isDesktopMotion && !sequence.prefersReducedMotion ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
+          >
+            <Chip
+              icon={<AutoAwesomeRoundedIcon />}
+              label="AI ASSIST"
+              size="small"
+              sx={{
+                display: { xs: "none", sm: "inline-flex" },
+                color: landingColors.primary,
+                bgcolor: "rgba(208,188,255,0.08)",
+                border: `1px solid ${landingColors.borderStrong}`,
+                "& .MuiChip-icon": { color: landingColors.primary },
+              }}
+            />
+          </motion.div>
+        </Stack>
+
+        <motion.div
+          animate={{
+            opacity: sequence.stage.id === "reset" ? (sequence.isDesktopMotion ? 0.74 : 0.28) : 1,
+            scale: sequence.stage.id === "reset" && sequence.isDesktopMotion ? 0.996 : 1,
+          }}
+          transition={{ duration: sequence.prefersReducedMotion ? 0 : sequence.isDesktopMotion ? 0.6 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          style={{ flex: 1, display: "flex", minHeight: 0 }}
+        >
+          <HeroDemoStepView {...sequence} />
+        </motion.div>
+      </Stack>
+      </Box>
+    </motion.div>
   );
 }

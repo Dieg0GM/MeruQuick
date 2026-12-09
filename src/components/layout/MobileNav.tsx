@@ -1,43 +1,48 @@
 "use client";
 
 import AddPhotoAlternateRoundedIcon from "@mui/icons-material/AddPhotoAlternateRounded";
+import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
 import DescriptionRoundedIcon from "@mui/icons-material/DescriptionRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
-import {
-  BottomNavigation,
-  BottomNavigationAction,
-  Paper,
-} from "@mui/material";
-import { usePathname, useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { BottomNavigation, BottomNavigationAction, Paper } from "@mui/material";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 
 import { useLocale } from "@/lib/i18n";
 
-const ROUTES = ["/", "/generator", "/drafts", "/account"] as const;
+type MobileRouteId = "home" | "generator" | "drafts" | "plan" | "account";
+
+function matchesRoute(pathname: string | null, route: string): boolean {
+  if (!pathname) return false;
+  return pathname === route || pathname.startsWith(`${route}/`);
+}
+
+function activeRoute(pathname: string | null): MobileRouteId | false {
+  if (pathname === "/") return "home";
+  if (matchesRoute(pathname, "/generator")) return "generator";
+  if (matchesRoute(pathname, "/drafts")) return "drafts";
+  if (matchesRoute(pathname, "/plan")) return "plan";
+  if (matchesRoute(pathname, "/account")) return "account";
+  return false;
+}
 
 export function MobileNav() {
   const { messages } = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
-
-  const value = useMemo(() => {
-    if (!pathname) return 0;
-    if (pathname === "/") return 0;
-    if (pathname.startsWith("/generator")) return 1;
-    if (pathname.startsWith("/drafts")) return 2;
-    if (
-      pathname.startsWith("/account") ||
-      pathname.startsWith("/plan") ||
-      pathname.startsWith("/login") ||
-      pathname.startsWith("/signup")
-    )
-      return 3;
-    return 0;
-  }, [pathname]);
+  const value = activeRoute(pathname);
+  const destinations = [
+    { id: "home", href: "/", label: messages.nav.home, icon: <HomeRoundedIcon /> },
+    { id: "generator", href: "/generator", label: messages.nav.generator, icon: <AddPhotoAlternateRoundedIcon /> },
+    { id: "drafts", href: "/drafts", label: messages.nav.drafts, icon: <DescriptionRoundedIcon /> },
+    { id: "plan", href: "/plan", label: messages.nav.plan, icon: <CreditCardRoundedIcon /> },
+    { id: "account", href: "/account", label: messages.nav.account, icon: <PersonRoundedIcon /> },
+  ] satisfies Array<{ id: MobileRouteId; href: string; label: string; icon: React.ReactNode }>;
 
   return (
     <Paper
+      component="nav"
+      aria-label="Mobile navigation"
       elevation={0}
       sx={{
         position: "fixed",
@@ -45,13 +50,13 @@ export function MobileNav() {
         left: 0,
         right: 0,
         display: { xs: "block", md: "none" },
-        zIndex: (theme) => theme.zIndex.appBar,
+        zIndex: (theme) => theme.zIndex.appBar + 1,
+        pointerEvents: "auto",
+        touchAction: "manipulation",
+        pb: "env(safe-area-inset-bottom)",
         borderTop: 1,
         borderColor: "divider",
-        borderBottomLeftRadius: 0,
-        borderBottomRightRadius: 0,
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
+        borderRadius: "16px 16px 0 0",
         bgcolor: "background.paper",
         backdropFilter: "saturate(180%) blur(12px)",
       }}
@@ -59,35 +64,45 @@ export function MobileNav() {
       <BottomNavigation
         showLabels
         value={value}
-        onChange={(_event, newValue: number) => {
-          const target = ROUTES[newValue];
-          if (target) router.push(target);
-        }}
         sx={{
+          width: "100%",
+          height: 72,
+          px: 0.5,
+          bgcolor: "transparent",
           "& .MuiBottomNavigationAction-root": {
+            minWidth: 0,
+            maxWidth: "none",
+            minHeight: 64,
+            flex: "1 1 20%",
+            px: 0.25,
+            py: 1,
+            touchAction: "manipulation",
             transition: (theme) =>
-              theme.transitions.create(["color", "background-color"], {
-                duration: 120,
-              }),
+              theme.transitions.create(["color", "background-color"], { duration: 120 }),
+            "& .MuiSvgIcon-root": { fontSize: 24 },
+            "& .MuiBottomNavigationAction-label": {
+              maxWidth: "100%",
+              fontSize: "0.6875rem",
+              lineHeight: 1.25,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              "&.Mui-selected": { fontSize: "0.75rem" },
+            },
           },
         }}
       >
-        <BottomNavigationAction
-          label={messages.nav.home}
-          icon={<HomeRoundedIcon />}
-        />
-        <BottomNavigationAction
-          label={messages.nav.generator}
-          icon={<AddPhotoAlternateRoundedIcon />}
-        />
-        <BottomNavigationAction
-          label={messages.nav.drafts}
-          icon={<DescriptionRoundedIcon />}
-        />
-        <BottomNavigationAction
-          label={messages.nav.account}
-          icon={<PersonRoundedIcon />}
-        />
+        {destinations.map((destination) => (
+          <BottomNavigationAction
+            key={destination.id}
+            component={NextLink}
+            href={destination.href}
+            value={destination.id}
+            label={destination.label}
+            icon={destination.icon}
+            aria-label={destination.label}
+          />
+        ))}
       </BottomNavigation>
     </Paper>
   );

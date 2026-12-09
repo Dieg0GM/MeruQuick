@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MeruQuick - Detalle de Borrador</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="./tailwind.config.js"></script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- Top Navigation Bar (Contextual: Back/Title/Action) -->
+<header class="fixed top-0 left-0 right-0 z-50 glass-header border-b border-surface-variant/10 h-16 flex items-center justify-between px-gutter">
+<button class="flex items-center justify-center w-10 h-10 rounded-full active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-on-surface">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-primary truncate max-w-[180px]">Draft: Vintage Camera</h1>
+<button class="bg-primary text-on-primary px-4 py-2 rounded-full font-label-md text-label-md font-bold active:scale-95 transition-all shadow-lg shadow-primary/20">
+            Listar
+        </button>
+</header>
+<main class="pt-16 pb-24 min-h-screen">
+<!-- Horizontal Image Gallery (Mercari-style) -->
+<section class="relative w-full aspect-square bg-surface-container-lowest">
+<div class="flex overflow-x-auto snap-x-mandatory no-scrollbar h-full w-full">
+<div class="flex-none w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="A professional studio product shot of a vintage 35mm film camera with a leather casing, resting on a reflective black surface. The lighting is dramatic and cinematic, with soft purple and cyan highlights accentuating the metallic textures. The background is a deep obsidian void, creating a premium high-tech AI aesthetic consistent with professional electronics photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcpTyZ3NS3jRd2WGHEZcgV1JYX_8qOAp2eui20FNI6jVb-lsHJQnbBTdInBJ7-ExlpPUxZPKQ2f3an4PgI7s7cNCMZaT16E709q2enhWasK7hKFyHdzc_HHsRcinX2k_-ZrbGhV9YX_c5varch-SdMA9H1zZKJVUfISHUJq-h68QWKxZ0CoPQpQ9dVmwEVkuxBrFxHfEjiBkMPp--oFMwTMKWcsaQcndBQ11wS6Cx1Y8KGvwYRsB6Z_g"/>
+</div>
+<div class="flex-none w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="Detailed macro shot of a vintage camera lens showing intricate mechanical engravings and the multi-colored glass reflection. Deep shadows and vibrant electric purple glints define the metallic edges. Professional lighting setups emphasize the precision and craftsmanship of the object in a dark, minimalist laboratory setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaGKoIl1XP1m5ML7tIQtsn0Sz5wyf_b2Bnb9hpNAl8vOxLIneeg-rQGq1m_vREFzEx9nubL_lM22Qg1tQelojiR5JQmeHr8zKzti-GL7iuE2vw2nDTVHapTchVHbAf34j1d4z_yQ11_hDa7amQ9ta5H34UN1Ku-JuyVGgXLLRoVG3Oqc-ybhK89egkrlU8b1h79SZOFZtUCvVm9oujjqrCg2QhR3DkZ5sGDY76AfnnFrcfr-RKMbmVpQ"/>
+</div>
+<div class="flex-none w-full h-full snap-center relative">
+<img class="w-full h-full object-cover" data-alt="Side view of a vintage film camera with its film compartment open, revealing precise internal mechanisms. The aesthetic is tech-focused and clean, with a cool-toned color palette of deep blue and charcoal, punctuated by glowing secondary cyan highlights. High-end product photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAe0XykuRcgcYVlKkQwhJPERpLxywsYTkA-wHVvRIsmATCMDK2b23G3G1nWzCCP5H7tR5IkvslvFjL2y7VqBjMdmG0Sui7PA5JZIZ1b-SoppG3E_D-THnbVEX2fnF1kD6e2s8wWr71-PdqnONz1lz5Evedng8TL4E-kZxbJwTV8CxQzXU6unJKArJUQEy5oPzQnqXuniFShhxgFfGyOQ4OeFVaui5Xh1d_gPMfq-lMZ4bCJht_IlKyE3w"/>
+</div>
+</div>
+<!-- Gallery Indicators -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur-md">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-white/40"></div>
+</div>
+<!-- Add Photo Trigger -->
+<button class="absolute right-4 bottom-4 w-12 h-12 bg-surface-container rounded-full flex items-center justify-center text-primary shadow-xl border border-white/5 active:scale-90">
+<span class="material-symbols-outlined">add_a_photo</span>
+</button>
+</section>
+<!-- Form Fields -->
+<div class="px-gutter space-y-lg mt-lg">
+<!-- AI Suggestion Banner -->
+<div class="bg-primary-container/20 border border-primary/30 rounded-xl p-md flex items-center gap-md ai-pulse">
+<div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-primary-fixed">IA MeruQuick activada</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">He optimizado tu descripción para SEO.</p>
+</div>
+<button class="ml-auto text-primary-fixed">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<!-- Title & Category -->
+<div class="space-y-sm">
+<label class="font-label-md text-label-md text-on-surface-variant">Título del artículo</label>
+<div class="relative">
+<input class="w-full bg-surface-container border border-surface-variant/20 rounded-lg p-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-all" type="text" value="Vintage 35mm Film Camera - Rare Edition"/>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div class="space-y-sm">
+<label class="font-label-md text-label-md text-on-surface-variant">Categoría</label>
+<div class="bg-surface-container border border-surface-variant/20 rounded-lg p-md flex justify-between items-center">
+<span class="truncate">Electronics</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="font-label-md text-label-md text-on-surface-variant">Condición</label>
+<div class="bg-surface-container border border-surface-variant/20 rounded-lg p-md flex justify-between items-center">
+<span>Good</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Tags Section -->
+<div class="space-y-sm">
+<label class="font-label-md text-label-md text-on-surface-variant">Etiquetas sugeridas</label>
+<div class="flex flex-wrap gap-sm">
+<span class="bg-secondary-container/20 text-secondary border border-secondary/30 px-3 py-1 rounded-full text-xs font-medium">#Vintage</span>
+<span class="bg-secondary-container/20 text-secondary border border-secondary/30 px-3 py-1 rounded-full text-xs font-medium">#Photography</span>
+<span class="bg-secondary-container/20 text-secondary border border-secondary/30 px-3 py-1 rounded-full text-xs font-medium">#Analog</span>
+<button class="bg-surface-variant/30 text-on-surface-variant px-3 py-1 rounded-full text-xs font-medium border border-white/5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">add</span>
+                        Añadir
+                    </button>
+</div>
+</div>
+<!-- Description -->
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="font-label-md text-label-md text-on-surface-variant">Descripción</label>
+<button class="text-secondary font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+                        Regenerar IA
+                    </button>
+</div>
+<textarea class="w-full bg-surface-container border border-surface-variant/20 rounded-lg p-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none font-body-sm text-body-sm leading-relaxed" rows="6">Este es un hallazgo excepcional para coleccionistas. Una cámara de película de 35mm clásica en excelentes condiciones estéticas. El obturador funciona perfectamente en todas las velocidades. Incluye estuche de cuero original y tapa de lente. Perfecta para entusiastas de la fotografía analógica que buscan ese look granulado y auténtico.</textarea>
+</div>
+<!-- Pricing Section -->
+<div class="bg-surface-container-high border border-white/5 rounded-xl p-lg space-y-md">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Precio &amp; Ganancias</h3>
+<span class="material-symbols-outlined text-primary">payments</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="text-display-lg font-display-lg text-primary">$</span>
+<input class="bg-transparent border-none p-0 text-display-lg font-display-lg text-primary focus:ring-0 w-32" type="number" value="125"/>
+</div>
+<div class="pt-md border-t border-surface-variant/20 space-y-sm">
+<div class="flex justify-between text-body-sm text-on-surface-variant">
+<span>Comisión de venta (10%)</span>
+<span>-$12.50</span>
+</div>
+<div class="flex justify-between text-body-sm text-on-surface-variant">
+<span>Tarifa de procesamiento</span>
+<span>-$4.35</span>
+</div>
+<div class="flex justify-between items-center pt-sm font-label-md text-label-md">
+<span class="text-on-surface">Tú ganas:</span>
+<span class="text-tertiary text-lg font-bold">$108.15</span>
+</div>
+</div>
+</div>
+<!-- Shipping -->
+<div class="space-y-sm pb-xl">
+<label class="font-label-md text-label-md text-on-surface-variant">Envío</label>
+<div class="bg-surface-container border border-surface-variant/20 rounded-lg p-md flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+<div class="flex-1">
+<p class="font-label-md text-label-md text-on-surface">Envío pagado por el vendedor</p>
+<p class="text-xs text-on-surface-variant">FedEx Home Delivery (3-5 días)</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">edit</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Contextual FAB - Only for main screens, but here used for 'Save Draft' on Mobile UI -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-md">
+<button class="bg-surface-bright/80 backdrop-blur-md text-on-surface px-6 py-3 rounded-full font-label-md text-label-md border border-white/10 shadow-2xl active:scale-95 transition-all">
+            Guardar borrador
+        </button>
+</div>
+<!-- JavaScript for micro-interactions -->
+<script src="./interactions.js"></script>
+</body></html>

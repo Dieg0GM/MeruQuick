@@ -1,49 +1,35 @@
 "use client";
 
-import { Stack } from "@mui/material";
+import { Box } from "@mui/material";
 
-import { PageContainer } from "@/components/layout/PageContainer";
 import { HeroSection } from "@/components/landing/Hero/HeroSection";
+import { HeroSectionV2 } from "@/components/landing/Hero/HeroSectionV2";
 import { AdvantagesSection } from "@/components/landing/sections/AdvantagesSection";
 import { BeforeAfterSection } from "@/components/landing/sections/BeforeAfterSection";
-import { CategoriesSection } from "@/components/landing/sections/CategoriesSection";
-import { CoverDesignerTeaser } from "@/components/landing/sections/CoverDesignerTeaser";
-import { FinalCtaSection } from "@/components/landing/sections/FinalCtaSection";
+import { FaqSection } from "@/components/landing/sections/FaqSection";
 import { HowItWorksSection } from "@/components/landing/sections/HowItWorksSection";
-import { LanguagesSection } from "@/components/landing/sections/LanguagesSection";
-import { VisualDemoSection } from "@/components/landing/sections/VisualDemoSection";
+import { LandingFooter } from "@/components/landing/sections/LandingFooter";
+import { PricingSection } from "@/components/landing/sections/PricingSection";
+import { TrustPrivacySection } from "@/components/landing/sections/TrustPrivacySection";
+import { landingColors } from "@/components/landing/landingStyles";
 
 /**
- * Landing page composition (H3.5-B).
- *
- * Order:
- *   1. Hero (dark) with cycling demo
- *   2. HowItWorks (3 steps)
- *   3. VisualDemo (Photo → AI → Publication, id="demo")
- *   4. Categories (6)
- *   5. BeforeAfter (2 cols)
- *   6. Advantages (4)
- *   7. Languages (8)
- *   8. CoverDesignerTeaser (Próximamente)
- *   9. FinalCta
- *
- * The hero and final CTA have their own backgrounds; the rest
- * sit on the page's neutral surface via `<Section>`.
+ * Hero feature flag. Flip to `false` to restore the original hero
+ * (`HeroSection`) and keep `HeroSectionV2` on the shelf. Reversible.
  */
+const USE_HERO_V2 =  true;
+
 export function HomeContent() {
   return (
-    <PageContainer maxWidth="lg" density="hero">
-      <Stack spacing={{ xs: 8, sm: 10, md: 14 }}>
-        <HeroSection />
-        <HowItWorksSection />
-        <VisualDemoSection />
-        <CategoriesSection />
-        <BeforeAfterSection />
-        <AdvantagesSection />
-        <LanguagesSection />
-        <CoverDesignerTeaser />
-        <FinalCtaSection />
-      </Stack>
-    </PageContainer>
+    <Box sx={{ width: "100%", overflowX: "clip", bgcolor: landingColors.background }}>
+      {USE_HERO_V2 ? <HeroSectionV2 /> : <HeroSection />}
+      <HowItWorksSection />
+      <BeforeAfterSection />
+      <AdvantagesSection />
+      <TrustPrivacySection />
+      <PricingSection />
+      <FaqSection />
+      <LandingFooter />
+    </Box>
   );
 }

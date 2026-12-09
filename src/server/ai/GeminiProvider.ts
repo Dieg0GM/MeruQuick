@@ -218,9 +218,7 @@ export class GeminiProvider implements AIProvider {
       });
     } catch (err) {
       if (err instanceof ParseAndValidateError) {
-        throw new Error(
-          `GeminiProvider(${context}) ${err.message} (raw was ${text.length} chars)`,
-        );
+        logParseError("gemini", context, err);
       }
       throw err;
     }
@@ -234,6 +232,24 @@ export class GeminiProvider implements AIProvider {
       },
     };
   }
+}
+
+function logParseError(
+  provider: string,
+  operation: string,
+  error: ParseAndValidateError,
+): void {
+  process.stderr.write(
+    `[ai-parse-error] ${JSON.stringify({
+      provider,
+      operation,
+      stage: error.stage,
+      context: error.context,
+      issues: error.issues,
+      rawLength: error.rawLength,
+      rawPreview: error.rawPreview,
+    })}\n`,
+  );
 }
 
 interface GeminiPart {

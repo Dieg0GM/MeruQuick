@@ -137,8 +137,21 @@ export async function POST(request: Request): Promise<Response> {
       }
     }
     if (err instanceof FallbackExhaustedError) {
+      const reason = err.decision.reason;
+      if (reason === "rate_limit") {
+        banner("RESPONSE 429 (AI_RATE_LIMIT)", requestId);
+        return jsonError(429, "AI_RATE_LIMIT", "Rate limit reached. Please try again later.", {
+          decision: err.decision,
+        });
+      }
+      if (reason === "server_error") {
+        banner("RESPONSE 503 (AI_SERVICE_UNAVAILABLE)", requestId);
+        return jsonError(503, "AI_SERVICE_UNAVAILABLE", "AI service temporarily unavailable. Please try again.", {
+          decision: err.decision,
+        });
+      }
       banner("RESPONSE 502 (AI_BOTH_FAILED)", requestId);
-      return jsonError(502, "AI_BOTH_FAILED", err.message, {
+      return jsonError(502, "AI_BOTH_FAILED", "AI service temporarily unavailable. Please try again.", {
         decision: err.decision,
       });
     }

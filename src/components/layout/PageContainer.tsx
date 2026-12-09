@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 interface PageContainerProps {
   children: ReactNode;
   maxWidth?: "sm" | "md" | "lg" | false;
+  size?: "default" | "wide" | "form";
   /**
    * Reduce vertical padding for dense screens (drafts list, account).
    * Defaults to a spacious rhythm suitable for marketing/hero pages.
@@ -21,19 +22,35 @@ const padMap = {
 /**
  * Standard content frame. Mobile-first: stretches edge-to-edge on
  * small screens with consistent padding; on md+ the optional
- * `maxWidth` kicks in. Reserves bottom padding for the fixed
- * `MobileNav` on small screens.
+ * `maxWidth` kicks in. The root layout reserves space for the fixed
+ * `MobileNav`, so this component only owns its content rhythm.
  */
 export function PageContainer({
   children,
   maxWidth = "lg",
+  size = "default",
   density = "default",
   sx,
 }: PageContainerProps) {
   const pad = padMap[density];
+  const isDefault = size === "default";
+  const frameSx = isDefault
+    ? pad
+    : {
+        width: "100%",
+        maxWidth: 1520,
+        mx: "auto",
+        px: { xs: 2, sm: 3.5, md: 5, lg: 6, xl: 7 },
+        py: pad.py,
+      };
+
   return (
-    <Container maxWidth={maxWidth} sx={{ ...pad, ...sx }}>
-      <Box sx={{ pb: { xs: density === "tight" ? 8 : 10, md: 0 } }}>
+    <Container maxWidth={isDefault ? maxWidth : false} sx={{ ...frameSx, ...sx }}>
+      <Box
+        sx={{
+          ...(size === "form" && { width: "100%", maxWidth: 600, mx: "auto" }),
+        }}
+      >
         {children}
       </Box>
     </Container>

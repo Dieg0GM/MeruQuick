@@ -1,156 +1,126 @@
 "use client";
 
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 import Link from "next/link";
 
 import { useLocale } from "@/lib/i18n";
-import { designTokens } from "@/styles/theme";
 
-import { HeroBackground } from "./HeroBackground";
-import { HeroBenefits } from "./HeroBenefits";
+import { landingColors, landingInnerSx } from "../landingStyles";
 import { HeroDemo } from "./HeroDemo";
-import { ScrollAnchorLink } from "../parts/ScrollAnchorLink";
-import { SectionEyebrow } from "../parts/SectionEyebrow";
 
-/**
- * The dark hero. Splits 2-col on md+, stacks on xs. Left side:
- * eyebrow, h1, subtitle, two CTAs, three compact benefits. Right
- * side: the cycling demo panel.
- *
- * The component does NOT read network, does NOT call the AI, and
- * does NOT depend on user state. Everything is static markup
- * plus the demo's internal cycle.
- */
 export function HeroSection() {
   const { messages } = useLocale();
+
   return (
     <Box
       component="section"
       aria-labelledby="landing-hero-title"
       sx={{
-        position: "relative",
+        width: "100%",
+        minHeight: { lg: 840 },
+        display: "flex",
+        alignItems: "center",
         overflow: "hidden",
-        borderRadius: `${designTokens.radiusHero}px`,
-        background: designTokens.glow.indigo, // fallback while HeroBackground paints
-        color: "common.white",
-        boxShadow: "0 32px 80px -40px rgba(8, 10, 28, 0.55)",
-        border: 1,
-        borderColor: "rgba(255, 255, 255, 0.06)",
-        isolation: "isolate",
+        color: landingColors.text,
+        background:
+          "radial-gradient(70% 90% at 8% 10%, rgba(160,120,255,0.2) 0%, transparent 60%), " +
+          "radial-gradient(55% 75% at 92% 35%, rgba(76,215,246,0.12) 0%, transparent 65%), " +
+          `linear-gradient(180deg, ${landingColors.background} 0%, ${landingColors.backgroundDeep} 100%)`,
+        borderBottom: `1px solid ${landingColors.border}`,
       }}
     >
-      <HeroBackground />
-
       <Box
         sx={{
-          position: "relative",
+          ...landingInnerSx,
           display: "grid",
-          gridTemplateColumns: {
-            xs: "minmax(0, 1fr)",
-            md: "minmax(0, 1.05fr) minmax(0, 1fr)",
-          },
-          gap: { xs: 4, md: 5 },
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 0.96fr) minmax(0, 1.04fr)" },
+          gap: { xs: 6, md: 8, lg: 7, xl: 10 },
           alignItems: "center",
-          px: { xs: 3, sm: 4, md: 6 },
-          py: { xs: 5, sm: 6, md: 7 },
+          py: { xs: 8, sm: 10, lg: 8 },
         }}
       >
-        <Stack spacing={2.5} sx={{ minWidth: 0, maxWidth: "100%" }}>
-          <SectionEyebrow tone="dark">
-            {messages.landing.heroEyebrow}
-          </SectionEyebrow>
+        <Stack spacing={{ xs: 3, md: 3.5 }} sx={{ minWidth: 0 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap" }}>
+            <Chip
+              icon={<AutoAwesomeRoundedIcon />}
+              label={messages.home.eyebrow}
+              size="small"
+              sx={{
+                height: 30,
+                color: landingColors.primary,
+                bgcolor: "rgba(208,188,255,0.1)",
+                border: `1px solid ${landingColors.borderStrong}`,
+                "& .MuiChip-icon": { color: landingColors.primary },
+              }}
+            />
+            <Typography variant="body2" sx={{ color: landingColors.textMuted }}>
+              {messages.home.subEyebrow}
+            </Typography>
+          </Stack>
 
           <Typography
             component="h1"
             id="landing-hero-title"
             sx={{
-              fontSize: { xs: "2rem", sm: "2.5rem", md: "3.25rem" },
-              fontWeight: 700,
-              lineHeight: 1.05,
-              letterSpacing: "-0.035em",
-              color: "text.primary",
-              whiteSpace: "pre-line",
-              wordBreak: "break-word",
-              overflowWrap: "break-word",
+              maxWidth: 720,
+              color: landingColors.text,
+               fontSize: { xs: "2.5rem", sm: "3.4rem", md: "4rem", lg: "4.5rem", xl: "5rem" },
+              fontWeight: 750,
+              lineHeight: 1.03,
+              letterSpacing: "-0.05em",
+              wordBreak: "keep-all",
+              overflowWrap: "normal",
             }}
           >
-            {messages.landing.heroTitle}
-          </Typography>
-
-          <Typography
-            variant="body1"
-            sx={{
-              color: "text.secondary",
-              fontSize: { xs: "0.95rem", sm: "1.0625rem" },
-              lineHeight: 1.65,
-              maxWidth: 560,
-              whiteSpace: "pre-line",
-              wordBreak: "break-word",
-              overflowWrap: "anywhere",
-            }}
-          >
-            {messages.landing.heroSubtitle}
-          </Typography>
-
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1.5}
-            sx={{
-              alignItems: { xs: "stretch", sm: "center" },
-              pt: 1,
-            }}
-          >
-            <Button
-              component={Link}
-              href="/generator"
-              variant="contained"
-              color="primary"
-              size="large"
-              startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 18 }} />}
+            {messages.taglinePrefix}{" "}
+            <Box
+              component="span"
               sx={{
-                minWidth: { sm: 220 },
-                fontSize: "0.9375rem",
-                fontWeight: 600,
-                boxShadow: "0 8px 16px -10px rgba(79, 70, 229, 0.3)",
-                "&:hover": {
-                  boxShadow: "0 12px 20px -10px rgba(79, 70, 229, 0.4)",
-                },
+                whiteSpace: "nowrap",
+                background: `linear-gradient(135deg, ${landingColors.primary} 0%, ${landingColors.cyan} 100%)`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
               }}
             >
-              {messages.landing.heroCtaPrimary}
+              {messages.taglineHighlight}
+            </Box>
+          </Typography>
+
+          <Typography sx={{ maxWidth: 650, color: landingColors.textMuted, fontSize: { xs: "1.0625rem", sm: "1.125rem", lg: "1.25rem" }, lineHeight: 1.72 }}>
+            {messages.tagline}
+          </Typography>
+
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ pt: 0.5 }}>
+            <Button component={Link} href="/generator" variant="contained" size="large" startIcon={<AutoAwesomeRoundedIcon />} sx={{ minWidth: { sm: 232 }, px: 3, py: 1.65, borderRadius: 3, fontSize: { xs: "1rem", md: "1.0625rem" }, bgcolor: landingColors.primaryStrong, color: "#17003D", boxShadow: "0 14px 34px rgba(160,120,255,0.24)", "&:hover": { bgcolor: landingColors.primary } }}>
+              {messages.nav.generator}
             </Button>
-            <ScrollAnchorLink
-              targetId="demo"
-              variant="text"
-              size="large"
-              sx={{
-                color: "text.primary",
-                fontSize: "0.9375rem",
-                fontWeight: 600,
-                "&:hover": {
-                  backgroundColor: "rgba(79, 70, 229, 0.06)",
-                },
-              }}
-            >
-              {messages.landing.heroCtaSecondary}
-            </ScrollAnchorLink>
+            <Button component={Link} href="/drafts" variant="outlined" size="large" sx={{ minWidth: { sm: 190 }, px: 3, py: 1.65, borderRadius: 3, fontSize: { xs: "1rem", md: "1.0625rem" }, color: landingColors.text, borderColor: landingColors.borderStrong, bgcolor: "rgba(255,255,255,0.02)", "&:hover": { borderColor: landingColors.primary, bgcolor: "rgba(208,188,255,0.08)" } }}>
+              {messages.home.secondaryCta}
+            </Button>
           </Stack>
 
-          <HeroBenefits
-            speed={messages.landing.heroBenefitsSpeed}
-            speedLabel={messages.landing.heroBenefitsSpeedLabel}
-            seo={messages.landing.heroBenefitsSeo}
-            seoLabel={messages.landing.heroBenefitsSeoLabel}
-            langs={messages.landing.heroBenefitsLangs}
-            langsLabel={messages.landing.heroBenefitsLangsLabel}
-          />
+          <Stack direction="row" spacing={{ xs: 2.5, sm: 4 }} sx={{ pt: 2, flexWrap: "wrap" }}>
+            <HeroStat label={messages.home.statListings} value={messages.home.statListingsValue} />
+            <HeroStat label={messages.home.statLanguages} value={messages.home.statLanguagesValue} />
+            <HeroStat label={messages.home.statTime} value={messages.home.statTimeValue} />
+          </Stack>
         </Stack>
 
-        <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ minWidth: 0, width: "100%", "& > *": { maxWidth: "780px !important" } }}>
           <HeroDemo />
         </Box>
       </Box>
     </Box>
+  );
+}
+
+function HeroStat({ label, value }: { label: string; value: string }) {
+  return (
+    <Stack spacing={0.25}>
+      <Typography sx={{ fontSize: { xs: "1.35rem", md: "1.6rem" }, fontWeight: 750, color: landingColors.text }}>{value}</Typography>
+      <Typography sx={{ color: landingColors.textMuted, fontSize: { xs: "0.78rem", md: "0.875rem" }, letterSpacing: "0.06em", textTransform: "uppercase" }}>{label}</Typography>
+    </Stack>
   );
 }

@@ -34,7 +34,32 @@ export function MarketplaceProfileSelector({
   };
 
   return (
-    <FormControl fullWidth size="small" disabled={disabled}>
+    <FormControl
+      fullWidth
+      size="small"
+      disabled={disabled}
+      sx={{
+        minWidth: 130,
+        "& .MuiOutlinedInput-root": {
+          bgcolor: "background.paper",
+          "&:hover .MuiOutlinedInput-notchedOutline": {
+            borderColor: "primary.main",
+            borderWidth: 2,
+          },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            borderWidth: 2,
+          },
+        },
+        "& .MuiInputLabel-root": {
+          fontWeight: 600,
+          fontSize: "0.8125rem",
+        },
+        "& .MuiSelect-select": {
+          fontWeight: 500,
+          fontSize: "0.875rem",
+        },
+      }}
+    >
       <InputLabel id="marketplace-selector-label">
         {messages.generator.marketplaceTitle}
       </InputLabel>

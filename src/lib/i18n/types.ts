@@ -284,6 +284,10 @@ export interface Messages {
     pageDescription: string;
     clearAll: string;
     confirmClear: string;
+    newProduct: string;
+    confirmNewProduct: string;
+    newProductIrreversible: string;
+    restoreLegacyDraft: string;
 
     // Sections
     imagesEyebrow: string;
@@ -327,6 +331,13 @@ export interface Messages {
     fieldVisibleDefects: string;
     fieldDesiredPrice: string;
     fieldNotes: string;
+    conditionDetailLabel: string;
+    conditionDetailPlaceholder: string;
+    conditionDetailHelper: string;
+    inputOrSelect: string;
+    inputOrSelectAdd: string;
+    suggestionAi: string;
+    suggestionEstimated: string;
     conditionNew: string;
     conditionLikeNew: string;
     conditionGood: string;
@@ -389,6 +400,27 @@ export interface Messages {
     errorAnalyze: string;
     errorGenerate: string;
     errorRegenerate: string;
+
+    // Templates
+    templateLabel: string;
+    templateSelectPlaceholder: string;
+    templateQuestionsLabel: string;
+    templateQuestionsHint: string;
+    templateNoQuestions: string;
+    templateSelectOption: string;
+    templatePreview: string;
+    templateApply: string;
+    templateCancel: string;
+    templateConfirmReplace: string;
+    templateConfirmReplaceBody: string;
+    templateConfirmYes: string;
+    templateConfirmNo: string;
+    templateFreeTrialUsed: string;
+    templateFreeTrialRemaining: string;
+    templateDisabled: string;
+    errorAnalyzeServiceUnavailable: string;
+    errorAnalyzeRateLimit: string;
+    errorAnalyzeUnavailable: string;
   };
   outputLanguage: {
     ja: string;

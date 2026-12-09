@@ -28,6 +28,7 @@ export const productFormSchema = z.object({
   color: z.string().max(60).optional(),
   size: z.string().max(60).optional(),
   condition: conditionSchema.optional(),
+  conditionDetail: z.string().max(300).optional(),
   includedItems: z.string().max(1000).optional(),
   visibleDefects: z.string().max(1000).optional(),
   desiredPriceJpy: z.number().int().positive().max(10_000_000).optional(),

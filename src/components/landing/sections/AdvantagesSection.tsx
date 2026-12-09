@@ -1,112 +1,55 @@
 "use client";
 
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import GavelRoundedIcon from "@mui/icons-material/GavelRounded";
 import LockRoundedIcon from "@mui/icons-material/LockRounded";
 import TranslateRoundedIcon from "@mui/icons-material/TranslateRounded";
-import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
 import { Box, Stack, Typography } from "@mui/material";
 
-import { IconBadge } from "@/components/common/IconBadge";
-import { Section } from "@/components/common/Section";
 import { useLocale } from "@/lib/i18n";
+import { landingColors } from "../landingStyles";
+import { LandingSection } from "../parts/LandingSection";
+import { SectionHeading } from "./HowItWorksSection";
 
-const ADVANTAGES: Array<{
-  icon: React.ReactNode;
-  titleKey:
-    | "advantage1Title"
-    | "advantage2Title"
-    | "advantage3Title"
-    | "advantage4Title";
-  descKey:
-    | "advantage1Description"
-    | "advantage2Description"
-    | "advantage3Description"
-    | "advantage4Description";
-  tone: "primary" | "violet" | "success" | "warning";
-}> = [
-  {
-    icon: <VerifiedRoundedIcon />,
-    titleKey: "advantage1Title",
-    descKey: "advantage1Description",
-    tone: "primary",
-  },
-  {
-    icon: <LockRoundedIcon />,
-    titleKey: "advantage2Title",
-    descKey: "advantage2Description",
-    tone: "violet",
-  },
-  {
-    icon: <TranslateRoundedIcon />,
-    titleKey: "advantage3Title",
-    descKey: "advantage3Description",
-    tone: "success",
-  },
-  {
-    icon: <GavelRoundedIcon />,
-    titleKey: "advantage4Title",
-    descKey: "advantage4Description",
-    tone: "warning",
-  },
-];
-
-/**
- * Four benefits explained as cards. Same data as H3.4; lives in
- * `landing/sections` to keep the landing self-contained.
- */
 export function AdvantagesSection() {
   const { messages } = useLocale();
+  const cards = [
+    { icon: <AutoAwesomeRoundedIcon />, title: messages.home.advantage1Title, description: messages.home.advantage1Description, color: landingColors.primary, span: 2 },
+    { icon: <LockRoundedIcon />, title: messages.home.advantage2Title, description: messages.home.advantage2Description, color: landingColors.cyan, span: 1 },
+    { icon: <TranslateRoundedIcon />, title: messages.home.advantage3Title, description: messages.home.advantage3Description, color: landingColors.amber, span: 1 },
+    { icon: <GavelRoundedIcon />, title: messages.home.advantage4Title, description: messages.home.advantage4Description, color: landingColors.primary, span: 2 },
+  ];
+
   return (
-    <Section
-      eyebrow={messages.home.advantagesEyebrow}
-      title={messages.home.advantagesTitle}
-      density="spacious"
-    >
-      <Box
-        sx={{
-          display: "grid",
-          gap: { xs: 2, sm: 3 },
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(2, minmax(0, 1fr))",
-          },
-        }}
-      >
-        {ADVANTAGES.map((a) => (
-          <Box
-            key={a.titleKey}
+    <LandingSection background={landingColors.backgroundDeep}>
+      <SectionHeading eyebrow={messages.home.advantagesEyebrow} title={messages.home.advantagesTitle} />
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "repeat(4, minmax(0, 1fr))" }, gridAutoRows: { md: 280 }, gap: { xs: 2.5, md: 3.5 }, mt: { xs: 5, md: 8 } }}>
+        {cards.map((card) => (
+          <Stack
+            key={card.title}
+            spacing={2}
             sx={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 2,
-              p: 3,
-              borderRadius: 3,
-              border: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-              transition:
-                "transform 200ms, border-color 200ms, box-shadow 200ms",
-              "&:hover": {
-                transform: "translateY(-2px)",
-                borderColor: "primary.light",
-                boxShadow: "0 10px 24px -14px rgba(79, 70, 229, 0.18)",
-              },
+              gridColumn: { md: `span ${card.span}` },
+              p: { xs: 3.25, md: 4.5, xl: 5 },
+              borderRadius: 4,
+              bgcolor: landingColors.surface,
+              border: `1px solid ${landingColors.border}`,
+              position: "relative",
+              overflow: "hidden",
+              justifyContent: "space-between",
+              transition: "transform 180ms ease, border-color 180ms ease",
+              "&:hover": { transform: "translateY(-3px)", borderColor: `${card.color}55` },
             }}
           >
-            <IconBadge tone={a.tone} size="md">
-              {a.icon}
-            </IconBadge>
-            <Stack spacing={0.5} sx={{ flexGrow: 1 }}>
-              <Typography variant="h3" sx={{ fontSize: "1.0625rem" }}>
-                {(messages.home as Record<string, string>)[a.titleKey] ?? ""}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {(messages.home as Record<string, string>)[a.descKey] ?? ""}
-              </Typography>
-            </Stack>
-          </Box>
+            <Box aria-hidden sx={{ position: "absolute", width: 180, height: 180, borderRadius: "50%", right: -70, bottom: -90, bgcolor: `${card.color}10`, filter: "blur(8px)" }} />
+            <Box sx={{ width: 58, height: 58, borderRadius: 3, display: "grid", placeItems: "center", color: card.color, bgcolor: `${card.color}12`, border: `1px solid ${card.color}30`, "& svg": { fontSize: 31 } }}>{card.icon}</Box>
+            <Box sx={{ position: "relative", maxWidth: card.span === 2 ? 680 : "none" }}>
+              <Typography component="h3" sx={{ color: landingColors.text, fontSize: { xs: "1.25rem", md: card.span === 2 ? "1.5rem" : "1.3rem" }, fontWeight: 700, mb: 1 }}>{card.title}</Typography>
+              <Typography sx={{ color: landingColors.textMuted, lineHeight: 1.7, fontSize: { xs: "1rem", md: "1.0625rem" } }}>{card.description}</Typography>
+            </Box>
+          </Stack>
         ))}
       </Box>
-    </Section>
+    </LandingSection>
   );
 }

@@ -245,9 +245,7 @@ export class OpenRouterProvider implements AIProvider {
       });
     } catch (err) {
       if (err instanceof ParseAndValidateError) {
-        throw new Error(
-          `OpenRouterProvider(${context}) ${err.message} (raw was ${text.length} chars)`,
-        );
+        logParseError("openrouter", context, err);
       }
       throw err;
     }
@@ -261,6 +259,24 @@ export class OpenRouterProvider implements AIProvider {
       },
     };
   }
+}
+
+function logParseError(
+  provider: string,
+  operation: string,
+  error: ParseAndValidateError,
+): void {
+  process.stderr.write(
+    `[ai-parse-error] ${JSON.stringify({
+      provider,
+      operation,
+      stage: error.stage,
+      context: error.context,
+      issues: error.issues,
+      rawLength: error.rawLength,
+      rawPreview: error.rawPreview,
+    })}\n`,
+  );
 }
 
 interface OpenRouterResponse {

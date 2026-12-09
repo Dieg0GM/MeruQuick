@@ -96,7 +96,18 @@ export async function POST(request: Request): Promise<Response> {
     return jsonOk(validation.data, 200, headers);
   } catch (err) {
     if (err instanceof FallbackExhaustedError) {
-      return jsonError(502, "AI_BOTH_FAILED", err.message, {
+      const reason = err.decision.reason;
+      if (reason === "rate_limit") {
+        return jsonError(429, "AI_RATE_LIMIT", "Rate limit reached. Please try again later.", {
+          decision: err.decision,
+        });
+      }
+      if (reason === "server_error") {
+        return jsonError(503, "AI_SERVICE_UNAVAILABLE", "AI service temporarily unavailable. Please try again.", {
+          decision: err.decision,
+        });
+      }
+      return jsonError(502, "AI_BOTH_FAILED", "AI service temporarily unavailable. Please try again.", {
         decision: err.decision,
       });
     }

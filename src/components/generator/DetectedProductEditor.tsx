@@ -65,8 +65,8 @@ export function DetectedProductEditor({
   };
 
   return (
-    <Stack spacing={2.5}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+    <Stack spacing={1.5}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
         <TextField
           label={messages.generator.fieldName}
           value={value.name ?? ""}
@@ -84,7 +84,7 @@ export function DetectedProductEditor({
           disabled={disabled}
         />
       </Stack>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
         <TextField
           label={messages.generator.fieldModel}
           value={value.model ?? ""}
@@ -102,7 +102,7 @@ export function DetectedProductEditor({
           disabled={disabled}
         />
       </Stack>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
         <TextField
           label={messages.generator.fieldColor}
           value={value.color ?? ""}

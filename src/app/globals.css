@@ -18,17 +18,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "cv11", "ss01", "ss03";
-  /* H3.5-B2. The landing lives on `night.950` (#070B1A). The
-   * inner pages (generator, drafts, account, etc.) keep their
-   * light surface; the route-level containers paint their own
-   * background where needed. This avoids a flash of light on
-   * landing navigation. */
-  background-color: #070B1A;
-  color: #F8F9FF;
-  /* H3.5-B2. Reserve safe-area-inset-bottom for the mobile nav
-   * (and any future iOS bottom bar). Components can compose
-   * this when they need a non-overlapping bottom margin. */
-  padding-bottom: env(safe-area-inset-bottom);
+  background-color: #FAFAFB;
 }
 
 * {
@@ -43,18 +33,9 @@ a {
 /* Better focus outline across the app. MUI's default is fine in most
  * places but we reinforce keyboard focus for non-MUI elements. */
 :focus-visible {
-  outline: 2px solid #A5B4FC;
+  outline: 2px solid #4F46E5;
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-/* H3.5-B2. Utility class for the small viewport height unit.
- * Used by the hero (and the VisualDemo's mock min-height) so
- * the dark hero can claim ~100svh on mobile even when the
- * browser chrome is showing. */
-.svh-100 {
-  min-height: 100vh;
-  min-height: 100svh;
 }
 
 /* Reduce motion: respect user preference. */

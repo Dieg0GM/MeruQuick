@@ -27,9 +27,8 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
   if (images.length === 0) {
     return (
       <Typography
-        variant="body2"
         color="text.secondary"
-        sx={{ textAlign: "center", py: 2 }}
+        sx={{ fontSize: "1rem", textAlign: "center", py: 2.5 }}
       >
         {messages.generator.noImages}
       </Typography>
@@ -40,7 +39,7 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
     <Box
       sx={{
         display: "grid",
-        gap: 1.5,
+        gap: { xs: 1.75, sm: 2 },
         gridTemplateColumns: {
           xs: "repeat(2, minmax(0, 1fr))",
           sm: "repeat(3, minmax(0, 1fr))",
@@ -95,10 +94,10 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                   left: 6,
                   bgcolor: "rgba(11,11,18,0.7)",
                   color: "common.white",
-                  fontSize: 11,
+                  fontSize: 14,
                   fontWeight: 600,
-                  px: 0.75,
-                  py: 0.25,
+                  px: 1,
+                  py: 0.4,
                   borderRadius: 1,
                   letterSpacing: "0.04em",
                 }}
@@ -111,8 +110,8 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
               className="gallery-actions"
               sx={{
                 position: "absolute",
-                bottom: 6,
-                right: 6,
+                bottom: 8,
+                right: 8,
                 bgcolor: "rgba(11,11,18,0.65)",
                 borderRadius: 999,
                 opacity: { xs: 1, sm: 0 },
@@ -127,9 +126,9 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                   onClick={() => onMove(img.id, "up")}
                   disabled={isFirst}
                   aria-label="Move up"
-                  sx={{ color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(255,255,255,0.12)" } }}
+                  sx={{ width: 36, height: 36, color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(255,255,255,0.12)" } }}
                 >
-                  <ArrowBackIosNewRoundedIcon sx={{ fontSize: 12 }} />
+                  <ArrowBackIosNewRoundedIcon sx={{ fontSize: 17 }} />
                 </IconButton>
               </Tooltip>
               <Tooltip title={messages.generator.reorder} arrow>
@@ -138,9 +137,9 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                   onClick={() => onMove(img.id, "down")}
                   disabled={isLast}
                   aria-label="Move down"
-                  sx={{ color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(255,255,255,0.12)" } }}
+                  sx={{ width: 36, height: 36, color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(255,255,255,0.12)" } }}
                 >
-                  <ArrowForwardIosRoundedIcon sx={{ fontSize: 12 }} />
+                  <ArrowForwardIosRoundedIcon sx={{ fontSize: 17 }} />
                 </IconButton>
               </Tooltip>
               <Tooltip title={messages.generator.remove} arrow>
@@ -148,9 +147,9 @@ export function ImageGallery({ images, onRemove, onMove }: ImageGalleryProps) {
                   size="small"
                   onClick={() => onRemove(img.id)}
                   aria-label="Remove"
-                  sx={{ color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(239,68,68,0.5)" } }}
+                  sx={{ width: 36, height: 36, color: "common.white", "&:hover": { color: "common.white", bgcolor: "rgba(239,68,68,0.5)" } }}
                 >
-                  <DeleteOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                  <DeleteOutlineRoundedIcon sx={{ fontSize: 20 }} />
                 </IconButton>
               </Tooltip>
             </Stack>

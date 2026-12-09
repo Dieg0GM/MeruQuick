@@ -129,7 +129,7 @@ final de cada una para revisar, ejecutar lint/typecheck/tests y actualizar
 | 2 — Generador local simulado | ✅ Completada | Aprobada |
 | 2.5 — UX/UI Refinement | ✅ Completada (aprobada 2026-07-31) | Aprobada |
 | 3 — IA real + benchmark + landing premium | ✅ **CERRADA 2026-07-31** (10/10 E2E + Lighthouse OK) | H3.5 deferred a futuro |
-| 3.5 — Product Experience & Interactive Landing | 🟡 **H3.5-A y H3.5-B entregadas**. C / D pendientes de revisión visual | H3.5-A: `docs/H3.5/H3.5-A_proposal.md` · H3.5-B: `src/components/landing/` |
+| 3.5 — Product Experience & Interactive Landing | 🟡 **H3.5-A/B entregadas; H3.5-C Step 2 funcional y endurecido**. Step 3 / D pendientes | H3.5-C: autocomplete, conditionDetail, sesión por pestaña y diagnóstico robusto cerrados 2026-08-03 |
 | 4 — Supabase | ⏳ Pendiente | — |
 | 5 — Límites y traducción | ⏳ Pendiente | — |
 | 6 — Endurecimiento | ⏳ Pendiente | — |
@@ -276,6 +276,28 @@ final de cada una para revisar, ejecutar lint/typecheck/tests y actualizar
   Fase 4).
 
 ### 🟡 Fase 3.5 — Product Experience & Interactive Landing
+
+#### Estado de continuidad — 2026-08-03
+
+- ✅ Step 2 ampliado con `Autocomplete freeSolo`, chips múltiples,
+  sugerencias IA/derivadas/comunes, protección de valores manuales
+  y detalle de condición enviado a generación.
+- ✅ Estado obsoleto corregido: cambiar imágenes o iniciar análisis
+  invalida análisis/listing/errores anteriores; un fallo conserva
+  imágenes y datos manuales, pero no el producto previo.
+- ✅ Draft activo por pestaña en `sessionStorage`; clave antigua de
+  `localStorage` conservada como recuperación explícita.
+- ✅ Acción `新しい商品を作成` responsive.
+- ✅ Diagnóstico de IA endurecido: ambos errores del fallback,
+  paths Zod y preview sanitizado quedan disponibles.
+- ✅ Validación localizada: 43/43 tests, lint sin errores y
+  typecheck sin errores. Cero llamadas reales de IA.
+- ⏳ No se normalizan todavía respuestas inválidas. Esperar un
+  fixture real capturado por el logging nuevo.
+- ⏭ Próximo bloque: plantillas de descripción; prueba única Free y
+  acceso completo Standard; expansión visual de Step 3; mejor
+  edición de título/descripción/keywords; reutilización del análisis
+  para ahorrar tokens.
 
 - ✅ **H3.5-A — Propuesta (entregada 2026-08-01).** Documento
   completo en `docs/H3.5/H3.5-A_proposal.md`. Cubre:

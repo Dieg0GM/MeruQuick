@@ -1,115 +1,48 @@
 "use client";
 
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import Inventory2RoundedIcon from "@mui/icons-material/Inventory2Rounded";
 import { Box, Stack, Typography } from "@mui/material";
 
-import { Section } from "@/components/common/Section";
 import { useLocale } from "@/lib/i18n";
+import { landingColors } from "../landingStyles";
+import { LandingSection } from "../parts/LandingSection";
+import { SectionHeading } from "./HowItWorksSection";
 
-/**
- * Two-column "before / after" comparison. Same shape and copy
- * as the H3.4 version; moved into `landing/sections` so the
- * landing is self-contained.
- */
 export function BeforeAfterSection() {
   const { messages } = useLocale();
+  const benefits = [messages.home.compareAfter1, messages.home.compareAfter2, messages.home.compareAfter3];
+
   return (
-    <Section
-      eyebrow={messages.home.compareEyebrow}
-      title={messages.home.compareTitle}
-      description={messages.home.compareDescription}
-      density="spacious"
-    >
-      <Box
-        sx={{
-          display: "grid",
-          gap: { xs: 2, sm: 3 },
-          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-        }}
-      >
-        <CompareColumn
-          tone="neutral"
-          title={messages.home.compareBefore}
-          items={[
-            messages.home.compareBefore1,
-            messages.home.compareBefore2,
-            messages.home.compareBefore3,
-            messages.home.compareBefore4,
-          ]}
-        />
-        <CompareColumn
-          tone="primary"
-          title={messages.home.compareAfter}
-          items={[
-            messages.home.compareAfter1,
-            messages.home.compareAfter2,
-            messages.home.compareAfter3,
-            messages.home.compareAfter4,
-          ]}
-        />
+    <LandingSection>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "0.82fr 1.18fr" }, gap: { xs: 6, md: 8, xl: 11 }, alignItems: "center" }}>
+        <Stack spacing={3}>
+          <SectionHeading eyebrow={messages.home.compareEyebrow} title={messages.home.compareTitle} description={messages.home.compareDescription} />
+          <Stack spacing={1.5}>
+            {benefits.map((benefit) => <Stack key={benefit} direction="row" spacing={1.4} sx={{ alignItems: "flex-start" }}><CheckCircleRoundedIcon sx={{ color: landingColors.primary, fontSize: 24, mt: 0.2 }} /><Typography sx={{ color: landingColors.textMuted, fontSize: { xs: "1rem", md: "1.0625rem" }, lineHeight: 1.65 }}>{benefit}</Typography></Stack>)}
+          </Stack>
+        </Stack>
+
+        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: { xs: 1.5, sm: 3 }, p: { xs: 1.5, sm: 3, xl: 4 }, borderRadius: 5, bgcolor: landingColors.surface, border: `1px solid ${landingColors.border}` }}>
+          <ComparisonCard title={messages.home.compareBefore} items={[messages.home.compareBefore1, messages.home.compareBefore2]} before />
+          <ComparisonCard title={messages.home.compareAfter} items={[messages.home.compareAfter1, messages.home.compareAfter2]} />
+        </Box>
       </Box>
-    </Section>
+    </LandingSection>
   );
 }
 
-interface CompareColumnProps {
-  tone: "neutral" | "primary";
-  title: string;
-  items: string[];
-}
-
-function CompareColumn({ tone, title, items }: CompareColumnProps) {
-  const isPrimary = tone === "primary";
+function ComparisonCard({ title, items, before = false }: { title: string; items: string[]; before?: boolean }) {
+  const color = before ? landingColors.textMuted : landingColors.primary;
   return (
-    <Stack
-      spacing={1.5}
-      sx={{
-        p: 3,
-        borderRadius: 3,
-        border: 1,
-        borderColor: isPrimary ? "primary.main" : "divider",
-        bgcolor: isPrimary ? "rgba(238, 240, 254, 0.5)" : "background.default",
-      }}
-    >
-      <Typography
-        variant="overline"
-        sx={{
-          fontWeight: 700,
-          color: isPrimary ? "primary.main" : "text.secondary",
-        }}
-      >
-        {title}
-      </Typography>
-      {items.map((text, i) => (
-        <Stack
-          key={i}
-          direction="row"
-          spacing={1.5}
-          sx={{ alignItems: "flex-start" }}
-        >
-          {isPrimary ? (
-            <CheckCircleRoundedIcon
-              sx={{ color: "primary.main", mt: 0.25, flexShrink: 0 }}
-              fontSize="small"
-            />
-          ) : (
-            <Box
-              sx={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                bgcolor: "text.secondary",
-                mt: 1.25,
-                ml: 0.75,
-                flexShrink: 0,
-              }}
-            />
-          )}
-          <Typography variant="body2" sx={{ color: "text.primary" }}>
-            {text}
-          </Typography>
-        </Stack>
-      ))}
+    <Stack spacing={2} sx={{ minWidth: 0 }}>
+      <Typography variant="overline" sx={{ color, fontSize: { xs: "0.72rem", sm: "0.82rem" }, fontWeight: 700 }}>{title}</Typography>
+      <Box sx={{ aspectRatio: "3 / 4", borderRadius: 3, overflow: "hidden", display: "grid", placeItems: "center", bgcolor: before ? "#202638" : "#151D34", border: `1px solid ${before ? landingColors.border : landingColors.borderStrong}`, position: "relative" }}>
+        <Box sx={{ width: "58%", aspectRatio: "1", borderRadius: 4, display: "grid", placeItems: "center", bgcolor: before ? "rgba(203,195,215,0.06)" : "rgba(208,188,255,0.12)", filter: before ? "grayscale(1)" : "none" }}><Inventory2RoundedIcon sx={{ color, fontSize: { xs: 42, sm: 62 } }} /></Box>
+        {!before ? <Typography sx={{ position: "absolute", top: 12, right: 12, px: 1, py: 0.4, borderRadius: 99, bgcolor: landingColors.primaryStrong, color: "#17003D", fontSize: { xs: "0.62rem", sm: "0.75rem" }, fontWeight: 800 }}>OPTIMIZED</Typography> : null}
+      </Box>
+      {items.map((item) => <Stack key={item} direction="row" spacing={0.8} sx={{ alignItems: "flex-start", minWidth: 0 }}>{before ? <CloseRoundedIcon sx={{ color: landingColors.textMuted, fontSize: 18, mt: 0.2 }} /> : <CheckCircleRoundedIcon sx={{ color: landingColors.cyan, fontSize: 18, mt: 0.2 }} />}<Typography sx={{ color: landingColors.textMuted, fontSize: { xs: "0.78rem", sm: "0.95rem" }, lineHeight: 1.5 }}>{item}</Typography></Stack>)}
     </Stack>
   );
 }

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./styles.css">
+<script src="./tailwind.config.js"></script>
+</head>
+<body class="font-body-md text-on-background selection:bg-primary/30">
+<!-- Sticky Header -->
+<header class="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-surface-variant/10 px-gutter h-16 flex items-center justify-between">
+<div class="flex items-center gap-md">
+<button class="p-xs -ml-2 text-primary active:scale-90 transition-all">
+<span class="material-symbols-outlined text-[28px]">chevron_left</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface">Configuración</h1>
+</div>
+<button class="font-label-md text-label-md text-primary transition-all active:opacity-50">Guardar</button>
+</header>
+<main class="max-w-md mx-auto pb-xl">
+<!-- Profile Card -->
+<section class="p-gutter mt-4">
+<div class="bg-surface-container rounded-xl p-md border border-surface-variant/10 flex items-center gap-md shadow-[0_0_24px_rgba(208,188,255,0.05)]">
+<div class="relative">
+<img class="w-16 h-16 rounded-full object-cover border-2 border-primary/20" data-alt="A cinematic, high-detail portrait of a professional woman in a tech environment, illuminated by soft violet and teal neon lights reflecting off glass surfaces. The style is ultra-modern and minimalist, emphasizing high-performance AI utility aesthetics. The lighting is low-key with a shimmering obsidian background, creating a sophisticated and visionary mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsV2cV1CAGzJ_w2QJpJ1nT7t_AxQtsIUdgeFdbSIFF3ZNMoE0v-6Cymk7rUeYGeMaALqtCl54CaVK4O9NeNGZYKARl-NAs1Exf81IXy3Pp69i6fnVyJtClxXazq9tLtil0QfbblRXvxoNME1OtqtoeJ702nRyUqWOfKegiP0jmGzSaFsgNO4SZML591IFE6wjDB9ky-cb7JiwGQtgj_HjjYZL1VuFPeFtww1CsLOZdAUdlJiQ-RY7YCQ"/>
+<div class="absolute bottom-0 right-0 w-4 h-4 bg-secondary rounded-full border-2 border-surface-container"></div>
+</div>
+<div class="flex-1">
+<h2 class="font-headline-md text-headline-md text-primary">Alex Rivera</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Plan Pro · Usuario desde 2023</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+</section>
+<!-- Usage Indicators (Bento Style) -->
+<section class="px-gutter mb-6 grid grid-cols-2 gap-sm">
+<div class="bg-surface-container-low p-md rounded-xl border border-surface-variant/5">
+<div class="flex items-center justify-between mb-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="font-label-sm text-label-sm text-primary">85%</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface">Créditos AI</p>
+<div class="mt-2 h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 85%"></div>
+</div>
+</div>
+<div class="bg-surface-container-low p-md rounded-xl border border-surface-variant/5">
+<div class="flex items-center justify-between mb-sm">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">cloud_done</span>
+<span class="font-label-sm text-label-sm text-secondary">2.4 GB</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface">Almacenamiento</p>
+<div class="mt-2 h-1 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-secondary" style="width: 45%"></div>
+</div>
+</div>
+</section>
+<!-- Settings List - Account -->
+<section class="mb-lg">
+<h3 class="px-gutter mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Cuenta y Seguridad</h3>
+<div class="bg-surface-container mx-gutter rounded-xl overflow-hidden divide-y divide-surface-variant/10 border border-surface-variant/10">
+<button class="setting-row w-full flex items-center gap-md p-md transition-all">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">person</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Información Personal</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">chevron_right</span>
+</button>
+<button class="setting-row w-full flex items-center gap-md p-md transition-all">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">lock</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Contraseña</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm">chevron_right</span>
+</button>
+<button class="setting-row w-full flex items-center gap-md p-md transition-all">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">verified_user</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Autenticación (2FA)</span>
+<span class="font-label-sm text-label-sm text-secondary px-2 py-0.5 bg-secondary/10 rounded-full">Activo</span>
+</button>
+</div>
+</section>
+<!-- Settings List - App -->
+<section class="mb-lg">
+<h3 class="px-gutter mb-2 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Preferencias</h3>
+<div class="bg-surface-container mx-gutter rounded-xl overflow-hidden divide-y divide-surface-variant/10 border border-surface-variant/10">
+<div class="setting-row flex items-center gap-md p-md">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">notifications</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Notificaciones</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<button class="setting-row w-full flex items-center gap-md p-md transition-all">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">language</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Idioma</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Español</span>
+<span class="material-symbols-outlined text-on-surface-variant text-sm ml-2">chevron_right</span>
+</button>
+<div class="setting-row flex items-center gap-md p-md">
+<div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">dark_mode</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md">Modo Oscuro</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- Danger Zone -->
+<section class="mb-xl">
+<div class="bg-surface-container mx-gutter rounded-xl overflow-hidden border border-surface-variant/10 shadow-lg">
+<button class="setting-row w-full flex items-center gap-md p-md transition-all">
+<div class="w-8 h-8 rounded-lg bg-error/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-error">logout</span>
+</div>
+<span class="flex-1 text-left font-body-md text-body-md text-error">Cerrar Sesión</span>
+</button>
+</div>
+<p class="text-center mt-md font-body-sm text-body-sm text-on-surface-variant opacity-60">MeruQuick v2.4.0 (Build 892)</p>
+</section>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-xl flex justify-around items-center h-20 px-gutter border-t border-surface-variant/10 z-50">
+<button class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-label-sm text-label-sm">AI Gen</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">folder_open</span>
+<span class="font-label-sm text-label-sm">Drafts</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-primary font-bold">
+<div class="relative">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+<div class="absolute -top-1 -right-1 w-2 h-2 bg-secondary rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm">Ajustes</span>
+</button>
+</nav>
+<script src="./interactions.js"></script>
+</body></html>

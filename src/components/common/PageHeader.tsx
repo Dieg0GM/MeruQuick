@@ -10,6 +10,7 @@ interface PageHeaderProps {
    * actions are pushed below the description at full width.
    */
   actions?: ReactNode;
+  scale?: "default" | "large";
 }
 
 /**
@@ -22,29 +23,44 @@ export function PageHeader({
   title,
   description,
   actions,
+  scale = "default",
 }: PageHeaderProps) {
+  const large = scale === "large";
+
   return (
     <Stack
-      spacing={2}
+      spacing={large ? 2.5 : 2}
       sx={{
         alignItems: { xs: "flex-start", md: "flex-end" },
         flexDirection: { xs: "column", md: "row" },
         justifyContent: "space-between",
-        gap: 2,
-        mb: { xs: 3, sm: 4 },
+        gap: large ? { xs: 2.5, md: 3 } : 2,
+        mb: large ? { xs: 4, sm: 5, lg: 6 } : { xs: 3, sm: 4 },
       }}
     >
-      <Stack spacing={1} sx={{ flexGrow: 1, minWidth: 0, maxWidth: 720 }}>
+      <Stack spacing={large ? 1.5 : 1} sx={{ flexGrow: 1, minWidth: 0, maxWidth: large ? 860 : 720 }}>
         {eyebrow ? (
-          <Typography variant="overline" color="primary">
+          <Typography
+            variant="overline"
+            color="primary"
+            sx={large ? { fontSize: { xs: "0.8125rem", md: "0.875rem" }, lineHeight: 1.5 } : undefined}
+          >
             {eyebrow}
           </Typography>
         ) : null}
-        <Typography component="h1" variant="h1">
+        <Typography
+          component="h1"
+          variant="h1"
+          sx={large ? { fontSize: { xs: "2.125rem", sm: "2.375rem", md: "2.625rem", lg: "3rem" }, lineHeight: 1.12, letterSpacing: "-0.035em" } : undefined}
+        >
           {title}
         </Typography>
         {description ? (
-          <Typography variant="body1" color="text.secondary">
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={large ? { fontSize: { xs: "1.0625rem", lg: "1.1875rem" }, lineHeight: 1.65 } : undefined}
+          >
             {description}
           </Typography>
         ) : null}
@@ -58,6 +74,9 @@ export function PageHeader({
             width: { xs: "100%", sm: "auto" },
             flexWrap: "wrap",
             justifyContent: { xs: "stretch", sm: "flex-end" },
+            ...(large && {
+              "& .MuiButton-root": { minHeight: 48, px: 2.5, fontSize: "1rem" },
+            }),
           }}
         >
           {actions}

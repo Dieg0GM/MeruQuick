@@ -37,6 +37,7 @@ export const generateRequestSchema = z.object({
       condition: z
         .enum(["new", "like_new", "good", "fair", "poor"])
         .nullable(),
+      conditionDetail: z.string().max(300).optional(),
       includedItems: z.array(z.string().max(120)).max(20),
       visibleDefects: z.array(z.string().max(200)).max(20),
     }),
