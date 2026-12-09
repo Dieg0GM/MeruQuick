@@ -1,6 +1,8 @@
 # MeruQuick
 
-![MeruQuick — The listing starts with a photo. Editorial product concept](docs/assets/meruquick-editorial.svg)
+![MeruQuick — Japanese SaaS landing page and AI listing studio](docs/assets/meruquick-hero.png)
+
+*Actual screenshot of the redesigned landing page (Japanese locale); the embedded studio preview illustrates the product workflow.*
 
 **Less time writing listings. More time selling.**
 
@@ -8,7 +10,7 @@ MeruQuick is an AI-assisted workspace designed for the Japanese resale market. S
 
 [Explore the experience](#the-experience) · [Try locally](#try-it-locally) · [Engineering handbook](docs/ENGINEERING.md)
 
-> **Development preview** — The redesigned application is being prepared for source publication. Visual examples below are illustrations, not live application screenshots.
+> **Development preview** — The redesigned application is being prepared for source publication. The cover shows the redesigned local landing page. Example listing content is illustrative.
 
 ## The experience
 
@@ -65,7 +67,7 @@ flowchart LR
     C --> D["04 / Listing draft"]
     D --> E["05 / Edit or save"]
     C -. corrections .-> B
-    classDef leaf fill:#e6efda,stroke:#78967b,color:#173b30
+    classDef leaf fill:#0b1928,stroke:#1FD1F9,color:#f4f4f5
     class B,C,D leaf
 ```
 
@@ -90,7 +92,7 @@ For the planned validation commands and architecture details, see [Engineering h
 
 ## Product development
 
-The current release focus is the responsive SaaS landing page, application shell and preservation of the existing generator workflows. Real desktop and mobile screenshots will replace conceptual illustrations when the local redesign is available.
+The current release focus is the responsive SaaS landing page, application shell and preservation of the existing generator workflows. The redesigned desktop landing page is shown above. Additional generator and mobile screenshots are pending.
 
 A hosted Vercel demo is a future option; no live deployment URL has been published. Subscription billing, production security and final release checks remain to be verified.
 
