@@ -2,7 +2,11 @@
 
 import { Box, Stack, Typography } from "@mui/material";
 
-import { DotMatrixGraphic } from "@/components/landing/parts/DotMatrixGraphic";
+import {
+  InstantRegenSimulation,
+  ListingProfitSimulation,
+  VisionScanSimulation,
+} from "@/components/landing/parts/CapabilitySimulations";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
 import { StaggerContainer, StaggerItem } from "@/components/landing/parts/MotionPrimitives";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
@@ -70,12 +74,22 @@ export function CapabilitiesTrioSection() {
               transition: `background-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
               "&:hover": {
                 bgcolor: "#FAFDFF",
-                boxShadow: `inset 0 2px 0 ${rw.cyan}, 0 12px 28px -16px rgba(31, 209, 249, 0.35)`,
+                boxShadow: `inset 0 2px 0 ${rw.cyan}, 0 14px 32px -16px rgba(31, 209, 249, 0.38)`,
+                "& .mq-cap-arrow": {
+                  transform: "translateX(5px)",
+                  color: rw.cyan,
+                },
               },
             }}
           >
-            <Stack spacing={2.5} sx={{ p: { xs: 3, md: 4 }, flexGrow: 1 }}>
-              <DotMatrixGraphic variant={item.graphic} />
+            <Stack spacing={2.5} sx={{ p: { xs: 2.5, sm: 3, md: 4 }, flexGrow: 1 }}>
+              {item.graphic === "analyze" ? (
+                <VisionScanSimulation />
+              ) : item.graphic === "generate" ? (
+                <ListingProfitSimulation />
+              ) : (
+                <InstantRegenSimulation />
+              )}
               <Stack spacing={1}>
                 <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
                   <Typography
@@ -89,7 +103,18 @@ export function CapabilitiesTrioSection() {
                   >
                     {item.title}
                   </Typography>
-                  <Box component="span" aria-hidden sx={{ color: rw.cyanText, fontSize: "0.875rem", lineHeight: 1 }}>
+                  <Box
+                    component="span"
+                    className="mq-cap-arrow"
+                    aria-hidden
+                    sx={{
+                      color: rw.cyanText,
+                      fontSize: "0.875rem",
+                      lineHeight: 1,
+                      display: "inline-block",
+                      transition: `transform 200ms ${rw.easeCss}, color 200ms ${rw.easeCss}`,
+                    }}
+                  >
                     ▸
                   </Box>
                 </Stack>

@@ -6,7 +6,7 @@ import Image from "next/image";
 
 import { MeruQuickLogo } from "@/components/brand/MeruQuickLogo";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
-import { CountUpValue, ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
+import { CountUpValue, ParallaxBox, ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
@@ -101,7 +101,7 @@ export function ProductImpactSection() {
           </ScrollReveal>
         </Stack>
 
-        {/* Right: Studio iPhone photo with smooth scrim and extraction readout */}
+        {/* Right: Studio iPhone photo with scroll parallax, smooth scrim, and extraction readout */}
         <Box
           sx={{
             position: "relative",
@@ -112,23 +112,31 @@ export function ProductImpactSection() {
             bgcolor: rw.ink,
           }}
         >
-          <motion.div
-            style={{ position: "relative", width: "100%", height: "100%", minHeight: "inherit" }}
-            initial={reduced ? false : { scale: 1.07 }}
-            whileInView={reduced ? undefined : { scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.8, ease: rw.ease }}
+          <ParallaxBox
+            offset={24}
+            sx={{
+              position: "absolute",
+              inset: -28,
+            }}
           >
-            <Image
-              src="/showcase/iphone-pro.webp"
-              alt="Titanium iPhone 15 Pro Studio Shot"
-              fill
-              loading="eager"
-              unoptimized
-              sizes="(max-width: 1024px) 100vw, 620px"
-              style={{ objectFit: "cover" }}
-            />
-          </motion.div>
+            <motion.div
+              style={{ position: "relative", width: "100%", height: "100%", minHeight: 400 }}
+              initial={reduced ? false : { scale: 1.07 }}
+              whileInView={reduced ? undefined : { scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.85, ease: rw.ease }}
+            >
+              <Image
+                src="/showcase/iphone-pro.webp"
+                alt="Titanium iPhone 15 Pro Studio Shot"
+                fill
+                loading="eager"
+                unoptimized
+                sizes="(max-width: 1024px) 100vw, 620px"
+                style={{ objectFit: "cover" }}
+              />
+            </motion.div>
+          </ParallaxBox>
 
           <Box
             aria-hidden

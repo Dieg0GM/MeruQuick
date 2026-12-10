@@ -5,7 +5,11 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
-import { StaggerContainer, StaggerItem } from "@/components/landing/parts/MotionPrimitives";
+import {
+  CountUpValue,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/landing/parts/MotionPrimitives";
 import { SectionEyebrow } from "@/components/landing/parts/SectionEyebrow";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
@@ -167,7 +171,7 @@ function PlanCard({
             lineHeight: 1,
           }}
         >
-          {price}
+          <CountUpValue value={price} duration={0.95} />
         </Typography>
         <Typography
           sx={{
