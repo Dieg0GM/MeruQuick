@@ -9,8 +9,8 @@ const CHARS = "アイウエオカキクケコサシスセソメルクイック01
 /**
  * Glowing katakana + ASCII receding tunnel canvas matching Rollway's
  * hero atmosphere. Throttled to ~30fps, pauses off-screen via
- * IntersectionObserver, and renders a crisp static frame under
- * `prefers-reduced-motion`.
+ * IntersectionObserver, keeps continuous subtle motion on both desktop
+ * and mobile, and renders a crisp static frame under `prefers-reduced-motion`.
  */
 export function AsciiField() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -40,60 +40,87 @@ export function AsciiField() {
       const h = canvas.clientHeight || 840;
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle atmospheric cyan/indigo radial glow behind the portal
-      const portalX = w < 900 ? w * 0.5 : w * 0.44;
-      const portalY = h * 0.36;
-      const grad = ctx.createRadialGradient(portalX, portalY, 12, portalX, portalY, w * 0.36);
-      grad.addColorStop(0, "rgba(31, 209, 249, 0.16)");
-      grad.addColorStop(0.45, "rgba(68, 96, 224, 0.08)");
+      // Subtle breathing cyan/indigo radial glow behind the portal
+      const breathe = 1 + Math.sin(t * 0.9) * 0.05;
+      const portalX = w * 0.5;
+      const portalY = w < 640 ? h * 0.24 : h * 0.34;
+      const grad = ctx.createRadialGradient(
+        portalX,
+        portalY,
+        16,
+        portalX,
+        portalY,
+        w * 0.44 * breathe,
+      );
+      grad.addColorStop(0, "rgba(31, 209, 249, 0.14)");
+      grad.addColorStop(0.45, "rgba(68, 96, 224, 0.07)");
       grad.addColorStop(1, "rgba(6, 10, 20, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      const cellW = w < 640 ? 18 : 19;
-      const cellH = w < 640 ? 20 : 21;
+      const cellW = w < 640 ? 20 : 19;
+      const cellH = w < 640 ? 22 : 21;
       const cols = Math.ceil(w / cellW);
       const rows = Math.ceil(h / cellH);
       const cx = Math.floor(portalX / cellW);
       const cy = Math.floor(portalY / cellH);
 
-      ctx.font = "500 12px monospace";
+      ctx.font = w < 640 ? "500 11px monospace" : "500 12px monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
       for (let r = 0; r < rows; r += 1) {
         for (let c = 0; c < cols; c += 1) {
-          const dx = Math.abs(c - cx) / Math.max(6, cols * 0.22);
+          const dx = Math.abs(c - cx) / Math.max(6, cols * 0.26);
           const dy = Math.abs(r - cy) / Math.max(5, rows * 0.28);
           const boxDist = Math.max(dx, dy);
 
-          // Glowing concentric rectangular portal rings
-          const innerRing = Math.abs(boxDist - 0.56) < 0.065;
-          const midRing = Math.abs(boxDist - 0.92) < 0.055;
-          const outerPulse = Math.abs(((boxDist * 2.2 - t * 0.32) % 1) - 0.5) < 0.075 && boxDist > 0.35 && boxDist < 1.3;
-
-          // Dense blue-violet corner clusters (Rollway motif)
-          const topLeftCluster = c < 11 && r < 10;
-          const topRightCluster = c > cols - 12 && r < 9;
-          const midRightCluster = c > cols - 10 && r > Math.floor(rows * 0.38) && r < Math.floor(rows * 0.65);
-
-          if (!innerRing && !midRing && !outerPulse && !topLeftCluster && !topRightCluster && !midRightCluster && (c + r) % 6 !== 0) {
+          // Keep a clean low-noise center behind the headline for razor-sharp contrast
+          if (boxDist < 0.44) {
             continue;
           }
 
-          const seed = (c * 37 + r * 19 + Math.floor(t * (innerRing || midRing ? 5 : 1.5))) >>> 0;
+          // Glowing concentric rectangular portal rings with smooth continuous wave
+          const ringShift = Math.sin(t * 0.8) * 0.025;
+          const innerRing = Math.abs(boxDist - (0.64 + ringShift)) < 0.055;
+          const midRing = Math.abs(boxDist - (1.02 - ringShift)) < 0.05;
+          const wave = ((boxDist * 2.1 - t * 0.38) % 1 + 1) % 1;
+          const outerPulse = Math.abs(wave - 0.5) < 0.068 && boxDist > 0.5 && boxDist < 1.45;
+
+          // Dense blue-violet corner clusters (Rollway motif)
+          const topLeftCluster = c < 11 && r < 10;
+          const topRightCluster = c > cols - 12 && r < 10;
+          const midLeftCluster = c < 8 && r > Math.floor(rows * 0.34) && r < Math.floor(rows * 0.62);
+          const midRightCluster = c > cols - 9 && r > Math.floor(rows * 0.36) && r < Math.floor(rows * 0.66);
+
+          if (
+            !innerRing &&
+            !midRing &&
+            !outerPulse &&
+            !topLeftCluster &&
+            !topRightCluster &&
+            !midLeftCluster &&
+            !midRightCluster &&
+            (c + r) % 7 !== 0
+          ) {
+            continue;
+          }
+
+          const seed =
+            (c * 37 + r * 19 + Math.floor(t * (innerRing || midRing ? 4.2 : 1.4))) >>> 0;
           const ch = CHARS[seed % CHARS.length] ?? "0";
 
           if (innerRing) {
-            ctx.fillStyle = "rgba(31, 209, 249, 0.72)";
+            const pulseAlpha = 0.52 + Math.sin(t * 2 + c * 0.2) * 0.14;
+            ctx.fillStyle = `rgba(31, 209, 249, ${pulseAlpha.toFixed(2)})`;
           } else if (midRing || outerPulse) {
-            ctx.fillStyle = "rgba(31, 209, 249, 0.28)";
-          } else if (topLeftCluster || topRightCluster || midRightCluster) {
-            const distCorner = Math.min(c, cols - 1 - c) + r * 0.6;
-            const alpha = Math.max(0.08, 0.42 - distCorner * 0.024);
+            ctx.fillStyle = "rgba(31, 209, 249, 0.24)";
+          } else if (topLeftCluster || topRightCluster || midLeftCluster || midRightCluster) {
+            const distCorner = Math.min(c, cols - 1 - c) + r * 0.45;
+            const alpha = Math.max(0.08, 0.38 - distCorner * 0.02);
             ctx.fillStyle = `rgba(148, 170, 255, ${alpha.toFixed(2)})`;
           } else {
-            ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
           }
 
           ctx.fillText(ch, c * cellW + cellW / 2, r * cellH + cellH / 2);
@@ -125,7 +152,7 @@ export function AsciiField() {
       if (!inView || document.hidden) return;
       if (now - lastDraw < 34) return;
       lastDraw = now;
-      phase += 0.035;
+      phase += 0.036;
       drawFrame(phase);
     };
 

@@ -9,12 +9,14 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useLocale } from "@/lib/i18n";
+import { rw } from "@/styles/theme";
 
 export function DraftsContent() {
   const { messages } = useLocale();
   return (
     <PageContainer maxWidth="lg" density="tight">
       <PageHeader
+        eyebrow="DRAFTS · WORKSPACE"
         title={messages.drafts.title}
         description={messages.drafts.description}
         actions={
@@ -34,10 +36,9 @@ export function DraftsContent() {
 
       <Box
         sx={{
-          border: 1,
-          borderColor: "divider",
+          border: `1px solid ${rw.hairline}`,
           borderRadius: 0,
-          bgcolor: "background.paper",
+          bgcolor: rw.paper,
           overflow: "hidden",
         }}
       >

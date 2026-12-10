@@ -26,6 +26,7 @@ export function AccountContent() {
   return (
     <PageContainer maxWidth="md" density="default">
       <PageHeader
+        eyebrow="ACCOUNT · SETTINGS"
         title={messages.account.title}
         description={messages.account.description}
       />
