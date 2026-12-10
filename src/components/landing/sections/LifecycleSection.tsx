@@ -8,7 +8,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { FramedSection } from "@/components/landing/parts/FramedSection";
-import { ParallaxBox, ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
+import { ScrollReveal } from "@/components/landing/parts/MotionPrimitives";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { WordReveal } from "@/components/landing/parts/WordReveal";
 import { useLocale } from "@/lib/i18n";
@@ -116,30 +116,19 @@ export function LifecycleSection() {
                       </Typography>
                     </Stack>
 
-                    <AnimatePresence initial={false}>
-                      {isActive ? (
-                        <motion.div
-                          key={`desc-${step.num}`}
-                          initial={reduced ? false : { opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={reduced ? undefined : { opacity: 0, height: 0 }}
-                          transition={{ duration: 0.24, ease: rw.ease }}
-                          style={{ overflow: "hidden", width: "100%" }}
-                        >
-                          <Typography
-                            sx={{
-                              mt: 1,
-                              pl: 4,
-                              fontSize: "0.9375rem",
-                              lineHeight: 1.55,
-                              color: rw.textSecondary,
-                            }}
-                          >
-                            {step.desc}
-                          </Typography>
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
+                    {isActive ? (
+                      <Typography
+                        sx={{
+                          mt: 1,
+                          pl: 4,
+                          fontSize: "0.9375rem",
+                          lineHeight: 1.55,
+                          color: rw.textSecondary,
+                        }}
+                      >
+                        {step.desc}
+                      </Typography>
+                    ) : null}
                   </ButtonBase>
 
                   {isActive ? (
@@ -199,8 +188,7 @@ export function LifecycleSection() {
             minHeight: { xs: 360, md: 500 },
           }}
         >
-          <ParallaxBox offset={20} sx={{ width: "100%", maxWidth: 480 }}>
-            <ScrollReveal sx={{ width: "100%" }}>
+          <ScrollReveal sx={{ width: "100%", maxWidth: 480 }}>
             <Box
               sx={{
                 width: "100%",
@@ -378,9 +366,8 @@ export function LifecycleSection() {
             ) : null}
                 </motion.div>
               </AnimatePresence>
-              </Box>
-            </ScrollReveal>
-          </ParallaxBox>
+            </Box>
+          </ScrollReveal>
         </Box>
       </Box>
     </FramedSection>
