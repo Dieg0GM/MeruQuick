@@ -5,8 +5,6 @@ import { Box, Stack, Typography } from "@mui/material";
 import { DotMatrixGraphic } from "@/components/landing/parts/DotMatrixGraphic";
 import { FramedSection } from "@/components/landing/parts/FramedSection";
 import {
-  LiveStatusDot,
-  ParallaxBox,
   ScrollReveal,
   StaggerContainer,
   StaggerItem,
@@ -92,22 +90,21 @@ export function AiGuardSection() {
             </Typography>
           </Stack>
 
-          {/* Right telemetry console with subtle scroll parallax */}
-          <ParallaxBox offset={18}>
-            <ScrollReveal delay={0.08}>
-              <Stack
-                spacing={2}
-                sx={{
-                  p: { xs: 2, sm: 2.5 },
-                  bgcolor: "#090E1C",
-                  border: `1px solid ${rw.hairlineDark}`,
-                  transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
-                  "&:hover": {
-                    borderColor: rw.cyan,
-                    boxShadow: "0 0 42px -12px rgba(31, 209, 249, 0.34)",
-                  },
-                }}
-              >
+          {/* Right telemetry console */}
+          <ScrollReveal delay={0.1}>
+            <Stack
+              spacing={2}
+              sx={{
+                p: { xs: 2, sm: 2.5 },
+                bgcolor: "#090E1C",
+                border: `1px solid ${rw.hairlineDark}`,
+                transition: `border-color 200ms ${rw.easeCss}, box-shadow 200ms ${rw.easeCss}`,
+                "&:hover": {
+                  borderColor: "rgba(31, 209, 249, 0.55)",
+                  boxShadow: "0 0 36px -12px rgba(31, 209, 249, 0.25)",
+                },
+              }}
+            >
             <Stack
               direction="row"
               sx={{
@@ -128,7 +125,7 @@ export function AiGuardSection() {
                 {messages.rollway.guardCardHeader}
               </Typography>
               <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                <LiveStatusDot color={rw.cyan} size={6} />
+                <Box sx={{ width: 6, height: 6, bgcolor: rw.cyan }} />
                 <Typography
                   sx={{
                     fontFamily: fontStacks.mono,
@@ -197,9 +194,8 @@ export function AiGuardSection() {
                 {messages.rollway.guardNoteBody}
               </Typography>
             </Box>
-              </Stack>
-            </ScrollReveal>
-          </ParallaxBox>
+          </Stack>
+          </ScrollReveal>
         </Box>
 
         {/* Bottom 3-column hairline-divided steps */}

@@ -45,21 +45,9 @@ export function FaqSection() {
                 bgcolor: rw.paper,
                 color: rw.text,
                 borderBottom: `1px solid ${rw.hairline}`,
-                borderLeft: "2px solid transparent",
                 borderRadius: "0 !important",
                 boxShadow: "none",
-                transition: `background-color 180ms ${rw.easeCss}, border-left-color 180ms ${rw.easeCss}`,
-                "&:hover": {
-                  bgcolor: "#FAFDFF",
-                  borderLeftColor: rw.cyan,
-                },
-                "&.Mui-expanded": {
-                  borderLeftColor: rw.cyan,
-                },
                 "&::before": { display: "none" },
-                "& .MuiAccordionSummary-expandIconWrapper": {
-                  transition: `transform 220ms ${rw.easeCss}, color 180ms ${rw.easeCss}`,
-                },
                 "& .MuiAccordionSummary-expandIconWrapper.Mui-expanded": {
                   transform: "rotate(45deg)",
                   color: rw.cyanText,
