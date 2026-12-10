@@ -9,7 +9,6 @@ import { useState } from "react";
 import { IconBadge } from "@/components/common/IconBadge";
 import { PageHeader } from "@/components/common/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { rw } from "@/styles/theme";
 import { useLocale } from "@/lib/i18n";
 
 interface AuthFormProps {
@@ -88,10 +87,10 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       <Box
         sx={{
-          border: `1px solid ${rw.hairline}`,
-          borderTop: `2px solid ${rw.cyan}`,
+          border: 1,
+          borderColor: "divider",
           borderRadius: 0,
-          bgcolor: rw.paper,
+          bgcolor: "background.paper",
           p: { xs: 3, sm: 4 },
         }}
       >

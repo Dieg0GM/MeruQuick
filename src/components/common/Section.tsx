@@ -67,10 +67,6 @@ export function Section({
         boxShadow: "none",
         overflow: "hidden",
         position: "relative",
-        transition: `border-color 180ms ${rw.easeCss}`,
-        "&:hover": {
-          borderColor: "rgba(31, 209, 249, 0.45)",
-        },
         ...(large && {
           "& .MuiInputBase-root:not(.MuiInputBase-multiline)": {
             minHeight: { xs: 48, md: 50 },
@@ -95,7 +91,6 @@ export function Section({
             px: sectionPadding,
             pt: flush ? 0 : sectionPadding,
             pb: hasHeader && children ? 2 : sectionPadding,
-            bgcolor: hasHeader && children ? "#FAFBFD" : "transparent",
             borderBottom: hasHeader && children ? `1px solid ${rw.hairline}` : "none",
             gap: large ? 1.5 : 1,
           }}
