@@ -17,18 +17,15 @@ import NextLink from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { AsciiField } from "@/components/landing/parts/AsciiField";
-import { LiveStatusDot } from "@/components/landing/parts/MotionPrimitives";
 import { ScrambleText } from "@/components/landing/parts/ScrambleText";
 import { ToggleCta } from "@/components/landing/parts/ToggleCta";
 import { useLocale } from "@/lib/i18n";
 import { fontStacks, rw } from "@/styles/theme";
 
 const CYCLE_MS = 2800;
-const SAMPLE_AUTO_MS = 6500;
 
 interface StudioSample {
   id: string;
-  shortLabel: string;
   file: string;
   size: string;
   src: string;
@@ -45,7 +42,6 @@ interface StudioSample {
 const STUDIO_SAMPLES: readonly StudioSample[] = [
   {
     id: "camera",
-    shortLabel: "α7C II",
     file: "01_a7c2_front.webp",
     size: "118 KB",
     src: "/showcase/camera-sony.webp",
@@ -69,7 +65,6 @@ const STUDIO_SAMPLES: readonly StudioSample[] = [
   },
   {
     id: "iphone",
-    shortLabel: "15 Pro",
     file: "02_iphone15_pro.webp",
     size: "142 KB",
     src: "/showcase/iphone-pro.webp",
@@ -93,7 +88,6 @@ const STUDIO_SAMPLES: readonly StudioSample[] = [
   },
   {
     id: "watch",
-    shortLabel: "Chrono",
     file: "03_chrono_dial.webp",
     size: "96 KB",
     src: "/showcase/watch-chrono.webp",
@@ -117,7 +111,6 @@ const STUDIO_SAMPLES: readonly StudioSample[] = [
   },
   {
     id: "sneakers",
-    shortLabel: "Sneaker",
     file: "04_sneakers_box.webp",
     size: "84 KB",
     src: "/showcase/sneakers-retro.webp",
@@ -142,9 +135,8 @@ const STUDIO_SAMPLES: readonly StudioSample[] = [
 ];
 
 /**
- * Hero v3 — Centered Rollway impact composition with layered #060A14 technical
- * grid + cyan atmospheric depth, monumental display typography, and an interactive
- * 3-panel MeruQuick AI Studio showcase with scroll parallax on desktop & mobile.
+ * Hero v3 — Centered Rollway impact composition with a full-width panoramic
+ * 3-panel MeruQuick AI Studio showcase and subtle scroll parallax.
  */
 export function HeroSectionV3() {
   const { messages } = useLocale();
@@ -152,15 +144,13 @@ export function HeroSectionV3() {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const [cycleIndex, setCycleIndex] = useState(0);
   const [activeSampleIndex, setActiveSampleIndex] = useState(0);
-  const [autoAdvanceSample, setAutoAdvanceSample] = useState(true);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const studioY = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const studioScale = useTransform(scrollYProgress, [0, 1], [1, 0.982]);
-  const glowY = useTransform(scrollYProgress, [0, 1], [0, -64]);
+  const studioY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const studioScale = useTransform(scrollYProgress, [0, 1], [1, 0.985]);
 
   const cycles = [
     { eyebrow: messages.rollway.cycle1Eyebrow, text: messages.rollway.cycle1Text },
@@ -176,14 +166,6 @@ export function HeroSectionV3() {
     }, CYCLE_MS);
     return () => window.clearInterval(id);
   }, [cycles.length, reduced]);
-
-  useEffect(() => {
-    if (reduced || !autoAdvanceSample) return;
-    const id = window.setInterval(() => {
-      setActiveSampleIndex((prev) => (prev + 1) % STUDIO_SAMPLES.length);
-    }, SAMPLE_AUTO_MS);
-    return () => window.clearInterval(id);
-  }, [autoAdvanceSample, reduced]);
 
   const activeCycle = cycles[reduced ? 0 : cycleIndex] ?? cycles[0]!;
   const activeSample = STUDIO_SAMPLES[activeSampleIndex] ?? STUDIO_SAMPLES[0]!;
@@ -207,66 +189,30 @@ export function HeroSectionV3() {
         width: "100%",
         bgcolor: rw.ink,
         color: rw.onDark,
-        pt: { xs: "64px", md: "68px" },
+        pt: "76px",
         overflow: "hidden",
       }}
     >
-      {/* Layer 1: Continuous katakana receding field */}
       <AsciiField />
 
-      {/* Layer 2: Crisp technical hairline grid with radial fade */}
-      <Box
-        aria-hidden
-        sx={{
-          position: "absolute",
-          inset: 0,
-          backgroundImage:
-            "linear-gradient(rgba(31, 209, 249, 0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 209, 249, 0.065) 1px, transparent 1px)",
-          backgroundSize: { xs: "28px 28px", md: "36px 36px" },
-          maskImage:
-            "radial-gradient(88% 72% at 50% 42%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.28) 58%, transparent 100%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Layer 3: Centered dark contrast vignette behind headline */}
+      {/* Centered dark vignette behind headline + radial cyan glow behind panoramic studio */}
       <Box
         aria-hidden
         sx={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(64% 46% at 50% 22%, rgba(6, 10, 20, 0.86) 0%, rgba(6, 10, 20, 0.34) 68%, rgba(6, 10, 20, 0) 100%)",
+            "radial-gradient(62% 48% at 50% 24%, rgba(6, 10, 20, 0.78) 0%, rgba(6, 10, 20, 0.2) 72%, rgba(6, 10, 20, 0) 100%)",
           pointerEvents: "none",
         }}
       />
-
-      {/* Layer 4: Scroll-linked radial cyan #1FD1F9 bloom behind MeruQuick Studio */}
       <Box
-        component={motion.div}
         aria-hidden
-        style={reduced ? undefined : { y: glowY }}
         sx={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(62% 44% at 50% 66%, rgba(31, 209, 249, 0.22) 0%, rgba(31, 209, 249, 0.07) 42%, rgba(6, 10, 20, 0) 74%)",
-          pointerEvents: "none",
-        }}
-      />
-
-      {/* Top subtle cyan horizon beam */}
-      <Box
-        aria-hidden
-        sx={{
-          position: "absolute",
-          top: 64,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: "min(760px, 86%)",
-          height: "1px",
-          background:
-            "linear-gradient(90deg, transparent 0%, rgba(31, 209, 249, 0.55) 50%, transparent 100%)",
+            "radial-gradient(58% 42% at 50% 72%, rgba(31, 209, 249, 0.16) 0%, rgba(31, 209, 249, 0.04) 45%, rgba(6, 10, 20, 0) 75%)",
           pointerEvents: "none",
         }}
       />
@@ -279,17 +225,17 @@ export function HeroSectionV3() {
           maxWidth: rw.frameMax,
           mx: "auto",
           borderInline: { xs: "none", md: `1px solid ${rw.hairlineDark}` },
-          px: { xs: 2, sm: 5, md: 6 },
-          pt: { xs: 2.5, sm: 4, md: 5 },
-          pb: { xs: 4, md: 5.5 },
+          px: { xs: 2.5, sm: 5, md: 6 },
+          pt: { xs: 4.5, md: 7 },
+          pb: { xs: 4, md: 5 },
           display: "flex",
           flexDirection: "column",
-          gap: { xs: 3, sm: 4, md: 4.5 },
+          gap: { xs: 4.5, md: 5.5 },
         }}
       >
         {/* 1. Centered Rollway Impact Header Block */}
         <Stack
-          spacing={{ xs: 1.5, sm: 2.25, md: 2.5 }}
+          spacing={{ xs: 2.5, md: 3 }}
           sx={{
             alignItems: "center",
             textAlign: "center",
@@ -297,28 +243,35 @@ export function HeroSectionV3() {
             mx: "auto",
           }}
         >
-          {/* Technical top badge with pulsing live status beacon */}
+          {/* Technical top badge */}
           <Stack
             component={motion.div}
             initial={reduced ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, ease: rw.ease }}
+            transition={{ duration: 0.45, ease: rw.ease }}
             direction="row"
             spacing={1}
             sx={{
               alignItems: "center",
-              px: { xs: 1.25, sm: 1.5 },
-              py: { xs: 0.5, sm: 0.625 },
-              bgcolor: "rgba(31, 209, 249, 0.09)",
-              border: "1px solid rgba(31, 209, 249, 0.38)",
-              boxShadow: "0 0 24px -8px rgba(31, 209, 249, 0.45)",
+              px: 1.5,
+              py: 0.625,
+              bgcolor: "rgba(31, 209, 249, 0.08)",
+              border: "1px solid rgba(31, 209, 249, 0.34)",
             }}
           >
-            <LiveStatusDot color={rw.cyan} size={6} />
+            <Box
+              sx={{
+                width: 6,
+                height: 6,
+                bgcolor: rw.cyan,
+                boxShadow: `0 0 10px ${rw.cyan}`,
+                flexShrink: 0,
+              }}
+            />
             <Typography
               sx={{
                 fontFamily: fontStacks.mono,
-                fontSize: { xs: "0.625rem", sm: "0.6875rem" },
+                fontSize: "0.6875rem",
                 fontWeight: 500,
                 letterSpacing: "0.1em",
                 textTransform: "uppercase",
@@ -339,9 +292,9 @@ export function HeroSectionV3() {
             component="h1"
             sx={{
               fontFamily: fontStacks.sans,
-              fontSize: { xs: "clamp(27px, 7.6vw, 38px)", sm: "clamp(38px, 4.5vw, 60px)" },
+              fontSize: "clamp(32px, 4.7vw, 64px)",
               fontWeight: 400,
-              lineHeight: 1.07,
+              lineHeight: 1.08,
               letterSpacing: "-0.036em",
               color: "#FFFFFF",
               maxWidth: "100%",
@@ -354,21 +307,19 @@ export function HeroSectionV3() {
             <Box
               component="span"
               sx={{
-                position: "relative",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                my: { xs: 0.75, md: 1 },
-                px: { xs: 1.375, sm: 2.25 },
-                py: { xs: 0.35, md: 0.5 },
+                my: { xs: 1, md: 1.25 },
+                px: { xs: 1.5, sm: 2.25 },
+                py: { xs: 0.45, md: 0.6 },
                 border: `1px solid ${rw.cyan}`,
                 borderLeftWidth: 4,
-                bgcolor: "rgba(31, 209, 249, 0.11)",
-                boxShadow:
-                  "0 0 38px rgba(31, 209, 249, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+                bgcolor: "rgba(31, 209, 249, 0.09)",
+                boxShadow: "0 0 36px rgba(31, 209, 249, 0.18)",
                 overflow: "hidden",
                 maxWidth: "100%",
-                minHeight: { xs: 42, md: 68 },
+                minHeight: { xs: 48, md: 74 },
               }}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -379,10 +330,10 @@ export function HeroSectionV3() {
                     color: rw.cyan,
                     whiteSpace: "nowrap",
                   }}
-                  initial={reduced ? false : { opacity: 0, y: 12, filter: "blur(3px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={reduced ? undefined : { opacity: 0, y: -12, filter: "blur(3px)" }}
-                  transition={{ duration: 0.2, ease: rw.ease }}
+                  initial={reduced ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -12 }}
+                  transition={{ duration: 0.18, ease: rw.ease }}
                 >
                   {activeCycle.text}
                 </motion.span>
@@ -393,7 +344,7 @@ export function HeroSectionV3() {
               component="span"
               sx={{
                 display: "block",
-                color: "rgba(255, 255, 255, 0.62)",
+                color: "rgba(255, 255, 255, 0.56)",
               }}
             >
               {messages.rollway.heroLine3}
@@ -403,8 +354,8 @@ export function HeroSectionV3() {
           {/* Centered subtitle */}
           <Typography
             sx={{
-              fontSize: { xs: "0.84375rem", sm: "0.96875rem", md: "1.03125rem" },
-              lineHeight: 1.55,
+              fontSize: { xs: "0.9375rem", md: "1.0625rem" },
+              lineHeight: 1.6,
               color: rw.onDarkSecondary,
               whiteSpace: "pre-line",
               maxWidth: 580,
@@ -415,25 +366,19 @@ export function HeroSectionV3() {
 
           {/* Centered CTAs */}
           <Stack
-            direction="row"
-            spacing={{ xs: 1.5, sm: 3 }}
+            direction={{ xs: "column", sm: "row" }}
+            spacing={{ xs: 2, sm: 3 }}
             sx={{
               alignItems: "center",
               justifyContent: "center",
-              flexWrap: "wrap",
-              rowGap: 1.25,
               width: { xs: "100%", sm: "auto" },
-              pt: { xs: 0.25, md: 0.5 },
+              pt: 0.5,
             }}
           >
             <ToggleCta
               href="/generator"
               size="lg"
-              sx={{
-                minHeight: { xs: 46, sm: 54 },
-                px: { xs: 2.25, sm: 3 },
-                flexGrow: { xs: 1, sm: 0 },
-              }}
+              sx={{ width: { xs: "100%", sm: "auto" } }}
             >
               {messages.landing.heroCtaPrimary}
             </ToggleCta>
@@ -446,13 +391,10 @@ export function HeroSectionV3() {
                 alignItems: "center",
                 justifyContent: "center",
                 py: 0.75,
-                px: 0.5,
                 fontFamily: fontStacks.mono,
                 fontSize: "0.75rem",
                 color: "#FFFFFF !important",
                 borderBottom: `1px dashed ${rw.cyan}`,
-                whiteSpace: "nowrap",
-                transition: `color 160ms ${rw.easeCss}`,
                 "&:hover": { color: `${rw.cyan} !important` },
               }}
             >
@@ -461,16 +403,16 @@ export function HeroSectionV3() {
           </Stack>
         </Stack>
 
-        {/* 2. Panoramic Full-Width MeruQuick AI Studio Mockup with Perspective Entry + Scroll Parallax */}
+        {/* 2. Panoramic Full-Width MeruQuick AI Studio Mockup with Scale/Perspective Entry + Scroll Parallax */}
         <Box sx={{ perspective: "1200px", width: "100%" }}>
           <motion.div
             initial={
               reduced
                 ? false
-                : { opacity: 0, y: 26, scale: 0.97, rotateX: 3 }
+                : { opacity: 0, y: 34, scale: 0.96, rotateX: 4 }
             }
             animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: rw.ease }}
+            transition={{ duration: 0.75, delay: 0.12, ease: rw.ease }}
             style={
               reduced
                 ? undefined
@@ -478,66 +420,49 @@ export function HeroSectionV3() {
                     y: studioY,
                     scale: studioScale,
                     transformOrigin: "50% 0%",
-                    willChange: "transform",
                   }
             }
           >
             <Box
               sx={{
                 position: "relative",
-                bgcolor: "#090F1D",
-                border: "1px solid rgba(31, 209, 249, 0.42)",
+                bgcolor: "#0A101D",
+                border: "1px solid rgba(31, 209, 249, 0.36)",
                 boxShadow:
-                  "0 30px 90px rgba(0, 0, 0, 0.78), 0 0 88px -18px rgba(31, 209, 249, 0.34)",
-                p: { xs: 1.5, sm: 2.5, md: 3 },
+                  "0 30px 90px rgba(0, 0, 0, 0.76), 0 0 80px -18px rgba(31, 209, 249, 0.28)",
+                p: { xs: 2, sm: 2.5, md: 3 },
                 color: "#FFFFFF",
-                overflow: "hidden",
                 transition: `border-color 220ms ${rw.easeCss}, box-shadow 220ms ${rw.easeCss}`,
                 "&:hover": {
                   borderColor: rw.cyan,
                   boxShadow:
-                    "0 34px 96px rgba(0, 0, 0, 0.82), 0 0 100px -12px rgba(31, 209, 249, 0.42)",
+                    "0 34px 96px rgba(0, 0, 0, 0.8), 0 0 92px -12px rgba(31, 209, 249, 0.34)",
                 },
               }}
             >
-              {/* Top specular cyan accent hairline */}
-              <Box
-                aria-hidden
-                sx={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: "1px",
-                  background:
-                    "linear-gradient(90deg, transparent 5%, rgba(31, 209, 249, 0.9) 50%, transparent 95%)",
-                  pointerEvents: "none",
-                }}
-              />
-
               {/* Panoramic Studio Top Bar */}
               <Stack
                 direction="row"
                 sx={{
                   alignItems: "center",
                   justifyContent: "space-between",
-                  pb: { xs: 1.125, sm: 1.5 },
-                  mb: { xs: 1.25, sm: 2 },
+                  pb: 1.5,
+                  mb: 2,
                   borderBottom: "1px solid rgba(255, 255, 255, 0.10)",
-                  gap: 1,
+                  gap: 1.5,
                 }}
               >
                 <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", minWidth: 0 }}>
-                  <LiveStatusDot color={rw.cyan} size={6} />
+                  <Box sx={{ width: 6, height: 6, bgcolor: rw.cyan, flexShrink: 0 }} />
                   <Box sx={{ width: 6, height: 6, bgcolor: "rgba(255,255,255,0.28)", flexShrink: 0 }} />
                   <Box sx={{ width: 6, height: 6, bgcolor: "rgba(255,255,255,0.12)", flexShrink: 0 }} />
                   <Typography
                     sx={{
-                      pl: 0.75,
+                      pl: 1,
                       fontFamily: fontStacks.mono,
-                      fontSize: { xs: "0.5625rem", sm: "0.625rem" },
+                      fontSize: "0.625rem",
                       letterSpacing: "0.08em",
-                      color: "rgba(255,255,255,0.78)",
+                      color: "rgba(255,255,255,0.72)",
                       whiteSpace: "nowrap",
                     }}
                   >
@@ -563,13 +488,13 @@ export function HeroSectionV3() {
                   </Typography>
                   <Stack
                     direction="row"
-                    spacing={0.625}
+                    spacing={0.75}
                     sx={{
                       alignItems: "center",
-                      px: { xs: 0.875, sm: 1 },
+                      px: 1,
                       py: 0.375,
-                      bgcolor: "rgba(31, 209, 249, 0.14)",
-                      border: "1px solid rgba(31, 209, 249, 0.42)",
+                      bgcolor: "rgba(31, 209, 249, 0.12)",
+                      border: "1px solid rgba(31, 209, 249, 0.35)",
                       flexShrink: 0,
                       whiteSpace: "nowrap",
                     }}
@@ -578,7 +503,7 @@ export function HeroSectionV3() {
                     <Typography
                       sx={{
                         fontFamily: fontStacks.mono,
-                        fontSize: { xs: "0.5625rem", sm: "0.625rem" },
+                        fontSize: "0.625rem",
                         letterSpacing: "0.08em",
                         color: rw.cyan,
                         whiteSpace: "nowrap",
@@ -599,28 +524,27 @@ export function HeroSectionV3() {
                     md: "200px 1fr",
                     lg: "208px 1.02fr 1.18fr",
                   },
-                  gap: { xs: 1.25, sm: 2, md: 2.5 },
+                  gap: { xs: 2, md: 2.5 },
                   alignItems: "stretch",
                 }}
               >
-                {/* Left Sidebar (Desktop) / Compact Horizontal Strip (Mobile): Uploaded Photo Thumbnails */}
+                {/* Left Sidebar: Uploaded Photo Thumbnails */}
                 <Stack
-                  spacing={{ xs: 0.5, md: 1 }}
+                  spacing={1}
                   sx={{
                     minWidth: 0,
                     overflow: "hidden",
-                    p: { xs: 0.75, md: 1.25 },
+                    p: 1.25,
                     bgcolor: "#060A14",
-                    border: "1px solid rgba(255, 255, 255, 0.10)",
+                    border: "1px solid rgba(255, 255, 255, 0.09)",
                   }}
                 >
                   <Stack
                     direction="row"
                     sx={{
-                      display: { xs: "none", md: "flex" },
                       alignItems: "center",
                       justifyContent: "space-between",
-                      pb: 0.625,
+                      pb: 0.75,
                       borderBottom: "1px solid rgba(255,255,255,0.08)",
                     }}
                   >
@@ -641,18 +565,15 @@ export function HeroSectionV3() {
                         color: rw.cyan,
                       }}
                     >
-                      {`${activeSampleIndex + 1} / ${STUDIO_SAMPLES.length}`}
+                      4 / 8
                     </Typography>
                   </Stack>
 
                   <Box
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: {
-                        xs: "repeat(4, minmax(0, 1fr))",
-                        md: "1fr",
-                      },
-                      gap: { xs: 0.625, md: 0.875 },
+                      gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "1fr" },
+                      gap: 0.875,
                     }}
                   >
                     {STUDIO_SAMPLES.map((item, idx) => {
@@ -660,43 +581,35 @@ export function HeroSectionV3() {
                       return (
                         <ButtonBase
                           key={item.id}
-                          onClick={() => {
-                            setAutoAdvanceSample(false);
-                            setActiveSampleIndex(idx);
-                          }}
+                          onClick={() => setActiveSampleIndex(idx)}
                           aria-pressed={selected}
                           sx={{
-                            position: "relative",
                             display: "flex",
-                            flexDirection: { xs: "column", md: "row" },
                             alignItems: "center",
-                            gap: { xs: 0.5, md: 1 },
-                            p: { xs: 0.5, md: 0.75 },
+                            gap: 1,
+                            p: 0.75,
                             width: "100%",
                             minWidth: 0,
                             overflow: "hidden",
-                            textAlign: { xs: "center", md: "left" },
+                            textAlign: "left",
                             bgcolor: selected
-                              ? "rgba(31, 209, 249, 0.12)"
+                              ? "rgba(31, 209, 249, 0.10)"
                               : "rgba(255, 255, 255, 0.02)",
                             border: `1px solid ${
                               selected ? rw.cyan : "rgba(255, 255, 255, 0.08)"
                             }`,
-                            transition: `border-color 160ms ${rw.easeCss}, background-color 160ms ${rw.easeCss}, transform 120ms ${rw.easeCss}`,
+                            transition: `border-color 160ms ${rw.easeCss}, background-color 160ms ${rw.easeCss}`,
                             "&:hover": {
-                              borderColor: "rgba(31, 209, 249, 0.72)",
-                              bgcolor: "rgba(31, 209, 249, 0.07)",
-                            },
-                            "&:active": {
-                              transform: reduced ? "none" : "scale(0.96)",
+                              borderColor: "rgba(31, 209, 249, 0.65)",
+                              bgcolor: "rgba(31, 209, 249, 0.06)",
                             },
                           }}
                         >
                           <Box
                             sx={{
                               position: "relative",
-                              width: { xs: "100%", md: 44 },
-                              height: { xs: 34, md: 36 },
+                              width: 44,
+                              height: 36,
                               flexShrink: 0,
                               overflow: "hidden",
                               border: "1px solid rgba(255,255,255,0.12)",
@@ -708,28 +621,13 @@ export function HeroSectionV3() {
                               fill
                               loading="eager"
                               unoptimized
-                              sizes="(max-width: 900px) 72px, 44px"
+                              sizes="44px"
                               style={{ objectFit: "cover" }}
                             />
                           </Box>
-                          <Stack sx={{ minWidth: 0, flexGrow: 1, width: "100%" }}>
+                          <Stack sx={{ minWidth: 0, flexGrow: 1 }}>
                             <Typography
                               sx={{
-                                display: { xs: "block", md: "none" },
-                                fontFamily: fontStacks.mono,
-                                fontSize: "0.5rem",
-                                fontWeight: selected ? 700 : 500,
-                                color: selected ? rw.cyan : rw.onDarkSecondary,
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                              }}
-                            >
-                              {item.shortLabel}
-                            </Typography>
-                            <Typography
-                              sx={{
-                                display: { xs: "none", md: "block" },
                                 fontFamily: fontStacks.mono,
                                 fontSize: "0.5625rem",
                                 color: selected ? "#FFFFFF" : rw.onDarkSecondary,
@@ -743,7 +641,7 @@ export function HeroSectionV3() {
                             <Stack
                               direction="row"
                               spacing={0.5}
-                              sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", mt: 0.25 }}
+                              sx={{ alignItems: "center", mt: 0.25 }}
                             >
                               <CheckCircleRoundedIcon
                                 sx={{ fontSize: 10, color: selected ? rw.cyan : rw.mint }}
@@ -759,34 +657,6 @@ export function HeroSectionV3() {
                               </Typography>
                             </Stack>
                           </Stack>
-
-                          {/* Subtle auto-advance progress line on active thumbnail */}
-                          {selected && !reduced && autoAdvanceSample ? (
-                            <Box
-                              aria-hidden
-                              sx={{
-                                position: "absolute",
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                height: "2px",
-                                bgcolor: "rgba(31, 209, 249, 0.16)",
-                              }}
-                            >
-                              <motion.div
-                                key={`sample-progress-${activeSample.id}`}
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  backgroundColor: rw.cyan,
-                                  transformOrigin: "0% 50%",
-                                }}
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: 1 }}
-                                transition={{ duration: SAMPLE_AUTO_MS / 1000, ease: "linear" }}
-                              />
-                            </Box>
-                          ) : null}
                         </ButtonBase>
                       );
                     })}
@@ -794,38 +664,26 @@ export function HeroSectionV3() {
                 </Stack>
 
                 {/* Center Panel: AI Vision Scan Stage + Confidence Matrix */}
-                <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ justifyContent: "space-between", minWidth: 0 }}>
+                <Stack spacing={1.5} sx={{ justifyContent: "space-between" }}>
                   <Box
                     sx={{
                       position: "relative",
-                      height: { xs: 156, sm: 220, md: 230 },
-                      border: "1px solid rgba(31, 209, 249, 0.45)",
+                      height: { xs: 200, sm: 230 },
+                      border: "1px solid rgba(31, 209, 249, 0.42)",
                       overflow: "hidden",
                       bgcolor: "#050914",
                     }}
                   >
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={activeSample.id}
-                        style={{ position: "relative", width: "100%", height: "100%" }}
-                        initial={reduced ? false : { opacity: 0, scale: 1.04 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={reduced ? undefined : { opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.28, ease: rw.ease }}
-                      >
-                        <Image
-                          src={activeSample.src}
-                          alt={activeSample.alt}
-                          fill
-                          priority
-                          loading="eager"
-                          unoptimized
-                          sizes="(max-width: 900px) 100vw, 440px"
-                          style={{ objectFit: "cover" }}
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-
+                    <Image
+                      src={activeSample.src}
+                      alt={activeSample.alt}
+                      fill
+                      priority
+                      loading="eager"
+                      unoptimized
+                      sizes="(max-width: 900px) 100vw, 440px"
+                      style={{ objectFit: "cover" }}
+                    />
                     {!reduced ? (
                       <Box
                         aria-hidden
@@ -835,13 +693,11 @@ export function HeroSectionV3() {
                           right: 0,
                           height: "2px",
                           bgcolor: rw.cyan,
-                          boxShadow: `0 0 18px 3px ${rw.cyan}`,
+                          boxShadow: `0 0 16px 2px ${rw.cyan}`,
                           animation: "mq-scan 2.8s ease-in-out infinite",
-                          pointerEvents: "none",
                         }}
                       />
                     ) : null}
-
                     {/* Viewfinder brackets */}
                     <Box
                       aria-hidden
@@ -891,52 +747,41 @@ export function HeroSectionV3() {
                         borderRight: `2px solid ${rw.cyan}`,
                       }}
                     />
-                    <Stack
-                      direction="row"
-                      spacing={0.75}
+                    <Box
                       sx={{
                         position: "absolute",
                         left: 10,
                         bottom: 10,
-                        alignItems: "center",
                         px: 1,
                         py: 0.375,
                         bgcolor: "rgba(6, 10, 20, 0.90)",
                         border: "1px solid rgba(31, 209, 249, 0.45)",
+                        fontFamily: fontStacks.mono,
+                        fontSize: "0.625rem",
+                        color: rw.cyan,
                       }}
                     >
-                      <LiveStatusDot color={rw.cyan} size={5} />
-                      <Typography
-                        sx={{
-                          fontFamily: fontStacks.mono,
-                          fontSize: "0.625rem",
-                          color: rw.cyan,
-                        }}
-                      >
-                        VISION LOCK · {activeSample.badge}
-                      </Typography>
-                    </Stack>
+                      VISION LOCK · {activeSample.badge}
+                    </Box>
                   </Box>
 
-                  {/* Detected Attribute Rows (2 cleanest rows on xs, full 2x2 on sm+) */}
+                  {/* 4 Detected Attribute Rows */}
                   <Box
                     sx={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                      gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
                       gap: 0.75,
                     }}
                   >
-                    {activeSample.attributes.map((row, attrIdx) => (
+                    {activeSample.attributes.map((row) => (
                       <Stack
-                        key={`${activeSample.id}-${row.key}`}
+                        key={row.key}
                         spacing={0.5}
                         sx={{
-                          display: attrIdx === 1 || attrIdx === 2 ? { xs: "none", sm: "flex" } : "flex",
-                          px: { xs: 1, sm: 1.25 },
+                          px: 1.25,
                           py: 0.75,
                           bgcolor: "#060A14",
                           border: "1px solid rgba(255, 255, 255, 0.09)",
-                          minWidth: 0,
                         }}
                       >
                         <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
@@ -972,19 +817,8 @@ export function HeroSectionV3() {
                         >
                           {row.value}
                         </Typography>
-                        <Box sx={{ width: "100%", height: 3, bgcolor: "rgba(255,255,255,0.10)", overflow: "hidden" }}>
-                          <motion.div
-                            key={`bar-${activeSample.id}-${row.key}`}
-                            style={{
-                              width: `${row.pct}%`,
-                              height: "100%",
-                              backgroundColor: rw.cyan,
-                              transformOrigin: "0% 50%",
-                            }}
-                            initial={reduced ? false : { scaleX: 0 }}
-                            animate={{ scaleX: 1 }}
-                            transition={{ duration: 0.45, ease: rw.ease }}
-                          />
+                        <Box sx={{ width: "100%", height: 3, bgcolor: "rgba(255,255,255,0.10)" }}>
+                          <Box sx={{ width: `${row.pct}%`, height: "100%", bgcolor: rw.cyan }} />
                         </Box>
                       </Stack>
                     ))}
@@ -992,191 +826,176 @@ export function HeroSectionV3() {
                 </Stack>
 
                 {/* Right Panel: Title 39/40 + Description Bullets + Tags + Copy Toolbar */}
-                <AnimatePresence mode="wait" initial={false}>
-                  <Stack
-                    key={`listing-${activeSample.id}`}
-                    component={motion.div}
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24, ease: rw.ease }}
-                    spacing={1.25}
+                <Stack
+                  spacing={1.5}
+                  sx={{
+                    gridColumn: { xs: "auto", md: "span 2", lg: "auto" },
+                    justifyContent: "space-between",
+                  }}
+                >
+                  {/* Generated Title Output */}
+                  <Box
                     sx={{
-                      gridColumn: { xs: "auto", md: "span 2", lg: "auto" },
-                      justifyContent: "space-between",
-                      minWidth: 0,
+                      p: 1.5,
+                      bgcolor: "#060A14",
+                      border: "1px solid rgba(255, 255, 255, 0.12)",
                     }}
                   >
-                    {/* Generated Title Output */}
-                    <Box
-                      sx={{
-                        p: { xs: 1.25, sm: 1.5 },
-                        bgcolor: "#060A14",
-                        border: "1px solid rgba(31, 209, 249, 0.28)",
-                      }}
+                    <Stack
+                      direction="row"
+                      sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.75 }}
                     >
-                      <Stack
-                        direction="row"
-                        sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.75, gap: 1 }}
+                      <Typography
+                        sx={{
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          letterSpacing: "0.08em",
+                          color: rw.onDarkMuted,
+                        }}
                       >
-                        <Typography
-                          sx={{
-                            fontFamily: fontStacks.mono,
-                            fontSize: "0.625rem",
-                            letterSpacing: "0.08em",
-                            color: rw.onDarkMuted,
-                          }}
-                        >
-                          TITLE · MERCARI LIMIT
-                        </Typography>
-                        <Box
-                          sx={{
-                            px: 0.875,
-                            py: 0.25,
-                            bgcolor: rw.cyan,
-                            color: rw.ink,
-                            fontFamily: fontStacks.mono,
-                            fontSize: "0.625rem",
-                            fontWeight: 700,
-                            fontVariantNumeric: "tabular-nums",
-                            flexShrink: 0,
-                          }}
-                        >
-                          {activeSample.charCount}
-                        </Box>
-                      </Stack>
-                      <Typography sx={{ fontSize: { xs: "0.875rem", sm: "0.9375rem" }, fontWeight: 500, color: "#FFFFFF" }}>
-                        {activeSample.title}
+                        TITLE · MERCARI LIMIT
                       </Typography>
-                    </Box>
+                      <Box
+                        sx={{
+                          px: 0.875,
+                          py: 0.25,
+                          bgcolor: rw.cyan,
+                          color: rw.ink,
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          fontWeight: 700,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {activeSample.charCount}
+                      </Box>
+                    </Stack>
+                    <Typography sx={{ fontSize: "0.9375rem", fontWeight: 500, color: "#FFFFFF" }}>
+                      {activeSample.title}
+                    </Typography>
+                  </Box>
 
-                    {/* Generated Description Output (shown on sm+ to keep mobile Studio crisp and breathable) */}
-                    <Box
+                  {/* Generated Description Output */}
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      bgcolor: "#060A14",
+                      border: "1px solid rgba(255, 255, 255, 0.12)",
+                      flexGrow: 1,
+                    }}
+                  >
+                    <Stack
+                      direction="row"
+                      sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.75 }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          letterSpacing: "0.08em",
+                          color: rw.onDarkMuted,
+                        }}
+                      >
+                        DESCRIPTION · AUTO-STRUCTURED
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          color: rw.cyan,
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {activeSample.descCount}
+                      </Typography>
+                    </Stack>
+                    <Stack
+                      spacing={0.5}
                       sx={{
-                        display: { xs: "none", sm: "block" },
-                        p: { xs: 1.25, sm: 1.5 },
-                        bgcolor: "#060A14",
-                        border: "1px solid rgba(255, 255, 255, 0.12)",
-                        flexGrow: 1,
+                        fontSize: "0.8125rem",
+                        color: "rgba(255,255,255,0.80)",
+                        lineHeight: 1.55,
                       }}
                     >
-                      <Stack
-                        direction="row"
-                        sx={{ alignItems: "center", justifyContent: "space-between", mb: 0.75 }}
-                      >
-                        <Typography
+                      {activeSample.bullets.map((line) => (
+                        <Box key={line}>{line}</Box>
+                      ))}
+                    </Stack>
+                  </Box>
+
+                  {/* Tags + Action Buttons */}
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    spacing={1.25}
+                    sx={{
+                      alignItems: { xs: "flex-start", sm: "center" },
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", gap: 0.5 }}>
+                      {activeSample.tags.map((tag) => (
+                        <Box
+                          key={tag}
                           sx={{
-                            fontFamily: fontStacks.mono,
-                            fontSize: "0.625rem",
-                            letterSpacing: "0.08em",
-                            color: rw.onDarkMuted,
-                          }}
-                        >
-                          DESCRIPTION · AUTO-STRUCTURED
-                        </Typography>
-                        <Typography
-                          sx={{
+                            px: 0.75,
+                            py: 0.25,
+                            border: "1px solid rgba(31, 209, 249, 0.28)",
+                            bgcolor: "rgba(31, 209, 249, 0.06)",
                             fontFamily: fontStacks.mono,
                             fontSize: "0.625rem",
                             color: rw.cyan,
-                            fontVariantNumeric: "tabular-nums",
                           }}
                         >
-                          {activeSample.descCount}
-                        </Typography>
-                      </Stack>
-                      <Stack
-                        spacing={0.5}
+                          {tag}
+                        </Box>
+                      ))}
+                    </Stack>
+
+                    <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
+                      <Box
+                        component={NextLink}
+                        href="/generator"
                         sx={{
-                          fontSize: "0.8125rem",
-                          color: "rgba(255,255,255,0.82)",
-                          lineHeight: 1.55,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          px: 1.125,
+                          py: 0.625,
+                          border: "1px solid rgba(255,255,255,0.18)",
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          color: "#FFFFFF !important",
+                          textDecoration: "none",
+                          "&:hover": { borderColor: rw.cyan, color: `${rw.cyan} !important` },
                         }}
                       >
-                        {activeSample.bullets.map((line) => (
-                          <Box key={line}>{line}</Box>
-                        ))}
-                      </Stack>
-                    </Box>
-
-                    {/* Tags + Action Buttons */}
-                    <Stack
-                      direction={{ xs: "column", sm: "row" }}
-                      spacing={1.25}
-                      sx={{
-                        alignItems: { xs: "flex-start", sm: "center" },
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", gap: 0.5 }}>
-                        {activeSample.tags.map((tag) => (
-                          <Box
-                            key={tag}
-                            sx={{
-                              px: 0.75,
-                              py: 0.25,
-                              border: "1px solid rgba(31, 209, 249, 0.28)",
-                              bgcolor: "rgba(31, 209, 249, 0.06)",
-                              fontFamily: fontStacks.mono,
-                              fontSize: "0.625rem",
-                              color: rw.cyan,
-                            }}
-                          >
-                            {tag}
-                          </Box>
-                        ))}
-                      </Stack>
-
-                      <Stack direction="row" spacing={0.75} sx={{ flexShrink: 0 }}>
-                        <Box
-                          component={NextLink}
-                          href="/generator"
-                          sx={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 0.5,
-                            px: 1.125,
-                            py: 0.625,
-                            border: "1px solid rgba(255,255,255,0.18)",
-                            fontFamily: fontStacks.mono,
-                            fontSize: "0.625rem",
-                            color: "#FFFFFF !important",
-                            textDecoration: "none",
-                            transition: `border-color 160ms ${rw.easeCss}, color 160ms ${rw.easeCss}, transform 140ms ${rw.easeCss}`,
-                            "&:hover": { borderColor: rw.cyan, color: `${rw.cyan} !important` },
-                            "&:active": { transform: "scale(0.96)" },
-                          }}
-                        >
-                          <RefreshRoundedIcon sx={{ fontSize: 12 }} />
-                          <span>REGEN</span>
-                        </Box>
-                        <Box
-                          component={NextLink}
-                          href="/generator"
-                          sx={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: 0.5,
-                            px: 1.25,
-                            py: 0.625,
-                            bgcolor: rw.cyan,
-                            color: `${rw.ink} !important`,
-                            fontFamily: fontStacks.mono,
-                            fontSize: "0.625rem",
-                            fontWeight: 700,
-                            textDecoration: "none",
-                            transition: `background-color 160ms ${rw.easeCss}, transform 140ms ${rw.easeCss}`,
-                            "&:hover": { bgcolor: rw.cyanHover },
-                            "&:active": { transform: "scale(0.96)" },
-                          }}
-                        >
-                          <ContentCopyRoundedIcon sx={{ fontSize: 12 }} />
-                          <span>COPY ALL</span>
-                        </Box>
-                      </Stack>
+                        <RefreshRoundedIcon sx={{ fontSize: 12 }} />
+                        <span>REGEN</span>
+                      </Box>
+                      <Box
+                        component={NextLink}
+                        href="/generator"
+                        sx={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          px: 1.25,
+                          py: 0.625,
+                          bgcolor: rw.cyan,
+                          color: `${rw.ink} !important`,
+                          fontFamily: fontStacks.mono,
+                          fontSize: "0.625rem",
+                          fontWeight: 700,
+                          textDecoration: "none",
+                          "&:hover": { bgcolor: rw.cyanHover },
+                        }}
+                      >
+                        <ContentCopyRoundedIcon sx={{ fontSize: 12 }} />
+                        <span>COPY ALL</span>
+                      </Box>
                     </Stack>
                   </Stack>
-                </AnimatePresence>
+                </Stack>
               </Box>
             </Box>
           </motion.div>
@@ -1186,7 +1005,7 @@ export function HeroSectionV3() {
         <Box
           sx={{
             borderTop: `1px solid ${rw.hairlineDark}`,
-            pt: 2.25,
+            pt: 2.5,
             display: "grid",
             gridTemplateColumns: { xs: "1fr", lg: "auto 1fr" },
             gap: { xs: 1.5, lg: 4 },
