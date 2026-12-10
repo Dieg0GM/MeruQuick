@@ -224,6 +224,12 @@ export function CategoryCarouselSection() {
                 "&:hover": {
                   borderColor: rw.cyan,
                   boxShadow: "0 18px 38px -18px rgba(31, 209, 249, 0.36)",
+                  "& .mq-cat-img": {
+                    transform: "scale(1.06)",
+                  },
+                  "& .mq-cat-arrow": {
+                    transform: "translateX(4px)",
+                  },
                 },
               }}
             >
@@ -285,7 +291,13 @@ export function CategoryCarouselSection() {
                   }}
                 >
                   <span>{messages.rollway.categoriesCta}</span>
-                  <ArrowForwardRoundedIcon sx={{ fontSize: 13 }} />
+                  <ArrowForwardRoundedIcon
+                    className="mq-cat-arrow"
+                    sx={{
+                      fontSize: 13,
+                      transition: `transform 180ms ${rw.easeCss}`,
+                    }}
+                  />
                 </Box>
               </Box>
             </Stack>
@@ -299,15 +311,24 @@ export function CategoryCarouselSection() {
                 overflow: "hidden",
               }}
             >
-              <Image
-                src={card.image}
-                alt={card.title}
-                fill
-                loading="eager"
-                unoptimized
-                sizes="(max-width: 600px) 320px, 300px"
-                style={{ objectFit: "cover" }}
-              />
+              <Box
+                className="mq-cat-img"
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  transition: `transform 420ms ${rw.easeCss}`,
+                }}
+              >
+                <Image
+                  src={card.image}
+                  alt={card.title}
+                  fill
+                  loading="eager"
+                  unoptimized
+                  sizes="(max-width: 600px) 320px, 300px"
+                  style={{ objectFit: "cover" }}
+                />
+              </Box>
               <Box
                 aria-hidden
                 sx={{

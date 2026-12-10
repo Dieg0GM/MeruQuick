@@ -169,6 +169,9 @@ export function BentoFeaturesSection() {
                           aspectRatio: "1 / 1",
                           borderRadius: "50%",
                           bgcolor: color,
+                          ...(active && {
+                            animation: `mq-eq-pulse ${1.8 + (col % 4) * 0.35}s ease-in-out ${(col * 0.12 + row * 0.06).toFixed(2)}s infinite`,
+                          }),
                         }}
                       />
                     );
