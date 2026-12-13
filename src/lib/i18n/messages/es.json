@@ -158,7 +158,15 @@
     "description": "Los listings en los que has trabajado, todos juntos.",
     "emptyTitle": "Aún no hay borradores",
     "emptyDescription": "Empieza un nuevo listing y tu trabajo se guardará aquí automáticamente.",
-    "newDraft": "Nuevo listing"
+    "newDraft": "Nuevo listing",
+    "activeBadge": "Sesión activa",
+    "savedBadge": "Borrador guardado",
+    "sellingPriceLabel": "Precio de venta",
+    "estimatedProfitLabel": "Ganancia neta est.",
+    "feeNote": "Tras 10% comisión y Nekopos ¥210",
+    "openGenerator": "Seguir editando",
+    "viewDetail": "Ver detalle",
+    "untitled": "Borrador sin título"
   },
   "draftDetail": {
     "eyebrow": "Borrador",
@@ -358,6 +366,11 @@
     "addItem": "Añadir",
     "addItemHint": "Pulsa Enter para añadir",
     "warningsTitle": "Atención",
+    "detectedFlawsTitle": "Defectos y desgaste detectados",
+    "policyAlertsTitle": "Alertas de políticas Mercari JP",
+    "insertFlawsToNotes": "Insertar en notas",
+    "insertFlawsToListing": "Anexar defectos a la descripción",
+    "flawsInsertedNotice": "Notas de estado/defectos añadidas",
     "missingInfoTitle": "Por favor confirma",
     "photosRecommendedTitle": "Fotos adicionales recomendadas",
     "authenticityWarning": "La IA no puede determinar la autenticidad. Verifica antes de publicar",

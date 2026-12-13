@@ -158,7 +158,15 @@
     "description": "作成した出品をまとめて確認できます。",
     "emptyTitle": "まだ下書きがありません",
     "emptyDescription": "新しい出品を始めると、作業内容がここに自動で保存されます。",
-    "newDraft": "新規出品"
+    "newDraft": "新規出品",
+    "activeBadge": "編集中セッション",
+    "savedBadge": "保存済み下書き",
+    "sellingPriceLabel": "販売価格",
+    "estimatedProfitLabel": "推定販売利益",
+    "feeNote": "手数料10%・ネコポス¥210目安",
+    "openGenerator": "編集を続ける",
+    "viewDetail": "詳細を見る",
+    "untitled": "無題の商品下書き"
   },
   "draftDetail": {
     "eyebrow": "下書き",
@@ -358,6 +366,11 @@
     "addItem": "追加",
     "addItemHint": "Enterキーで追加",
     "warningsTitle": "注意",
+    "detectedFlawsTitle": "検出された傷・使用感（返品防止）",
+    "policyAlertsTitle": "メルカリ出品ポリシー確認アラート",
+    "insertFlawsToNotes": "状態メモに挿入",
+    "insertFlawsToListing": "説明文に状態メモを追記",
+    "flawsInsertedNotice": "状態・キズ確認事項を追記しました",
     "missingInfoTitle": "ご確認ください",
     "photosRecommendedTitle": "追加の写真が望ましい",
     "authenticityWarning": "AIは真贋を判定できません。出品前に必ずご自身でご確認ください",

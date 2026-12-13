@@ -174,6 +174,14 @@ export interface Messages {
     emptyTitle: string;
     emptyDescription: string;
     newDraft: string;
+    activeBadge?: string;
+    savedBadge?: string;
+    sellingPriceLabel?: string;
+    estimatedProfitLabel?: string;
+    feeNote?: string;
+    openGenerator?: string;
+    viewDetail?: string;
+    untitled?: string;
   };
   draftDetail: {
     eyebrow: string;
@@ -388,6 +396,11 @@ export interface Messages {
 
     // Warnings / info
     warningsTitle: string;
+    detectedFlawsTitle?: string;
+    policyAlertsTitle?: string;
+    insertFlawsToNotes?: string;
+    insertFlawsToListing?: string;
+    flawsInsertedNotice?: string;
     missingInfoTitle: string;
     photosRecommendedTitle: string;
     authenticityWarning: string;
