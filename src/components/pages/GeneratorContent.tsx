@@ -36,6 +36,7 @@ import { readFileAsDataUrl } from "@/lib/images/readAsDataUrl";
 import { MarketplaceProfileSelector } from "@/components/generator/MarketplaceProfileSelector";
 import { ProductForm } from "@/components/generator/ProductForm";
 import { StyleSelector } from "@/components/generator/StyleSelector";
+import { UrlReferenceImporter } from "@/components/generator/UrlReferenceImporter";
 import { WarningsPanel } from "@/components/generator/WarningsPanel";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useAnalyzeFlow } from "@/features/generator/useAnalyzeFlow";
@@ -59,6 +60,7 @@ import type {
   Style,
 } from "@/schemas/ai-generation";
 import type { ProductFormData } from "@/schemas/product";
+import type { ScrapedProduct } from "@/schemas/url-import";
 
 const DEFAULT_STYLE: Style = "standard";
 const DEFAULT_LANGUAGE: OutputLanguage = "ja";
@@ -530,6 +532,40 @@ export function GeneratorContent() {
     [listing, messages.generator.flawsInsertedNotice],
   );
 
+  const handleImportUrlProduct = useCallback(
+    (imported: ScrapedProduct) => {
+      setFormData((prev) => {
+        const specBlock =
+          imported.specs.length > 0
+            ? `[URL参照: ${imported.sourceHost}]\n${imported.specs.join("\n")}`
+            : "";
+        const existingNotes = prev.notes?.trim() ?? "";
+        const nextNotes =
+          specBlock && !existingNotes.includes(imported.sourceHost)
+            ? existingNotes
+              ? `${existingNotes}\n\n${specBlock}`
+              : specBlock
+            : prev.notes;
+
+        return {
+          ...prev,
+          name: prev.name?.trim() ? prev.name : (imported.title ?? prev.name),
+          brand: prev.brand?.trim() ? prev.brand : (imported.brand ?? prev.brand),
+          model: prev.model?.trim() ? prev.model : (imported.model ?? prev.model),
+          desiredPriceJpy:
+            prev.desiredPriceJpy ?? imported.estimatedPriceJpy ?? undefined,
+          notes: nextNotes,
+        };
+      });
+      setFormResetVersion((version) => version + 1);
+      setSnackMessage(
+        messages.urlImporter?.importedNotice ?? "URLから商品仕様を読み込みました",
+      );
+      setSnackOpen(true);
+    },
+    [messages.urlImporter?.importedNotice],
+  );
+
   const analyzing = analyzeFlow.status === "loading";
   const generating = generateFlow.status === "loading";
   const regenerating = regenerateFlow.status === "loading";
@@ -655,13 +691,19 @@ export function GeneratorContent() {
             title={messages.generator.formTitle}
             description={messages.generator.formDescription}
           >
-            <ProductForm
-              defaultValues={formData}
-              onChange={setFormData}
-              disabled={analyzing || generating}
-              analysis={analysis}
-              resetVersion={formResetVersion}
-            />
+            <Stack spacing={2.5}>
+              <UrlReferenceImporter
+                onImport={handleImportUrlProduct}
+                disabled={analyzing || generating}
+              />
+              <ProductForm
+                defaultValues={formData}
+                onChange={setFormData}
+                disabled={analyzing || generating}
+                analysis={analysis}
+                resetVersion={formResetVersion}
+              />
+            </Stack>
           </Section>
         </Stack>
 
