@@ -39,6 +39,25 @@ describe("MockProvider.analyzeImages", () => {
       "strap",
       "manual",
     ]);
+    expect(parsed.data.detectedFlaws).toEqual(["minor scratches"]);
+    expect(parsed.data.policyAlerts?.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("emits Mercari JP policy alerts for smartphones and cosmetics", async () => {
+    const phone = await provider.analyzeImages({
+      storagePaths: ["blob:1", "blob:2", "blob:3"],
+      formData: { name: "iPhone 15 Pro", brand: "Apple", condition: "fair" },
+      marketplaceProfile: "mercari",
+    });
+    expect(phone.detectedFlaws?.length).toBeGreaterThanOrEqual(1);
+    expect(phone.policyAlerts?.some((a) => a.includes("IMEI"))).toBe(true);
+
+    const cosmetic = await provider.analyzeImages({
+      storagePaths: ["blob:1", "blob:2", "blob:3"],
+      formData: { name: "シャネル 香水", category: "コスメ" },
+      marketplaceProfile: "mercari",
+    });
+    expect(cosmetic.policyAlerts?.some((a) => a.includes("化粧品"))).toBe(true);
   });
 });
 

@@ -57,6 +57,8 @@ export const generateRequestSchema = z.object({
     warnings: z.array(z.string().max(300)).max(20),
     missingInformation: z.array(z.string().max(300)).max(20),
     recommendedPhotos: z.array(z.string().max(200)).max(10),
+    detectedFlaws: z.array(z.string().max(240)).max(20).optional(),
+    policyAlerts: z.array(z.string().max(300)).max(15).optional(),
   }),
   style: styleSchema,
   language: z.string().min(2).max(10),

@@ -31,6 +31,13 @@ export class MockProvider implements AIProvider {
     // form data; it never fetches bytes.
     const imageCount = request.storagePaths.length;
 
+    const visibleDefects = splitCsv(request.formData.visibleDefects);
+    const detectedFlaws = buildMockDetectedFlaws(
+      visibleDefects,
+      request.formData.condition,
+    );
+    const policyAlerts = buildMockPolicyAlerts(request.formData);
+
     return {
       detectedProduct: {
         name: request.formData.name ?? mockName(request.formData.category),
@@ -41,7 +48,7 @@ export class MockProvider implements AIProvider {
         size: request.formData.size ?? null,
         condition: request.formData.condition ?? null,
         includedItems: splitCsv(request.formData.includedItems),
-        visibleDefects: splitCsv(request.formData.visibleDefects),
+        visibleDefects,
       },
       confidence: {
         product: request.formData.name ? 0.95 : 0.7,
@@ -64,6 +71,8 @@ export class MockProvider implements AIProvider {
         "シリアル番号やタグ",
         "付属品の全体像",
       ].slice(0, profile.maxKeywords > 5 ? 3 : 2),
+      detectedFlaws,
+      policyAlerts,
     };
   }
 
@@ -294,4 +303,55 @@ function splitCsv(value: string | undefined): string[] {
 function mockName(category: string | undefined): string | null {
   if (!category) return null;
   return `${category} の商品`;
+}
+
+function buildMockDetectedFlaws(
+  visibleDefects: string[],
+  condition: AnalyzeRequest["formData"]["condition"],
+): string[] {
+  if (visibleDefects.length > 0) {
+    return visibleDefects;
+  }
+  if (condition === "fair") {
+    return ["全体に使用感・細かなスレが見られます"];
+  }
+  if (condition === "poor") {
+    return ["目立つ傷・ダメージが見られるため、写真で状態をご確認ください"];
+  }
+  return [];
+}
+
+function buildMockPolicyAlerts(
+  formData: AnalyzeRequest["formData"],
+): string[] {
+  const haystack = [
+    formData.name,
+    formData.brand,
+    formData.model,
+    formData.category,
+    formData.notes,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  const alerts: string[] = [];
+
+  if (/(iphone|smartphone|スマホ|ipad|galaxy|pixel|android|携帯)/.test(haystack)) {
+    alerts.push(
+      "スマホ・タブレット出品時はIMEI（製造番号）およびネットワーク利用制限（○/△）の確認・記載が推奨されます。",
+    );
+  }
+  if (/(battery|バッテリー|camera|カメラ|switch|laptop|pc|パソコン|ワイヤレス|イヤホン|sony|canon)/.test(haystack)) {
+    alerts.push(
+      "リチウムイオン電池内蔵機器はメルカリ便発送時に陸送扱いとなる場合があり、モバイルバッテリーはPSEマークの写真掲載が必要です。",
+    );
+  }
+  if (/(cosmetic|コスメ|香水|化粧|リップ|クリーム|perfume)/.test(haystack)) {
+    alerts.push(
+      "開封済みの化粧品・香水は残量と購入時期を明記し、メルカリの出品禁止物（小分け・手作り等）に該当しないかご確認ください。",
+    );
+  }
+
+  return alerts;
 }

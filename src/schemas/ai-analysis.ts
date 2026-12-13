@@ -46,6 +46,10 @@ export const analyzeResultSchema = z.object({
   warnings: z.array(z.string().max(300)).max(20),
   missingInformation: z.array(z.string().max(300)).max(20),
   recommendedPhotos: z.array(z.string().max(200)).max(10),
+  /** Concrete flaws/wear/missing parts visible in the photos (optional, backwards-compatible). */
+  detectedFlaws: z.array(z.string().max(240)).max(20).optional(),
+  /** Preventive Mercari JP policy alerts (e.g., lithium batteries, IMEI, opened cosmetics). */
+  policyAlerts: z.array(z.string().max(300)).max(15).optional(),
 });
 
 export type AnalyzeResult = z.infer<typeof analyzeResultSchema>;

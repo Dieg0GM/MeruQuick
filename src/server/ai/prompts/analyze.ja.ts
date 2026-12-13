@@ -64,6 +64,8 @@ function buildAnalyzeUser(input: AnalyzePromptInput): string {
     "- `confidence` は 0.0〜1.0。画像で明確に判断できれば 0.85以上、推測なら 0.5以下、入力に依存して画像に手がかりがないものは 0.3以下。",
     "- `missingInformation` は出品前に確認したほうがよい質問（動作確認、付属品の欠品、傷の状態 など）。",
     "- `recommendedPhotos` には「商品の裏側」「シリアル番号やタグ」「付属品の全体像」など、+1枚あった方が売れ行きが伸びるアングルを2〜3件。",
+    "- `detectedFlaws` には、写真から視認できる具体的な傷・スレ・汚れ・使用感・色褪せ・付属品欠品などを簡潔に列挙する（見当たらない場合は空配列 `[]`、推測や捏造は禁止）。",
+    "- `policyAlerts` には、日本のメルカリ出品規約に関する予防的な注意喚起を該当する場合のみ記載する（例: リチウムイオン電池・モバイルバッテリーのPSEマーク確認・陸送注意、スマホ/タブレットのIMEI記載・ネットワーク利用制限確認、開封済みコスメ・香水・食品の規約確認、医療機器や出品禁止物に該当しないかの確認）。該当しない場合は空配列 `[]`。",
     "",
     "JSONのみを出力してください。",
   ].join("\n");
@@ -89,7 +91,9 @@ const ANALYZE_OUTPUT_JSON_HINT = `{
   },
   "warnings": ["string"],
   "missingInformation": ["string"],
-  "recommendedPhotos": ["string"]
+  "recommendedPhotos": ["string"],
+  "detectedFlaws": ["string"],
+  "policyAlerts": ["string"]
 }`;
 
 export function buildAnalyzePrompt(
