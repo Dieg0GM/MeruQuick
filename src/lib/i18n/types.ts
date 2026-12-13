@@ -543,4 +543,34 @@ export interface Messages {
     footerCol6: string;
     footerMadeNote: string;
   };
+  profitCalculator: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    sellingPriceLabel: string;
+    costPriceLabel: string;
+    costPriceHint: string;
+    shippingMethodLabel: string;
+    groupRakuraku: string;
+    groupYuyu: string;
+    groupBuyerPays: string;
+    dispatchDaysLabel: string;
+    prefectureLabel: string;
+    feeLabel: string;
+    shippingFeeLabel: string;
+    costDeductionLabel: string;
+    netProfitLabel: string;
+    marginLabel: string;
+    minPriceWarning: string;
+    targetProfitTitle: string;
+    targetProfitLabel: string;
+    recommendedPriceLabel: string;
+    applyPriceButton: string;
+    shippingBlockTitle: string;
+    copyShippingBlock: string;
+    copiedShippingBlock: string;
+    appendToListing: string;
+    appendToNotes: string;
+    appendedNotice: string;
+  };
 }
