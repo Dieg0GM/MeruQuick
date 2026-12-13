@@ -504,6 +504,32 @@ export function GeneratorContent() {
     [listing, messages.profitCalculator?.appendedNotice],
   );
 
+  const handleInsertFlaws = useCallback(
+    (flawsBlock: string) => {
+      if (listing) {
+        setListing((prev) => {
+          if (!prev) return prev;
+          if (prev.description.includes(flawsBlock)) return prev;
+          const nextDesc = prev.description.trim()
+            ? `${prev.description.trim()}\n\n${flawsBlock}`
+            : flawsBlock;
+          return { ...prev, description: nextDesc };
+        });
+      } else {
+        setFormData((prev) => {
+          const existing = prev.notes ?? "";
+          if (existing.includes(flawsBlock)) return prev;
+          const nextNotes = existing.trim() ? `${existing.trim()}\n\n${flawsBlock}` : flawsBlock;
+          return { ...prev, notes: nextNotes };
+        });
+        setFormResetVersion((version) => version + 1);
+      }
+      setSnackMessage(messages.generator.flawsInsertedNotice ?? "状態・キズ確認事項を追記しました");
+      setSnackOpen(true);
+    },
+    [listing, messages.generator.flawsInsertedNotice],
+  );
+
   const analyzing = analyzeFlow.status === "loading";
   const generating = generateFlow.status === "loading";
   const regenerating = regenerateFlow.status === "loading";
@@ -667,7 +693,11 @@ export function GeneratorContent() {
                   }
                   disabled={generating}
                 />
-                <WarningsPanel result={analysis} />
+                <WarningsPanel
+                  result={analysis}
+                  onInsertFlaws={handleInsertFlaws}
+                  hasListing={listing !== null}
+                />
               </Stack>
             ) : (
               <EmptyAnalysis messages={messages} />

@@ -1,6 +1,9 @@
 "use client";
 
+import AddToPhotosRoundedIcon from "@mui/icons-material/AddToPhotosRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import GppMaybeRoundedIcon from "@mui/icons-material/GppMaybeRounded";
+import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
 import {
   Alert,
   Box,
@@ -25,12 +28,26 @@ import type { AnalyzeResult } from "@/schemas/ai-analysis";
 
 interface WarningsPanelProps {
   result: AnalyzeResult;
+  /** Optional handler to insert formatted detected flaws into the listing description or notes. */
+  onInsertFlaws?: (flawsBlock: string) => void;
+  /** Whether a generated listing already exists (affects insert button copy). */
+  hasListing?: boolean;
 }
 
-export function WarningsPanel({ result }: WarningsPanelProps) {
+export function WarningsPanel({
+  result,
+  onInsertFlaws,
+  hasListing = false,
+}: WarningsPanelProps) {
   const { messages } = useLocale();
-  const { warnings, missingInformation, recommendedPhotos, confidence } =
-    result;
+  const {
+    warnings,
+    missingInformation,
+    recommendedPhotos,
+    confidence,
+    detectedFlaws = [],
+    policyAlerts = [],
+  } = result;
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const lowConfidence = (
@@ -44,8 +61,17 @@ export function WarningsPanel({ result }: WarningsPanelProps) {
 
   const hasContent =
     warnings.length > 0 ||
+    detectedFlaws.length > 0 ||
+    policyAlerts.length > 0 ||
     hasDetails ||
     lowConfidence.length > 0;
+
+  const formatFlawsBlock = () =>
+    [
+      "【状態・キズ等の確認事項】",
+      ...detectedFlaws.map((f) => `・${f}`),
+      "※写真にて状態をご確認のうえご購入ください。",
+    ].join("\n");
 
   if (!hasContent) {
     return (
@@ -60,6 +86,185 @@ export function WarningsPanel({ result }: WarningsPanelProps) {
 
   return (
     <Stack spacing={1.5}>
+      {policyAlerts.length > 0 ? (
+        <Box
+          data-testid="policy-alerts-panel"
+          sx={{
+            border: `1px solid ${rw.ink}`,
+            borderRadius: 0,
+            bgcolor: rw.paper,
+            overflow: "hidden",
+          }}
+        >
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              px: 1.75,
+              py: 1,
+              bgcolor: rw.ink,
+              color: "#FFFFFF",
+            }}
+          >
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+              <GppMaybeRoundedIcon sx={{ fontSize: 16, color: rw.cyan, flexShrink: 0 }} />
+              <Typography
+                sx={{
+                  fontFamily: fontStacks.mono,
+                  fontSize: "0.72rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  color: "#FFFFFF",
+                }}
+              >
+                {messages.generator.policyAlertsTitle ?? "メルカリ出品ポリシー確認アラート"}
+              </Typography>
+            </Stack>
+            <Box
+              sx={{
+                px: 0.75,
+                py: 0.125,
+                border: `1px solid ${rw.cyan}`,
+                color: rw.cyan,
+                fontFamily: fontStacks.mono,
+                fontSize: "0.6875rem",
+                fontWeight: 700,
+                borderRadius: 0,
+                flexShrink: 0,
+              }}
+            >
+              {policyAlerts.length}
+            </Box>
+          </Stack>
+          <List dense disablePadding sx={{ px: 1.75, py: 1 }}>
+            {policyAlerts.map((alert, i) => (
+              <ListItem key={`policy-${i}`} disableGutters sx={{ py: 0.5, alignItems: "flex-start" }}>
+                <ListItemIcon sx={{ minWidth: 24, mt: 0.25, color: rw.cyanText }}>
+                  <ErrorOutlineRoundedIcon sx={{ fontSize: 16 }} />
+                </ListItemIcon>
+                <ListItemText
+                  primary={alert}
+                  slotProps={{
+                    primary: {
+                      variant: "body2",
+                      sx: { color: rw.text, lineHeight: 1.55 },
+                    },
+                  }}
+                />
+              </ListItem>
+            ))}
+          </List>
+        </Box>
+      ) : null}
+
+      {detectedFlaws.length > 0 ? (
+        <Box
+          data-testid="detected-flaws-panel"
+          sx={{
+            border: `1px solid ${rw.hairline}`,
+            borderRadius: 0,
+            bgcolor: rw.canvas,
+            p: 1.75,
+          }}
+        >
+          <Stack spacing={1.25}>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              sx={{
+                alignItems: { xs: "flex-start", sm: "center" },
+                justifyContent: "space-between",
+              }}
+            >
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+                <ReportProblemOutlinedIcon sx={{ fontSize: 17, color: rw.cyanText, flexShrink: 0 }} />
+                <Typography
+                  sx={{
+                    fontFamily: fontStacks.mono,
+                    fontSize: "0.75rem",
+                    fontWeight: 600,
+                    letterSpacing: "0.05em",
+                    color: rw.text,
+                  }}
+                >
+                  {messages.generator.detectedFlawsTitle ?? "検出された傷・使用感（返品防止）"}
+                </Typography>
+                <Box
+                  sx={{
+                    bgcolor: rw.paper,
+                    color: rw.text,
+                    border: `1px solid ${rw.hairline}`,
+                    fontFamily: fontStacks.mono,
+                    fontSize: 11,
+                    fontWeight: 600,
+                    borderRadius: 0,
+                    px: 0.75,
+                    py: 0.125,
+                  }}
+                >
+                  {detectedFlaws.length}
+                </Box>
+              </Stack>
+
+              {onInsertFlaws ? (
+                <Button
+                  size="small"
+                  variant="outlined"
+                  color="primary"
+                  startIcon={<AddToPhotosRoundedIcon fontSize="small" />}
+                  onClick={() => onInsertFlaws(formatFlawsBlock())}
+                  data-testid="insert-flaws-button"
+                  sx={{
+                    borderRadius: 0,
+                    borderColor: rw.ink,
+                    color: rw.ink,
+                    fontWeight: 600,
+                    width: { xs: "100%", sm: "auto" },
+                    "&:hover": {
+                      borderColor: rw.cyan,
+                      bgcolor: "rgba(31, 209, 249, 0.1)",
+                    },
+                  }}
+                >
+                  {hasListing
+                    ? (messages.generator.insertFlawsToListing ?? "説明文に状態メモを追記")
+                    : (messages.generator.insertFlawsToNotes ?? "状態メモに挿入")}
+                </Button>
+              ) : null}
+            </Stack>
+
+            <List dense disablePadding>
+              {detectedFlaws.map((flaw, i) => (
+                <ListItem key={`flaw-${i}`} disableGutters sx={{ py: 0.25, alignItems: "flex-start" }}>
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 6,
+                      height: 6,
+                      bgcolor: rw.cyan,
+                      mt: "8px",
+                      mr: 1.25,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <ListItemText
+                    primary={flaw}
+                    slotProps={{
+                      primary: {
+                        variant: "body2",
+                        sx: { color: rw.text, lineHeight: 1.55 },
+                      },
+                    }}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          </Stack>
+        </Box>
+      ) : null}
+
       {warnings.length > 0 ? (
         <Block title={messages.generator.warningsTitle} count={warnings.length}>
           <Stack spacing={0.75}>
