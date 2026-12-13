@@ -368,8 +368,14 @@ export interface Messages {
     keywordsLabel: string;
     copyTitle: string;
     copyDescription: string;
+    copyFullDescription?: string;
     copyKeywords: string;
+    copyHashtags?: string;
     copyAll: string;
+    hashtagsLabel?: string;
+    hashtagsHint?: string;
+    hashtagsCount?: string;
+    includeHashtagsInCopy?: string;
     regenerateTitle: string;
     regenerateDescription: string;
     regenerateKeywords: string;
