@@ -1,6 +1,7 @@
 "use client";
 
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CalculateRoundedIcon from "@mui/icons-material/CalculateRounded";
 import ImageSearchRoundedIcon from "@mui/icons-material/ImageSearchRounded";
 import PhotoLibraryRoundedIcon from "@mui/icons-material/PhotoLibraryRounded";
 import {
@@ -28,6 +29,7 @@ import { ImageGallery } from "@/components/generator/ImageGallery";
 import { ImageUploader, type UploadedImage } from "@/components/generator/ImageUploader";
 import { LanguageSelector, type OutputLanguage } from "@/components/generator/LanguageSelector";
 import { ListingPreview } from "@/components/generator/ListingPreview";
+import { MercariProfitCalculator } from "@/components/generator/MercariProfitCalculator";
 import { buildDescription, type TemplateId } from "@/lib/generator/descriptionTemplates";
 import { getUserPlan } from "@/lib/generator/userPlan";
 import { readFileAsDataUrl } from "@/lib/images/readAsDataUrl";
@@ -135,6 +137,7 @@ export function GeneratorContent() {
     "title" | "description" | "keywords" | null
   >(null);
   const [snackOpen, setSnackOpen] = useState(false);
+  const [snackMessage, setSnackMessage] = useState<string | null>(null);
   const [formResetVersion, setFormResetVersion] = useState(0);
   const [hasLegacyDraft, setHasLegacyDraft] = useState(false);
   const skipNextActivePersistRef = useRef(false);
@@ -463,8 +466,43 @@ export function GeneratorContent() {
         templateAnswers,
       }),
     );
+    setSnackMessage(messages.generator.draftSaved);
     setSnackOpen(true);
-  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers]);
+  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, messages.generator.draftSaved]);
+
+  const handleCalculatorPriceChange = useCallback((price: number | undefined) => {
+    setFormData((prev) => {
+      if (prev.desiredPriceJpy === price) return prev;
+      return { ...prev, desiredPriceJpy: price };
+    });
+    setFormResetVersion((version) => version + 1);
+  }, []);
+
+  const handleAppendShippingBlock = useCallback(
+    (block: string) => {
+      if (listing) {
+        setListing((prev) => {
+          if (!prev) return prev;
+          if (prev.description.includes(block)) return prev;
+          const nextDesc = prev.description.trim()
+            ? `${prev.description.trim()}\n\n${block}`
+            : block;
+          return { ...prev, description: nextDesc };
+        });
+      } else {
+        setFormData((prev) => {
+          const existing = prev.notes ?? "";
+          if (existing.includes(block)) return prev;
+          const nextNotes = existing.trim() ? `${existing.trim()}\n\n${block}` : block;
+          return { ...prev, notes: nextNotes };
+        });
+        setFormResetVersion((version) => version + 1);
+      }
+      setSnackMessage(messages.profitCalculator?.appendedNotice ?? "発送情報を追記しました");
+      setSnackOpen(true);
+    },
+    [listing, messages.profitCalculator?.appendedNotice],
+  );
 
   const analyzing = analyzeFlow.status === "loading";
   const generating = generateFlow.status === "loading";
@@ -747,6 +785,26 @@ export function GeneratorContent() {
               </Stack>
             </Stack>
           </Section>
+
+          <Section
+            scale="large"
+            eyebrow={messages.profitCalculator?.eyebrow ?? "PROFIT & SHIPPING · MERCARI JP"}
+            title={messages.profitCalculator?.title ?? "メルカリ利益・送料シミュレーター"}
+            description={messages.profitCalculator?.description}
+            actions={
+              <IconBadge tone="primary" size="md">
+                <CalculateRoundedIcon sx={{ fontSize: 20 }} />
+              </IconBadge>
+            }
+          >
+            <MercariProfitCalculator
+              sellingPrice={formData.desiredPriceJpy}
+              onSellingPriceChange={handleCalculatorPriceChange}
+              hasListing={listing !== null}
+              onAppendShippingBlock={handleAppendShippingBlock}
+              disabled={analyzing || generating}
+            />
+          </Section>
         </Stack>
       </Box>
 
@@ -782,7 +840,7 @@ export function GeneratorContent() {
         open={snackOpen}
         autoHideDuration={2400}
         onClose={() => setSnackOpen(false)}
-        message={messages.generator.draftSaved}
+        message={snackMessage ?? messages.generator.draftSaved}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       />
     </PageContainer>
