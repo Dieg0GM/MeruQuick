@@ -592,4 +592,15 @@ export interface Messages {
     appendToNotes: string;
     appendedNotice: string;
   };
+  urlImporter?: {
+    title: string;
+    placeholder: string;
+    button: string;
+    importing: string;
+    successPrefix: string;
+    importedNotice: string;
+    errorInvalid: string;
+    errorBlocked: string;
+    errorGeneric: string;
+  };
 }
