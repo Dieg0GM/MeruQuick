@@ -4,6 +4,12 @@ const styleSchema = z.enum(["standard", "professional", "friendly"]);
 
 export type Style = z.infer<typeof styleSchema>;
 
+export const hashtagSchema = z
+  .string()
+  .min(2)
+  .max(40)
+  .regex(/^#[^\s#]+$/, "Hashtag must start with # and contain no spaces");
+
 /**
  * Stage B result. Title and description are bounded generously
  * here; the marketplace profile applies stricter limits in the
@@ -13,6 +19,7 @@ export const listingResultSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(4000),
   keywords: z.array(z.string().min(1).max(40)).min(1).max(30),
+  hashtags: z.array(hashtagSchema).min(5).max(8).optional(),
   style: styleSchema,
   language: z.string().min(2).max(10),
   marketplaceProfile: z.string().min(1).max(40),

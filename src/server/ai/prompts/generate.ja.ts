@@ -52,7 +52,8 @@ const GENERATE_SYSTEM = `あなたは日本のフリマ・オークションサ�
   `4. 末尾に必ず「AIは真贋を判定できません。状態は写真でご確認ください。」の一文を入れる。` +
   `5. 禁則語リストにある語は絶対に使わない。` +
   `6. 出力言語は指定された \`language\` フィールドに従う（既定は日本語 \`ja\`）。` +
-  `7. 必ず以下のJSONスキーマに従う。JSON以外のテキストは出力しない。`;
+  `7. \`hashtags\` には、日本のメルカリ検索に最適化されたSEOハッシュタグを **5〜8個** 生成する。各タグは必ず \`#\` で始まり空白を含まないこと（例: \`#ソニー\`, \`#美品\`, \`#匿名配送\`, \`#即購入OK\`）。確認済み商品情報のブランド・型番・カテゴリ・色・状態に加え、メルカリで購入されやすい訴求タグ（\`#即購入OK\`, \`#匿名配送\`, \`#送料無料\` など）をバランスよく組み合わせ、未確認の事実は捏造しないこと。` +
+  `8. 必ず以下のJSONスキーマに従う。JSON以外のテキストは出力しない。`;
 
 function buildGenerateUser(input: GeneratePromptInput): string {
   const { request, profile } = input;
@@ -89,6 +90,7 @@ const GENERATE_OUTPUT_JSON_HINT = `{
   "title": "string (1〜maxTitleChars文字)",
   "description": "string (1〜maxDescriptionChars文字)",
   "keywords": ["string (maxKeywords個まで)"],
+  "hashtags": ["#ブランド", "#カテゴリ", "#状態", "#匿名配送", "#即購入OK"],
   "style": "standard|professional|friendly",
   "language": "string",
   "marketplaceProfile": "string"

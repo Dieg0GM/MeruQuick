@@ -1,7 +1,9 @@
 "use client";
 
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import TagRoundedIcon from "@mui/icons-material/TagRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import {
   Alert,
@@ -13,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 
 import { CopyButton } from "@/components/common/CopyButton";
 import {
@@ -65,6 +67,43 @@ export function ListingPreview({
   const { messages } = useLocale();
   const profile = getMarketplaceProfile(listing.marketplaceProfile);
   const hasTemplate = selectedTemplateId != null;
+
+  const [includeHashtagsInCopy, setIncludeHashtagsInCopy] = useState(true);
+  const [copiedTag, setCopiedTag] = useState<string | null>(null);
+
+  const hashtags = listing.hashtags ?? [];
+  const hasHashtags = hashtags.length > 0;
+  const hashtagsBlock = hashtags.join(" ");
+  const descriptionCopyValue =
+    hasHashtags && includeHashtagsInCopy
+      ? listing.description.trim()
+        ? `${listing.description.trim()}\n\n${hashtagsBlock}`
+        : hashtagsBlock
+      : listing.description;
+
+  const handleCopySingleTag = async (tag: string) => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(tag);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = tag;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "absolute";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      setCopiedTag(tag);
+      window.setTimeout(() => {
+        setCopiedTag((curr) => (curr === tag ? null : curr));
+      }, 1500);
+    } catch {
+      // Silent: clipboard may be unavailable in restricted contexts.
+    }
+  };
 
   const update = <K extends keyof ListingResult>(
     key: K,
@@ -156,10 +195,15 @@ export function ListingPreview({
               items={[
                 <CopyButton
                   key="copy"
-                  value={listing.description}
-                  label={messages.generator.copyDescription}
+                  value={descriptionCopyValue}
+                  label={
+                    hasHashtags && includeHashtagsInCopy
+                      ? (messages.generator.copyFullDescription ?? "説明文を完全コピー")
+                      : messages.generator.copyDescription
+                  }
                   size="small"
                   variant="text"
+                  data-testid="copy-full-description"
                   sx={groupButtonSx}
                 />,
                 <Button
@@ -261,6 +305,153 @@ export function ListingPreview({
           )}
         </Stack>
       </Field>
+
+      {hasHashtags ? (
+        <Box
+          data-testid="seo-hashtags-section"
+          sx={{
+            border: `1px solid ${rw.hairline}`,
+            borderRadius: 0,
+            bgcolor: rw.paper,
+            p: { xs: 2, sm: 2.25 },
+          }}
+        >
+          <Stack spacing={1.5}>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1}
+              sx={{
+                alignItems: { xs: "flex-start", sm: "center" },
+                justifyContent: "space-between",
+                minWidth: 0,
+              }}
+            >
+              <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
+                <Box
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    bgcolor: rw.ink,
+                    color: rw.cyan,
+                    border: `1px solid ${rw.ink}`,
+                    borderRadius: 0,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <TagRoundedIcon sx={{ fontSize: 15 }} />
+                </Box>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    color: rw.text,
+                    fontWeight: 600,
+                    fontSize: { xs: "1rem", md: "1.0625rem" },
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {messages.generator.hashtagsLabel ?? "メルカリSEOハッシュタグ"}
+                </Typography>
+              </Stack>
+
+              <ActionGroup
+                items={[
+                  <Button
+                    key="toggle-include"
+                    size="small"
+                    variant="text"
+                    onClick={() => setIncludeHashtagsInCopy((prev) => !prev)}
+                    disabled={disabled}
+                    data-testid="toggle-include-hashtags"
+                    startIcon={
+                      includeHashtagsInCopy ? (
+                        <CheckRoundedIcon fontSize="small" sx={{ color: rw.cyanText }} />
+                      ) : undefined
+                    }
+                    sx={{
+                      ...groupButtonSx,
+                      color: includeHashtagsInCopy ? rw.cyanText : rw.textSecondary,
+                      fontWeight: includeHashtagsInCopy ? 600 : 500,
+                    }}
+                  >
+                    {messages.generator.includeHashtagsInCopy ?? "説明文コピーに含める"}
+                  </Button>,
+                  <CopyButton
+                    key="copy-hashtags"
+                    value={hashtagsBlock}
+                    label={messages.generator.copyHashtags ?? "ハッシュタグをコピー"}
+                    size="small"
+                    variant="text"
+                    data-testid="copy-all-hashtags"
+                    sx={groupButtonSx}
+                  />,
+                ]}
+              />
+            </Stack>
+
+            <Typography
+              sx={{
+                fontSize: "0.75rem",
+                color: rw.textSecondary,
+                lineHeight: 1.5,
+              }}
+            >
+              {messages.generator.hashtagsHint ??
+                "タップで1つずつコピー・説明文の完全コピーに自動付与"}
+            </Typography>
+
+            <Stack
+              direction="row"
+              spacing={0.75}
+              useFlexGap
+              sx={{ flexWrap: "wrap" }}
+            >
+              {hashtags.map((tag, i) => {
+                const isCopied = copiedTag === tag;
+                return (
+                  <Chip
+                    key={`${tag}-${i}`}
+                    label={isCopied ? `${tag} ✓` : tag}
+                    size="small"
+                    variant="outlined"
+                    clickable
+                    disabled={disabled}
+                    onClick={() => void handleCopySingleTag(tag)}
+                    data-testid="seo-hashtag-chip"
+                    data-copied={isCopied ? "true" : "false"}
+                    sx={{
+                      borderRadius: 0,
+                      fontFamily: fontStacks.mono,
+                      fontSize: "0.78rem",
+                      fontWeight: 600,
+                      height: 30,
+                      bgcolor: isCopied ? rw.ink : rw.canvas,
+                      borderColor: isCopied ? rw.cyan : rw.hairline,
+                      color: isCopied ? rw.cyan : rw.ink,
+                      transition: "border-color 140ms ease, background-color 140ms ease, color 140ms ease",
+                      "&:hover": {
+                        bgcolor: isCopied ? rw.ink : "rgba(31, 209, 249, 0.1)",
+                        borderColor: rw.cyan,
+                        color: isCopied ? rw.cyan : rw.ink,
+                      },
+                    }}
+                  />
+                );
+              })}
+            </Stack>
+
+            <Stack direction="row" sx={{ justifyContent: "flex-end" }}>
+              <CounterChip
+                used={hashtags.length}
+                max={8}
+                counterLabel={messages.generator.hashtagsCount ?? "{count} / {max} タグ"}
+              />
+            </Stack>
+          </Stack>
+        </Box>
+      ) : null}
 
       <Field
         title={messages.generator.keywordsLabel}

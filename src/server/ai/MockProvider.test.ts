@@ -78,6 +78,15 @@ describe("MockProvider.generateListing", () => {
     expect(parsed.data.title.length).toBeLessThanOrEqual(40);
     // Marketplace profile propagated.
     expect(parsed.data.marketplaceProfile).toBe("mercari");
+    // Generates 5-8 valid SEO hashtags starting with #
+    expect(parsed.data.hashtags).toBeDefined();
+    expect(parsed.data.hashtags!.length).toBeGreaterThanOrEqual(5);
+    expect(parsed.data.hashtags!.length).toBeLessThanOrEqual(8);
+    for (const tag of parsed.data.hashtags!) {
+      expect(tag).toMatch(/^#[^\s#]+$/);
+    }
+    expect(parsed.data.hashtags).toContain("#Canon");
+    expect(parsed.data.hashtags).toContain("#美品");
   });
 
   it("respects the generic profile's looser limits", async () => {

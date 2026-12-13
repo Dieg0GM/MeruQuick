@@ -104,6 +104,10 @@ export class MockProvider implements AIProvider {
         request.target === "keywords" || request.target === "all"
           ? fresh.keywords
           : request.currentListing.keywords,
+      hashtags:
+        request.target === "keywords" || request.target === "all"
+          ? fresh.hashtags
+          : (request.currentListing.hashtags ?? fresh.hashtags),
       style: fresh.style,
       language: fresh.language,
       marketplaceProfile: fresh.marketplaceProfile,
@@ -140,11 +144,13 @@ function buildListing(args: {
   );
 
   const keywords = buildKeywords(p, profile.maxKeywords);
+  const hashtags = buildHashtags(p);
 
   return {
     title,
     description,
     keywords,
+    hashtags,
     style: args.style,
     language: args.language,
     marketplaceProfile: profile.id,
@@ -210,6 +216,56 @@ function buildKeywords(
     out.push("美品");
   }
   return out.slice(0, max);
+}
+
+function toHashtag(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.replace(/[#\s\u3000]+/g, "").slice(0, 39);
+  if (!cleaned) return null;
+  return `#${cleaned}`;
+}
+
+function conditionHashtag(
+  c: AnalyzeResult["detectedProduct"]["condition"],
+): string | null {
+  switch (c) {
+    case "new":
+      return "#新品未使用";
+    case "like_new":
+      return "#未使用に近い";
+    case "good":
+      return "#美品";
+    case "fair":
+      return "#良品";
+    case "poor":
+      return "#訳あり";
+    default:
+      return null;
+  }
+}
+
+function buildHashtags(p: AnalyzeResult["detectedProduct"]): string[] {
+  const candidates: Array<string | null> = [
+    toHashtag(p.brand),
+    toHashtag(p.model),
+    toHashtag(p.category),
+    toHashtag(p.color),
+    conditionHashtag(p.condition),
+    "#即購入OK",
+    "#匿名配送",
+    "#送料無料",
+    "#メルカリ出品",
+    "#早い者勝ち",
+  ];
+
+  const out: string[] = [];
+  for (const tag of candidates) {
+    if (tag && !out.includes(tag)) {
+      out.push(tag);
+    }
+    if (out.length >= 8) break;
+  }
+  return out;
 }
 
 function conditionLabel(c: NonNullable<AnalyzeResult["detectedProduct"]["condition"]>): string {

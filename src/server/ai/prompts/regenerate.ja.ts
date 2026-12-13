@@ -38,9 +38,9 @@ function describeTarget(target: RegenerateTarget): string {
     case "description":
       return "**description のみ** を書き直してください。title と keywords はそのまま返してください（変更禁止）。";
     case "keywords":
-      return "**keywords のみ** を書き直してください。title と description はそのまま返してください（変更禁止）。";
+      return "**keywords（および hashtags がある場合は hashtags）のみ** を書き直してください。title と description はそのまま返してください（変更禁止）。";
     case "all":
-      return "title / description / keywords すべてを書き直してください。";
+      return "title / description / keywords / hashtags すべてを書き直してください。";
   }
 }
 
@@ -101,6 +101,7 @@ const REGENERATE_OUTPUT_JSON_HINT = `{
   "title": "string",
   "description": "string",
   "keywords": ["string"],
+  "hashtags": ["#タグ1", "#タグ2", "#タグ3", "#タグ4", "#タグ5"],
   "style": "standard|professional|friendly",
   "language": "string",
   "marketplaceProfile": "string"
