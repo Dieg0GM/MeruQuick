@@ -339,6 +339,7 @@ export interface Messages {
     fieldVisibleDefects: string;
     fieldDesiredPrice: string;
     fieldNotes: string;
+    extraDetails?: string;
     conditionDetailLabel: string;
     conditionDetailPlaceholder: string;
     conditionDetailHelper: string;
@@ -537,6 +538,12 @@ export interface Messages {
     trustBadge3Sub: string;
     faqEyebrow: string;
     faqTitle: string;
+    faq1Question?: string;
+    faq1Answer?: string;
+    faq2Question?: string;
+    faq2Answer?: string;
+    faq3Question?: string;
+    faq3Answer?: string;
     faq4Question: string;
     faq4Answer: string;
     bottomCtaTitle: string;

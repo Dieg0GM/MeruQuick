@@ -111,6 +111,15 @@ export function ProductForm({
     reset(externalValuesRef.current);
   }, [reset, resetVersion]);
 
+  useEffect(() => {
+    const current = getValues("desiredPriceJpy");
+    if (current !== defaultValues?.desiredPriceJpy) {
+      setValue("desiredPriceJpy", defaultValues?.desiredPriceJpy, {
+        shouldDirty: false,
+      });
+    }
+  }, [defaultValues?.desiredPriceJpy, getValues, setValue]);
+
   /* eslint-disable react-hooks/incompatible-library */
   useEffect(() => {
     if (!onChange) return;
@@ -221,7 +230,7 @@ export function ProductForm({
               }
               sx={{ px: 0, color: "text.secondary", fontWeight: 600, fontSize: "0.8125rem" }}
             >
-              詳細情報
+              {messages.generator.extraDetails ?? "詳細情報"}
             </Button>
             <Collapse in={extraOpen}>
               <Grid container spacing={2} sx={{ mt: 1 }}>
@@ -235,7 +244,12 @@ export function ProductForm({
                         value={field.value == null ? "" : String(field.value)}
                         onChange={(event) => {
                           const value = event.target.value;
-                          field.onChange(value === "" ? undefined : Number.parseInt(value, 10));
+                          if (value === "") {
+                            field.onChange(undefined);
+                            return;
+                          }
+                          const parsed = Number.parseInt(value, 10);
+                          field.onChange(Number.isFinite(parsed) ? parsed : undefined);
                         }}
                         label={messages.generator.fieldDesiredPrice}
                         fullWidth

@@ -16,9 +16,21 @@ import { fontStacks, rw } from "@/styles/theme";
 export function FaqSection() {
   const { messages } = useLocale();
   const items = [
-    ["01", messages.home.advantage1Title, messages.home.advantage1Description],
-    ["02", messages.home.advantage2Title, messages.home.advantage2Description],
-    ["03", messages.home.advantage3Title, messages.home.advantage3Description],
+    [
+      "01",
+      messages.rollway.faq1Question ?? messages.home.advantage1Title,
+      messages.rollway.faq1Answer ?? messages.home.advantage1Description,
+    ],
+    [
+      "02",
+      messages.rollway.faq2Question ?? messages.home.advantage2Title,
+      messages.rollway.faq2Answer ?? messages.home.advantage2Description,
+    ],
+    [
+      "03",
+      messages.rollway.faq3Question ?? messages.home.advantage3Title,
+      messages.rollway.faq3Answer ?? messages.home.advantage3Description,
+    ],
     ["04", messages.rollway.faq4Question, messages.rollway.faq4Answer],
   ];
 
