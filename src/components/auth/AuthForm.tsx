@@ -54,9 +54,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               <MarkEmailReadOutlinedIcon sx={{ fontSize: 26 }} />
             </IconBadge>
             <Typography variant="body1" color="text.secondary">
-              {isLogin
-                ? messages.auth.continueWithMagic
-                : messages.auth.continueWithMagic}
+              {messages.auth.continueWithMagic}
             </Typography>
             <Button
               component={Link}

@@ -33,6 +33,13 @@ function banner(label: string, requestId: string): void {
   process.stdout.write(`[ai-analyze] ${label} [${requestId}]\n`);
 }
 
+function isAllowedApiImagePath(p: string): boolean {
+  if (p.startsWith("data:image/")) return true;
+  if (p.startsWith("https://")) return true;
+  if (process.env.NODE_ENV !== "production" && p.startsWith("http://")) return true;
+  return false;
+}
+
 export async function POST(request: Request): Promise<Response> {
   const requestId = randomUUID().slice(0, 8);
   banner("REQUEST", requestId);
@@ -43,15 +50,29 @@ export async function POST(request: Request): Promise<Response> {
     return parsed.response;
   }
 
-  const provider = getAIProvider();
-  const fallback = getAIFallbackProvider();
-  const imageCount = parsed.data.storagePaths.length;
-  banner(
-    `provider=${provider.name}/${provider.model} fallback=${fallback ? `${fallback.name}/${fallback.model}` : "(none)"} images=${imageCount}`,
-    requestId,
-  );
+  if (!parsed.data.storagePaths.every(isAllowedApiImagePath)) {
+    banner(`invalid storagePaths rejected`, requestId);
+    return jsonError(
+      400,
+      "INVALID_IMAGE_PATH",
+      "Only image data URLs or HTTPS image URLs are allowed.",
+    );
+  }
+
+  const isProd = process.env.NODE_ENV === "production";
 
   try {
+    const provider = getAIProvider();
+    const fallback = getAIFallbackProvider();
+    const hasDistinctFallback =
+      fallback !== null &&
+      !(fallback.name === provider.name && fallback.model === provider.model);
+    const imageCount = parsed.data.storagePaths.length;
+    banner(
+      `provider=${provider.name}/${provider.model} fallback=${hasDistinctFallback ? `${fallback.name}/${fallback.model}` : "(none)"} images=${imageCount}`,
+      requestId,
+    );
+
     let result: unknown;
     let providerName = provider.name;
     let providerModel = provider.model;
@@ -65,7 +86,7 @@ export async function POST(request: Request): Promise<Response> {
       const { result: wrapped, decision } = await runWithFallbackOrThrow({
         stage: "analyze",
         primary: { name: provider.name, model: provider.model },
-        fallback: fallback && fallback !== provider
+        fallback: hasDistinctFallback
           ? { name: fallback.name, model: fallback.model }
           : undefined,
         callPrimary: async () => {
@@ -113,16 +134,19 @@ export async function POST(request: Request): Promise<Response> {
         `ZOD FAILED: ${JSON.stringify(validation.error.issues).slice(0, 200)}`,
         requestId,
       );
-      return jsonError(502, "AI_SCHEMA_MISMATCH", "AI response failed validation", {
-        issues: validation.error.issues,
-      });
+      return jsonError(
+        502,
+        "AI_SCHEMA_MISMATCH",
+        "AI response failed validation",
+        isProd ? undefined : { issues: validation.error.issues },
+      );
     }
     const headers: Record<string, string> = {
       "x-ai-usage": JSON.stringify(usage),
       "x-ai-provider": providerName,
       "x-ai-model": providerModel,
     };
-    if (decisionJson) headers["x-ai-decision"] = decisionJson;
+    if (decisionJson && !isProd) headers["x-ai-decision"] = decisionJson;
     banner("RESPONSE OK", requestId);
     return jsonOk(validation.data, 200, headers);
   } catch (err) {
@@ -138,24 +162,23 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (err instanceof FallbackExhaustedError) {
       const reason = err.decision.reason;
+      const extra = isProd ? undefined : { decision: err.decision };
       if (reason === "rate_limit") {
         banner("RESPONSE 429 (AI_RATE_LIMIT)", requestId);
-        return jsonError(429, "AI_RATE_LIMIT", "Rate limit reached. Please try again later.", {
-          decision: err.decision,
-        });
+        return jsonError(429, "AI_RATE_LIMIT", "Rate limit reached. Please try again later.", extra);
       }
       if (reason === "server_error") {
         banner("RESPONSE 503 (AI_SERVICE_UNAVAILABLE)", requestId);
-        return jsonError(503, "AI_SERVICE_UNAVAILABLE", "AI service temporarily unavailable. Please try again.", {
-          decision: err.decision,
-        });
+        return jsonError(503, "AI_SERVICE_UNAVAILABLE", "AI service temporarily unavailable. Please try again.", extra);
       }
       banner("RESPONSE 502 (AI_BOTH_FAILED)", requestId);
-      return jsonError(502, "AI_BOTH_FAILED", "AI service temporarily unavailable. Please try again.", {
-        decision: err.decision,
-      });
+      return jsonError(502, "AI_BOTH_FAILED", "AI service temporarily unavailable. Please try again.", extra);
     }
     banner("RESPONSE 502 (AI_PROVIDER_ERROR)", requestId);
-    return jsonError(502, "AI_PROVIDER_ERROR", message);
+    return jsonError(
+      502,
+      "AI_PROVIDER_ERROR",
+      isProd ? "AI analysis failed. Please try again." : message,
+    );
   }
 }

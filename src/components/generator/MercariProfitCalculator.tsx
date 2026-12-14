@@ -41,6 +41,14 @@ export interface MercariProfitCalculatorProps {
   sellingPrice?: number;
   /** Called whenever the user edits the selling price or applies a reverse-calculated price. */
   onSellingPriceChange: (price: number | undefined) => void;
+  /** Optional controlled shipping method id for draft persistence. */
+  shippingId?: ShippingMethodId;
+  /** Called when the user changes the shipping method. */
+  onShippingIdChange?: (shippingId: ShippingMethodId) => void;
+  /** Optional controlled cost price (JPY) for draft persistence. */
+  costPrice?: number;
+  /** Called when the user changes the cost price. */
+  onCostPriceChange?: (costPrice: number | undefined) => void;
   /** Whether a generated listing already exists (determines button copy: append to description vs notes). */
   hasListing: boolean;
   /** Appends the formatted Japanese shipping block to the listing description or form notes. */
@@ -89,6 +97,10 @@ const FALLBACK_LABELS = {
 export function MercariProfitCalculator({
   sellingPrice,
   onSellingPriceChange,
+  shippingId: controlledShippingId,
+  onShippingIdChange,
+  costPrice: controlledCostPrice,
+  onCostPriceChange,
   hasListing,
   onAppendShippingBlock,
   disabled = false,
@@ -96,12 +108,31 @@ export function MercariProfitCalculator({
   const { messages } = useLocale();
   const t = messages.profitCalculator ?? FALLBACK_LABELS;
 
-  const [costPriceInput, setCostPriceInput] = useState<string>("");
+  const [internalCostPriceInput, setInternalCostPriceInput] = useState<string>("");
   const [targetProfitInput, setTargetProfitInput] = useState<string>("");
-  const [shippingId, setShippingId] = useState<ShippingMethodId>("rakuraku_nekopos");
+  const [internalShippingId, setInternalShippingId] =
+    useState<ShippingMethodId>("rakuraku_nekopos");
   const [dispatchDays, setDispatchDays] = useState<DispatchDays>("1~2日");
   const [prefecture, setPrefecture] = useState<string>("東京都");
   const [copied, setCopied] = useState(false);
+
+  const shippingId = controlledShippingId ?? internalShippingId;
+  const handleShippingChange = (next: ShippingMethodId) => {
+    setInternalShippingId(next);
+    onShippingIdChange?.(next);
+  };
+
+  const costPriceInput =
+    onCostPriceChange !== undefined
+      ? controlledCostPrice !== undefined && controlledCostPrice > 0
+        ? String(controlledCostPrice)
+        : ""
+      : internalCostPriceInput;
+  const handleCostPriceChange = (raw: string) => {
+    const digits = raw.replace(/[^0-9]/g, "");
+    setInternalCostPriceInput(digits);
+    onCostPriceChange?.(parsePositiveInt(digits));
+  };
 
   const costPrice = parsePositiveInt(costPriceInput) ?? 0;
   const targetProfit = parsePositiveInt(targetProfitInput);
@@ -332,7 +363,7 @@ export function MercariProfitCalculator({
         <TextField
           label={t.costPriceLabel}
           value={costPriceInput}
-          onChange={(e) => setCostPriceInput(e.target.value.replace(/[^0-9]/g, ""))}
+          onChange={(e) => handleCostPriceChange(e.target.value)}
           helperText={t.costPriceHint}
           disabled={disabled}
           fullWidth
@@ -354,7 +385,7 @@ export function MercariProfitCalculator({
             labelId="mercari-shipping-method-label"
             label={t.shippingMethodLabel}
             value={shippingId}
-            onChange={(e) => setShippingId(e.target.value as ShippingMethodId)}
+            onChange={(e) => handleShippingChange(e.target.value as ShippingMethodId)}
             inputProps={{ "data-testid": "calc-shipping-select" }}
           >
             <ListSubheader

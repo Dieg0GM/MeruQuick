@@ -25,7 +25,7 @@ export function useAnonymousBootstrap(): UseAnonymousBootstrapResult {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (status === "skipped") return;
+    if (!isSupabaseConfigured()) return;
     if (typeof window === "undefined") return;
 
     let cancelled = false;
@@ -68,7 +68,7 @@ export function useAnonymousBootstrap(): UseAnonymousBootstrapResult {
       cancelled = true;
       sub.subscription.unsubscribe();
     };
-  }, [status]);
+  }, []);
 
   return { status, userId, error };
 }

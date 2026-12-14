@@ -59,6 +59,7 @@ import type {
   ListingResult,
   Style,
 } from "@/schemas/ai-generation";
+import type { ShippingMethodId } from "@/lib/pricing/mercariCalculator";
 import type { ProductFormData } from "@/schemas/product";
 import type { ScrapedProduct } from "@/schemas/url-import";
 
@@ -90,6 +91,8 @@ function buildDraftSnapshot(args: {
   marketplaceProfile: string;
   selectedTemplateId?: string;
   templateAnswers?: Record<string, string>;
+  shippingId?: ShippingMethodId;
+  costPrice?: number;
 }): PersistedDraft {
   return {
     version: 1,
@@ -102,6 +105,8 @@ function buildDraftSnapshot(args: {
     updatedAt: new Date().toISOString(),
     selectedTemplateId: args.selectedTemplateId,
     templateAnswers: args.templateAnswers,
+    shippingId: args.shippingId,
+    costPrice: args.costPrice,
   };
 }
 
@@ -120,11 +125,14 @@ export function GeneratorContent() {
   const regenerateFlow = useRegenerateFlow();
 
   const [images, setImages] = useState<UploadedImage[]>([]);
+  const imagesRef = useRef<UploadedImage[]>([]);
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
   useEffect(() => {
     return () => {
-      for (const img of images) URL.revokeObjectURL(img.previewUrl);
+      for (const img of imagesRef.current) URL.revokeObjectURL(img.previewUrl);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [formData, setFormData] = useState<ProductFormData>({});
@@ -135,6 +143,8 @@ export function GeneratorContent() {
   const [marketplaceProfile, setMarketplaceProfile] = useState<string>(
     DEFAULT_MARKETPLACE,
   );
+  const [shippingId, setShippingId] = useState<ShippingMethodId>("rakuraku_nekopos");
+  const [costPrice, setCostPrice] = useState<number | undefined>(undefined);
   const [regenTarget, setRegenTarget] = useState<
     "title" | "description" | "keywords" | null
   >(null);
@@ -146,7 +156,6 @@ export function GeneratorContent() {
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<TemplateId | null>(null);
   const [templateAnswers, setTemplateAnswers] = useState<Record<string, string>>({});
-  const [templatePreview, setTemplatePreview] = useState<string | null>(null);
   const [templateFreeUsed, setTemplateFreeUsed] = useState<boolean>(false);
   const [templateConfirmOpen, setTemplateConfirmOpen] = useState(false);
 
@@ -176,6 +185,12 @@ export function GeneratorContent() {
     if (draft.templateAnswers) {
       setTemplateAnswers(draft.templateAnswers);
     }
+    if (draft.shippingId) {
+      setShippingId(draft.shippingId);
+    }
+    if (draft.costPrice !== undefined) {
+      setCostPrice(draft.costPrice);
+    }
     setFormResetVersion((version) => version + 1);
   }, []);
 
@@ -195,11 +210,13 @@ export function GeneratorContent() {
         marketplaceProfile,
         selectedTemplateId: selectedTemplateId ?? undefined,
         templateAnswers,
+        shippingId,
+        costPrice,
       });
       writeActiveDraft(snapshot);
     }, 400);
     return () => window.clearTimeout(handle);
-  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, formResetVersion]);
+  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, shippingId, costPrice, formResetVersion]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -209,28 +226,16 @@ export function GeneratorContent() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  const updateTemplatePreview = useCallback(
-    (templateId: TemplateId, answers: Record<string, string>, product: AnalyzeResult["detectedProduct"], fd: ProductFormData) => {
-      const profile = getMarketplaceProfile(marketplaceProfile);
-      const preview = buildDescription(templateId, {
-        product,
-        formData: fd,
-        answers,
-        profile,
-      });
-      setTemplatePreview(preview);
-    },
-    [marketplaceProfile],
-  );
-
-  // Recalculate template preview when relevant state changes after restoring from draft
-  useEffect(() => {
-    if (selectedTemplateId && analysis) {
-      /* eslint-disable react-hooks/set-state-in-effect */
-      updateTemplatePreview(selectedTemplateId, templateAnswers, analysis.detectedProduct, formData);
-      /* eslint-enable react-hooks/set-state-in-effect */
-    }
-  }, [selectedTemplateId, templateAnswers, analysis, formData, updateTemplatePreview]);
+  const templatePreview = useMemo(() => {
+    if (!selectedTemplateId || !analysis) return null;
+    const profile = getMarketplaceProfile(marketplaceProfile);
+    return buildDescription(selectedTemplateId, {
+      product: analysis.detectedProduct,
+      formData,
+      answers: templateAnswers,
+      profile,
+    });
+  }, [selectedTemplateId, analysis, marketplaceProfile, formData, templateAnswers]);
 
   const applyTemplate = useCallback(
     (generatedDescription: string) => {
@@ -241,7 +246,6 @@ export function GeneratorContent() {
       } as ListingResult);
       setSelectedTemplateId(null);
       setTemplateAnswers({});
-      setTemplatePreview(null);
       if (userPlan === "free" && !templateFreeUsed) {
         setTemplateFreeUsed(true);
         if (typeof window !== "undefined") {
@@ -253,27 +257,16 @@ export function GeneratorContent() {
     [listing, userPlan, templateFreeUsed],
   );
 
-  const handleTemplateChange = useCallback(
-    (id: TemplateId | null) => {
-      setSelectedTemplateId(id);
-      setTemplateAnswers({});
-      setTemplatePreview(null);
-      if (id && analysis) {
-        updateTemplatePreview(id, {}, analysis.detectedProduct, formData);
-      }
-    },
-    [analysis, formData, updateTemplatePreview],
-  );
+  const handleTemplateChange = useCallback((id: TemplateId | null) => {
+    setSelectedTemplateId(id);
+    setTemplateAnswers({});
+  }, []);
 
   const handleTemplateAnswerChange = useCallback(
     (questionId: string, value: string) => {
-      const next = { ...templateAnswers, [questionId]: value };
-      setTemplateAnswers(next);
-      if (selectedTemplateId && analysis) {
-        updateTemplatePreview(selectedTemplateId, next, analysis.detectedProduct, formData);
-      }
+      setTemplateAnswers((prev) => ({ ...prev, [questionId]: value }));
     },
-    [templateAnswers, selectedTemplateId, analysis, formData, updateTemplatePreview],
+    [],
   );
 
   const handleApplyTemplate = useCallback(() => {
@@ -417,7 +410,8 @@ export function GeneratorContent() {
     setListing(null);
     setSelectedTemplateId(null);
     setTemplateAnswers({});
-    setTemplatePreview(null);
+    setShippingId("rakuraku_nekopos");
+    setCostPrice(undefined);
     analyzeFlow.reset();
     generateFlow.reset();
     regenerateFlow.reset();
@@ -448,6 +442,8 @@ export function GeneratorContent() {
     if (draft.templateAnswers) {
       setTemplateAnswers(draft.templateAnswers);
     }
+    setShippingId(draft.shippingId ?? "rakuraku_nekopos");
+    setCostPrice(draft.costPrice);
     analyzeFlow.reset();
     generateFlow.reset();
     regenerateFlow.reset();
@@ -466,18 +462,20 @@ export function GeneratorContent() {
         marketplaceProfile,
         selectedTemplateId: selectedTemplateId ?? undefined,
         templateAnswers,
+        shippingId,
+        costPrice,
       }),
     );
+    setHasLegacyDraft(true);
     setSnackMessage(messages.generator.draftSaved);
     setSnackOpen(true);
-  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, messages.generator.draftSaved]);
+  }, [formData, analysis, listing, style, language, marketplaceProfile, selectedTemplateId, templateAnswers, shippingId, costPrice, messages.generator.draftSaved]);
 
   const handleCalculatorPriceChange = useCallback((price: number | undefined) => {
     setFormData((prev) => {
       if (prev.desiredPriceJpy === price) return prev;
       return { ...prev, desiredPriceJpy: price };
     });
-    setFormResetVersion((version) => version + 1);
   }, []);
 
   const handleAppendShippingBlock = useCallback(
@@ -541,7 +539,7 @@ export function GeneratorContent() {
             : "";
         const existingNotes = prev.notes?.trim() ?? "";
         const nextNotes =
-          specBlock && !existingNotes.includes(imported.sourceHost)
+          specBlock && !existingNotes.includes(specBlock)
             ? existingNotes
               ? `${existingNotes}\n\n${specBlock}`
               : specBlock
@@ -872,6 +870,10 @@ export function GeneratorContent() {
             <MercariProfitCalculator
               sellingPrice={formData.desiredPriceJpy}
               onSellingPriceChange={handleCalculatorPriceChange}
+              shippingId={shippingId}
+              onShippingIdChange={setShippingId}
+              costPrice={costPrice}
+              onCostPriceChange={setCostPrice}
               hasListing={listing !== null}
               onAppendShippingBlock={handleAppendShippingBlock}
               disabled={analyzing || generating}

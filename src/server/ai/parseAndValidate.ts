@@ -28,6 +28,11 @@ import type { z } from "zod";
 export interface ParseAndValidateOptions<T> {
   schema: z.ZodType<T>;
   /**
+   * Optional pre-validation sanitizer for parsed JSON (e.g. normalizing
+   * LLM hashtags before strict schema checks).
+   */
+  normalize?: (parsed: unknown) => unknown;
+  /**
    * Called once if the first validation fails. The function
    * is expected to return a (possibly) corrected value,
    * typically by re-prompting the model.
@@ -72,7 +77,8 @@ export async function parseAndValidate<T>(
   const ctx = options.context ?? "parseAndValidate";
   const diagnostics = buildRawDiagnostics(raw);
 
-  const parsed = await coerceToJson(raw, ctx);
+  const rawParsed = await coerceToJson(raw, ctx);
+  const parsed = options.normalize ? options.normalize(rawParsed) : rawParsed;
   const first = options.schema.safeParse(parsed);
   if (first.success) {
     return first.data;
@@ -244,4 +250,44 @@ function flattenIssues(
     path: issue.path.join("."),
     message: issue.message,
   }));
+}
+
+/**
+ * Normalizes optional `hashtags` from LLM listing output before strict Zod
+ * validation: strips internal whitespace, ensures a leading `#`, deduplicates,
+ * caps at 8 tags, and omits `hashtags` if fewer than 5 valid tags remain so
+ * minor LLM formatting quirks never trigger a 502 schema failure.
+ */
+export function normalizeListingOutput(parsed: unknown): unknown {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return parsed;
+  }
+  const rec = parsed as Record<string, unknown>;
+  if (!("hashtags" in rec) || rec.hashtags === undefined) {
+    return parsed;
+  }
+  if (!Array.isArray(rec.hashtags)) {
+    const rest = { ...rec };
+    delete rest.hashtags;
+    return rest;
+  }
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+  for (const item of rec.hashtags) {
+    if (typeof item !== "string") continue;
+    const compact = item.replace(/\s+/g, "").replace(/^#+/, "");
+    if (!compact) continue;
+    const tag = `#${compact.replace(/#/g, "")}`;
+    if (tag.length < 2 || tag.length > 40) continue;
+    if (seen.has(tag)) continue;
+    seen.add(tag);
+    cleaned.push(tag);
+    if (cleaned.length >= 8) break;
+  }
+  if (cleaned.length < 5) {
+    const rest = { ...rec };
+    delete rest.hashtags;
+    return rest;
+  }
+  return { ...rec, hashtags: cleaned };
 }

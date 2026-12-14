@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -75,6 +76,7 @@ export function LocaleProvider({
   // Initial state matches the server render (always ja). We only
   // diverge after mount to avoid hydration mismatch.
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const restoredRef = useRef(false);
 
   // Restore from localStorage on mount. The first client render must
   // match the server render (`ja`), so we diverge in a post-mount
@@ -89,11 +91,14 @@ export function LocaleProvider({
       }
     } catch {
       // localStorage may be unavailable (private mode, etc.)
+    } finally {
+      restoredRef.current = true;
     }
   }, [initialLocale]);
 
-  // Persist + sync <html lang> on change.
+  // Persist + sync <html lang> on change after initial restore.
   useEffect(() => {
+    if (!restoredRef.current) return;
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     } catch {

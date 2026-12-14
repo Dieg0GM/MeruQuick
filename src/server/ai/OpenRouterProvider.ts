@@ -12,7 +12,11 @@ import type {
 
 import type { AIProvider } from "./AIProvider";
 import { loadImageAsBase64 } from "./loadImage";
-import { parseAndValidate, ParseAndValidateError } from "./parseAndValidate";
+import {
+  normalizeListingOutput,
+  parseAndValidate,
+  ParseAndValidateError,
+} from "./parseAndValidate";
 import {
   buildAnalyzePrompt,
   buildGeneratePrompt,
@@ -241,6 +245,7 @@ export class OpenRouterProvider implements AIProvider {
     try {
       data = await parseAndValidate<T>(text, {
         schema: schema as never,
+        normalize: schema === listingResultSchema ? normalizeListingOutput : undefined,
         context: `OpenRouterProvider(${context})`,
       });
     } catch (err) {

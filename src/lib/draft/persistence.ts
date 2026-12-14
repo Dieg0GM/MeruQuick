@@ -1,3 +1,4 @@
+import type { ShippingMethodId } from "@/lib/pricing/mercariCalculator";
 import type { AnalyzeResult } from "@/schemas/ai-analysis";
 import type { ListingResult, Style } from "@/schemas/ai-generation";
 import type { ProductFormData } from "@/schemas/product";
@@ -20,6 +21,9 @@ export interface PersistedDraft {
   /** Template state — optional for backward compatibility */
   selectedTemplateId?: string;
   templateAnswers?: Record<string, string>;
+  /** Calculator state — optional for backward compatibility */
+  shippingId?: ShippingMethodId;
+  costPrice?: number;
 }
 
 export const DRAFT_STORAGE_KEY = "meruquick.generator.draft";

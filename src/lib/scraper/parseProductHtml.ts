@@ -50,6 +50,83 @@ export function validatePublicHttpUrl(
   return { ok: true, url: parsed };
 }
 
+function isBlockedIpv4(a: number, b: number, c: number, d: number): boolean {
+  if (a > 255 || b > 255 || c > 255 || d > 255) return true;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true; // link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // RFC1918
+  if (a === 192 && b === 168) return true; // RFC1918
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // IETF / TEST-NET-1
+  if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
+  if (a === 198 && b === 51 && c === 100) return true; // TEST-NET-2
+  if (a === 203 && b === 0 && c === 113) return true; // TEST-NET-3
+  if (a >= 224) return true; // multicast & reserved
+  return false;
+}
+
+/**
+ * Checks whether a resolved IPv4 or IPv6 address belongs to a private,
+ * loopback, link-local, or otherwise non-public range.
+ */
+export function isBlockedIp(rawIp: string): boolean {
+  const ip = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!ip) return true;
+
+  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
+  if (ipv4Match) {
+    return isBlockedIpv4(
+      Number(ipv4Match[1]),
+      Number(ipv4Match[2]),
+      Number(ipv4Match[3]),
+      Number(ipv4Match[4]),
+    );
+  }
+
+  if (ip.includes(":")) {
+    // Strip IPv6 zone index if present (e.g. fe80::1%eth0)
+    const normalized = ip.split("%")[0] ?? ip;
+    if (
+      normalized === "::1" ||
+      normalized === "::" ||
+      normalized.startsWith("fc") ||
+      normalized.startsWith("fd") ||
+      /^fe[89ab][0-9a-f]/i.test(normalized) || // fe80::/10 link-local
+      normalized.startsWith("ff") || // multicast
+      normalized.startsWith("100::") || // discard-only
+      normalized.startsWith("2001:db8:") // documentation
+    ) {
+      return true;
+    }
+    // IPv4-mapped IPv6 in dotted form (::ffff:127.0.0.1)
+    const mappedDotted = /^::ffff:(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(
+      normalized,
+    );
+    if (mappedDotted) {
+      return isBlockedIpv4(
+        Number(mappedDotted[1]),
+        Number(mappedDotted[2]),
+        Number(mappedDotted[3]),
+        Number(mappedDotted[4]),
+      );
+    }
+    // IPv4-mapped IPv6 in hex form normalized by URL parser (::ffff:7f00:1)
+    const mappedHex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(normalized);
+    if (mappedHex) {
+      const hi = Number.parseInt(mappedHex[1]!, 16);
+      const lo = Number.parseInt(mappedHex[2]!, 16);
+      return isBlockedIpv4((hi >> 8) & 0xff, hi & 0xff, (lo >> 8) & 0xff, lo & 0xff);
+    }
+    // Block any other ::ffff: prefix conservatively
+    if (normalized.startsWith("::ffff:")) {
+      return true;
+    }
+    return false;
+  }
+
+  return true;
+}
+
 function isBlockedHost(host: string): boolean {
   // Loopback / local domain names
   if (
@@ -62,23 +139,9 @@ function isBlockedHost(host: string): boolean {
     return true;
   }
 
-  // IPv6 private / loopback / link-local
+  // IPv6 literal
   if (host.includes(":")) {
-    const normalized = host.toLowerCase();
-    if (
-      normalized === "::1" ||
-      normalized === "::" ||
-      normalized.startsWith("fc") ||
-      normalized.startsWith("fd") ||
-      normalized.startsWith("fe80") ||
-      normalized.startsWith("::ffff:127.") ||
-      normalized.startsWith("::ffff:10.") ||
-      normalized.startsWith("::ffff:192.168.") ||
-      normalized.startsWith("::ffff:169.254.")
-    ) {
-      return true;
-    }
-    return false;
+    return isBlockedIp(host);
   }
 
   // Block integer/hex/octal obfuscated IPs like http://2130706433 or 0x7f000001
@@ -87,19 +150,8 @@ function isBlockedHost(host: string): boolean {
   }
 
   // Standard IPv4 check
-  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
-  if (ipv4Match) {
-    const a = Number(ipv4Match[1]);
-    const b = Number(ipv4Match[2]);
-    const c = Number(ipv4Match[3]);
-    const d = Number(ipv4Match[4]);
-    if (a > 255 || b > 255 || c > 255 || d > 255) return true;
-    if (a === 0 || a === 10 || a === 127) return true;
-    if (a === 169 && b === 254) return true; // link-local / cloud metadata
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-    return false;
+  if (/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(host)) {
+    return isBlockedIp(host);
   }
 
   // Must contain a dot for a public domain
@@ -110,6 +162,18 @@ function isBlockedHost(host: string): boolean {
   return false;
 }
 
+function safeFromCodePoint(num: number): string {
+  if (
+    !Number.isInteger(num) ||
+    num < 0 ||
+    num > 0x10ffff ||
+    (num >= 0xd800 && num <= 0xdfff)
+  ) {
+    return "";
+  }
+  return String.fromCodePoint(num);
+}
+
 function decodeHtmlEntities(input: string): string {
   return input
     .replace(/&amp;/gi, "&")
@@ -118,14 +182,8 @@ function decodeHtmlEntities(input: string): string {
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
     .replace(/&nbsp;/gi, " ")
-    .replace(/&#(\d+);/g, (_, code) => {
-      const num = Number.parseInt(code, 10);
-      return Number.isFinite(num) ? String.fromCodePoint(num) : "";
-    })
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
-      const num = Number.parseInt(hex, 16);
-      return Number.isFinite(num) ? String.fromCodePoint(num) : "";
-    });
+    .replace(/&#(\d+);/g, (_, code) => safeFromCodePoint(Number.parseInt(code, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => safeFromCodePoint(Number.parseInt(hex, 16)));
 }
 
 function cleanText(raw: string | null | undefined, maxLen: number): string | null {

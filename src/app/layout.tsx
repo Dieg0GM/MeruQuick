@@ -82,9 +82,11 @@ export default function RootLayout({
                 {children}
               </Box>
               <MobileNav />
-              <Suspense fallback={null}>
-                <MobileRuntimeDebug />
-              </Suspense>
+              {process.env.NODE_ENV !== "production" ? (
+                <Suspense fallback={null}>
+                  <MobileRuntimeDebug />
+                </Suspense>
+              ) : null}
             </LocaleProvider>
           </ThemeProvider>
         </AppRouterCacheProvider>

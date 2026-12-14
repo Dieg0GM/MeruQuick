@@ -13,6 +13,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import {
   readActiveDraft,
   readDraft,
+  writeActiveDraft,
   type PersistedDraft,
 } from "@/lib/draft/persistence";
 import { useLocale } from "@/lib/i18n";
@@ -110,7 +111,8 @@ export function DraftDetailContent({ id }: Props) {
     sellingPrice && sellingPrice > 0
       ? calculateMercariProfit({
           sellingPrice,
-          shippingId: "rakuraku_nekopos",
+          shippingId: draft.shippingId ?? "rakuraku_nekopos",
+          costPrice: draft.costPrice,
         })
       : null;
 
@@ -136,6 +138,9 @@ export function DraftDetailContent({ id }: Props) {
             <Button
               component={Link}
               href="/generator"
+              onClick={() => {
+                if (id === "saved") writeActiveDraft(draft);
+              }}
               variant="contained"
               color="primary"
               size="small"

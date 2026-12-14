@@ -25,6 +25,9 @@ describe("validatePublicHttpUrl (SSRF protection)", () => {
       "http://172.16.0.5/private",
       "http://169.254.169.254/latest/meta-data/",
       "http://[::1]:3000/",
+      "http://[::ffff:127.0.0.1]/",
+      "http://[::ffff:169.254.169.254]/latest/meta-data/",
+      "http://[fe90::1]/",
       "http://2130706433/",
       "https://user:pass@example.com/product",
       "http://intranet/item",
@@ -32,6 +35,12 @@ describe("validatePublicHttpUrl (SSRF protection)", () => {
     for (const url of blocked) {
       expect(validatePublicHttpUrl(url).ok, `expected ${url} to be blocked`).toBe(false);
     }
+  });
+
+  it("handles out-of-range numeric HTML entities without throwing", () => {
+    const html = `<html><head><title>Camera &#99999999; &#x110000; Test</title></head></html>`;
+    const res = parseProductHtml(html, "https://example.com/item");
+    expect(res.title).toBe("Camera Test");
   });
 });
 
